@@ -36,7 +36,7 @@ import com.comeoften.module.dish.vo.DishDetailVO;
 import com.comeoften.module.dish.vo.DishListVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.BeanUtils;
+import com.comeoften.common.util.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -118,8 +118,7 @@ public class DishServiceImpl implements DishService {
         boolean isNew = dto.getId() == null;
         // 编辑时以库中现有值为基线：未提交的字段保持原值，避免静默下架或清掉预定菜标记
         Dish current = isNew ? null : require(storeId, dto.getId());
-        Dish dish = new Dish();
-        BeanUtils.copyProperties(dto, dish);
+        Dish dish = BeanUtils.toBean(dto, Dish.class);
         dish.setStoreId(storeId);
         dish.setIsPreorder(dto.getPreorder() == null
                 ? (current == null ? DishConstant.NO : current.getIsPreorder())

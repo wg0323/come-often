@@ -16,7 +16,7 @@ import com.comeoften.mq.service.NotifyRecordService;
 import com.comeoften.mq.vo.MessageRecordVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.BeanUtils;
+import com.comeoften.common.util.BeanUtils;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -109,9 +109,7 @@ public class NotifyRecordServiceImpl implements NotifyRecordService {
                         .orderByDesc(MessageRecord::getCreateTime));
         List<MessageRecordVO> records = new ArrayList<>(result.getRecords().size());
         for (MessageRecord entity : result.getRecords()) {
-            MessageRecordVO vo = new MessageRecordVO();
-            BeanUtils.copyProperties(entity, vo);
-            records.add(vo);
+            records.add(BeanUtils.toBean(entity, MessageRecordVO.class));
         }
         return PageResult.of(result.getTotal(), result.getCurrent(), result.getSize(), records);
     }

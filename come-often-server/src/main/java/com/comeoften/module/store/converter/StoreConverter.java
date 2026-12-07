@@ -1,10 +1,10 @@
 package com.comeoften.module.store.converter;
 
+import com.comeoften.common.util.BeanUtils;
 import com.comeoften.module.store.entity.Store;
 import com.comeoften.module.store.entity.StoreBusinessHour;
 import com.comeoften.module.store.entity.StoreTable;
 import com.comeoften.module.store.vo.StoreVO;
-import org.springframework.beans.BeanUtils;
 
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -25,8 +25,7 @@ public final class StoreConverter {
     }
 
     public static StoreVO toVO(Store store, List<StoreBusinessHour> hours, List<StoreTable> tables) {
-        StoreVO vo = new StoreVO();
-        BeanUtils.copyProperties(store, vo);
+        StoreVO vo = BeanUtils.toBean(store, StoreVO.class);
         int status = store.getBusinessStatus() == null ? 0 : store.getBusinessStatus();
         vo.setBusinessStatusText(STATUS_TEXT[status == 1 ? 1 : 0]);
         vo.setBusinessHours(hours.stream().map(StoreConverter::toBusinessHourVO).collect(Collectors.toList()));
@@ -46,8 +45,7 @@ public final class StoreConverter {
     }
 
     public static StoreVO.StoreTableVO toTableVO(StoreTable table) {
-        StoreVO.StoreTableVO vo = new StoreVO.StoreTableVO();
-        BeanUtils.copyProperties(table, vo);
+        StoreVO.StoreTableVO vo = BeanUtils.toBean(table, StoreVO.StoreTableVO.class);
         return vo;
     }
 }

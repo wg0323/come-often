@@ -1,6 +1,7 @@
 package com.comeoften.module.points.converter;
 
 import com.comeoften.common.MaskUtils;
+import com.comeoften.common.util.BeanUtils;
 import com.comeoften.module.member.entity.Member;
 import com.comeoften.module.points.enums.PointsChangeTypeEnum;
 import com.comeoften.module.points.entity.MemberLevel;
@@ -10,7 +11,6 @@ import com.comeoften.module.points.vo.MemberLevelVO;
 import com.comeoften.module.points.vo.PointsAccountVO;
 import com.comeoften.module.points.vo.PointsMemberVO;
 import com.comeoften.module.points.vo.PointsRecordVO;
-import org.springframework.beans.BeanUtils;
 
 /**
  * 积分域对象转换。同名同类型字段交给 BeanUtils 一次拷贝，只显式处理字段名不同
@@ -22,11 +22,10 @@ public final class PointsConverter {
     }
 
     public static PointsAccountVO toAccountVO(PointsAccount account, MemberLevel level) {
-        PointsAccountVO vo = new PointsAccountVO();
-        if (account != null) {
-            BeanUtils.copyProperties(account, vo);
-        } else {
+        PointsAccountVO vo = BeanUtils.toBean(account, PointsAccountVO.class);
+        if (vo == null) {
             // 从未产生过积分流水的会员没有账户行，接口仍返回零值而非报错
+            vo = new PointsAccountVO();
             vo.setBalance(0);
             vo.setTotalEarned(0);
             vo.setTotalUsed(0);
@@ -39,25 +38,22 @@ public final class PointsConverter {
     }
 
     public static PointsRecordVO toRecordVO(PointsRecord record) {
-        PointsRecordVO vo = new PointsRecordVO();
-        BeanUtils.copyProperties(record, vo);
+        PointsRecordVO vo = BeanUtils.toBean(record, PointsRecordVO.class);
         PointsChangeTypeEnum type = PointsChangeTypeEnum.of(record.getChangeType());
         vo.setChangeTypeText(type == null ? record.getChangeType() : type.getDescription());
         return vo;
     }
 
     public static MemberLevelVO toLevelVO(MemberLevel level) {
-        MemberLevelVO vo = new MemberLevelVO();
-        BeanUtils.copyProperties(level, vo);
+        MemberLevelVO vo = BeanUtils.toBean(level, MemberLevelVO.class);
         vo.setLevelId(level.getId());
         return vo;
     }
 
     public static PointsMemberVO toMemberVO(Member member, PointsAccount account, MemberLevel level) {
-        PointsMemberVO vo = new PointsMemberVO();
-        if (account != null) {
-            BeanUtils.copyProperties(account, vo);
-        } else {
+        PointsMemberVO vo = BeanUtils.toBean(account, PointsMemberVO.class);
+        if (vo == null) {
+            vo = new PointsMemberVO();
             vo.setBalance(0);
             vo.setTotalEarned(0);
             vo.setTotalUsed(0);

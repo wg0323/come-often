@@ -3,9 +3,9 @@ package com.comeoften.module.home.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
+import com.comeoften.common.util.BeanUtils;
 import com.comeoften.module.dish.dto.DishQueryDTO;
 import com.comeoften.module.dish.service.DishQueryService;
-import com.comeoften.module.home.converter.HomeConverter;
 import com.comeoften.module.home.dto.BannerSaveDTO;
 import com.comeoften.module.home.dto.NoticeSaveDTO;
 import com.comeoften.module.home.entity.Banner;
@@ -18,7 +18,6 @@ import com.comeoften.module.home.vo.HomeSummaryVO;
 import com.comeoften.module.home.vo.NoticeVO;
 import com.comeoften.module.store.service.StoreService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -72,7 +71,7 @@ public class HomeServiceImpl implements HomeService {
                                 .or().ge(Banner::getEndTime, now))
                         .orderByDesc(Banner::getWeight)
                         .orderByAsc(Banner::getId))
-                .stream().map(HomeConverter::toBannerVO).collect(Collectors.toList());
+                .stream().map(banner -> BeanUtils.toBean(banner, BannerVO.class)).collect(Collectors.toList());
     }
 
     @Override
@@ -80,8 +79,7 @@ public class HomeServiceImpl implements HomeService {
         if (dto.getId() != null) {
             requireBanner(dto.getId(), storeId);
         }
-        Banner banner = new Banner();
-        BeanUtils.copyProperties(dto, banner);
+        Banner banner = BeanUtils.toBean(dto, Banner.class);
         banner.setStoreId(storeId);
         banner.setJumpType(StringUtils.hasText(dto.getJumpType()) ? dto.getJumpType() : "NONE");
         banner.setJumpValue(dto.getJumpValue() == null ? "" : dto.getJumpValue());
@@ -112,7 +110,7 @@ public class HomeServiceImpl implements HomeService {
                         .and(wrapper -> wrapper.isNull(Notice::getEndTime)
                                 .or().ge(Notice::getEndTime, now))
                         .orderByAsc(Notice::getId))
-                .stream().map(HomeConverter::toNoticeVO).collect(Collectors.toList());
+                .stream().map(notice -> BeanUtils.toBean(notice, NoticeVO.class)).collect(Collectors.toList());
     }
 
     @Override
@@ -120,8 +118,7 @@ public class HomeServiceImpl implements HomeService {
         if (dto.getId() != null) {
             requireNotice(dto.getId(), storeId);
         }
-        Notice notice = new Notice();
-        BeanUtils.copyProperties(dto, notice);
+        Notice notice = BeanUtils.toBean(dto, Notice.class);
         notice.setStoreId(storeId);
         notice.setNoticeType(StringUtils.hasText(dto.getNoticeType()) ? dto.getNoticeType() : "NORMAL");
         notice.setStartTime(parseTime(dto.getStartTime()));

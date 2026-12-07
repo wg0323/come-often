@@ -1,5 +1,6 @@
 package com.comeoften.module.dish.converter;
 
+import com.comeoften.common.util.BeanUtils;
 import com.comeoften.module.dish.entity.Dish;
 import com.comeoften.module.dish.entity.DishAddon;
 import com.comeoften.module.dish.entity.DishCategory;
@@ -11,7 +12,6 @@ import com.comeoften.module.dish.util.PresaleStatusResolver;
 import com.comeoften.module.dish.vo.DishCategoryVO;
 import com.comeoften.module.dish.vo.DishDetailVO;
 import com.comeoften.module.dish.vo.DishListVO;
-import org.springframework.beans.BeanUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -32,8 +32,7 @@ public final class DishConverter {
      */
     public static DishListVO toListVO(Dish dish, String categoryName, String listImage,
                                       List<String> tags, boolean soldOut) {
-        DishListVO vo = new DishListVO();
-        BeanUtils.copyProperties(dish, vo);
+        DishListVO vo = BeanUtils.toBean(dish, DishListVO.class);
         vo.setCategoryName(categoryName);
         vo.setListImage(listImage);
         vo.setTags(tags);
@@ -50,8 +49,7 @@ public final class DishConverter {
      * 组装详情基础字段；图片、规格、加料、标签等聚合列表由调用方补齐。
      */
     public static DishDetailVO toDetailBase(Dish dish, String categoryName) {
-        DishDetailVO vo = new DishDetailVO();
-        BeanUtils.copyProperties(dish, vo);
+        DishDetailVO vo = BeanUtils.toBean(dish, DishDetailVO.class);
         vo.setCategoryName(categoryName);
         boolean preorder = isPreorder(dish);
         vo.setPreorder(preorder);
@@ -94,26 +92,22 @@ public final class DishConverter {
     }
 
     public static DishDetailVO.ImageVO toImageVO(DishImage image) {
-        DishDetailVO.ImageVO vo = new DishDetailVO.ImageVO();
-        BeanUtils.copyProperties(image, vo);
+        DishDetailVO.ImageVO vo = BeanUtils.toBean(image, DishDetailVO.ImageVO.class);
         return vo;
     }
 
     public static DishDetailVO.SpecOptionVO toSpecOptionVO(DishSpecOption option) {
-        DishDetailVO.SpecOptionVO vo = new DishDetailVO.SpecOptionVO();
-        BeanUtils.copyProperties(option, vo);
+        DishDetailVO.SpecOptionVO vo = BeanUtils.toBean(option, DishDetailVO.SpecOptionVO.class);
         return vo;
     }
 
     public static DishDetailVO.AddonVO toAddonVO(DishAddon addon) {
-        DishDetailVO.AddonVO vo = new DishDetailVO.AddonVO();
-        BeanUtils.copyProperties(addon, vo);
+        DishDetailVO.AddonVO vo = BeanUtils.toBean(addon, DishDetailVO.AddonVO.class);
         return vo;
     }
 
     public static DishDetailVO.SpecGroupVO toSpecGroupVO(DishSpec spec, List<DishSpecOption> options) {
-        DishDetailVO.SpecGroupVO vo = new DishDetailVO.SpecGroupVO();
-        BeanUtils.copyProperties(spec, vo);
+        DishDetailVO.SpecGroupVO vo = BeanUtils.toBean(spec, DishDetailVO.SpecGroupVO.class);
         vo.setRequired(Objects.equals(spec.getIsRequired(), DishConstant.YES));
         vo.setOptions(options.stream().map(DishConverter::toSpecOptionVO).collect(Collectors.toList()));
         return vo;

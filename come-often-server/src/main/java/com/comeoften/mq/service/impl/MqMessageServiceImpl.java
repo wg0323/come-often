@@ -13,7 +13,7 @@ import com.comeoften.mq.vo.MqMessageVO;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.BeanUtils;
+import com.comeoften.common.util.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
@@ -142,9 +142,7 @@ public class MqMessageServiceImpl implements MqMessageService {
                         .orderByDesc(MqMessage::getCreateTime));
         List<MqMessageVO> records = new ArrayList<>();
         for (MqMessage entity : result.getRecords()) {
-            MqMessageVO vo = new MqMessageVO();
-            BeanUtils.copyProperties(entity, vo);
-            records.add(vo);
+            records.add(BeanUtils.toBean(entity, MqMessageVO.class));
         }
         return PageResult.of(result.getTotal(), result.getCurrent(), result.getSize(), records);
     }
