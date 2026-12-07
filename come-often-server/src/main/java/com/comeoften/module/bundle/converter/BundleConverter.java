@@ -1,6 +1,6 @@
 package com.comeoften.module.bundle.converter;
 
-import com.comeoften.module.bundle.constant.BundleStatus;
+import com.comeoften.module.bundle.enums.BundleStatusEnum;
 import com.comeoften.module.bundle.entity.GroupBundle;
 import com.comeoften.module.bundle.entity.GroupBundleItem;
 import com.comeoften.module.bundle.vo.BundleItemVO;
@@ -28,7 +28,7 @@ public final class BundleConverter {
         vo.setTotalStock(bundle.getTotalStock());
         vo.setRemainStock(bundle.getRemainStock());
         vo.setStatus(bundle.getStatus());
-        BundleStatus status = BundleStatus.of(bundle.getStatus());
+        BundleStatusEnum status = BundleStatusEnum.of(bundle.getStatus());
         vo.setStatusText(status == null ? "" : status.getDescription());
         vo.setCreateTime(bundle.getCreateTime());
         vo.setItems(items == null || items.isEmpty() ? Collections.emptyList()

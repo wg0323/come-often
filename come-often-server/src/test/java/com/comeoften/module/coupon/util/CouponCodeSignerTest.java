@@ -1,6 +1,6 @@
 package com.comeoften.module.coupon.util;
 
-import com.comeoften.module.coupon.constant.CouponConstants;
+import com.comeoften.module.coupon.constant.CouponConstant;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -11,7 +11,7 @@ class CouponCodeSignerTest {
 
     private static final String CODE_SEQ = "123456";
 
-    private static final long WINDOW_SECOND = CouponConstants.TIME_WINDOW_SECONDS;
+    private static final long WINDOW_SECOND = CouponConstant.TIME_WINDOW_SECONDS;
 
     @Test
     void should_match_code_signed_in_current_window() {
@@ -54,7 +54,7 @@ class CouponCodeSignerTest {
     void should_produce_ten_char_sign_and_sixteen_char_code() {
         long epochSecond = WINDOW_SECOND * 1000L;
         String code = CouponCodeSigner.buildCode(CODE_SEQ, epochSecond, SECRET);
-        assertThat(code).hasSize(CouponConstants.CODE_SEQ_LENGTH + CouponConstants.SIGN_LENGTH);
+        assertThat(code).hasSize(CouponConstant.CODE_SEQ_LENGTH + CouponConstant.SIGN_LENGTH);
         assertThat(code).startsWith(CODE_SEQ);
     }
 

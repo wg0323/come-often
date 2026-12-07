@@ -1,8 +1,8 @@
 package com.comeoften.module.points.converter;
 
 import com.comeoften.common.MaskUtils;
-import com.comeoften.module.auth.entity.Member;
-import com.comeoften.module.points.constant.PointsChangeType;
+import module.member.entity.Member;
+import com.comeoften.module.points.enums.PointsChangeTypeEnum;
 import com.comeoften.module.points.entity.MemberLevel;
 import com.comeoften.module.points.entity.PointsAccount;
 import com.comeoften.module.points.entity.PointsRecord;
@@ -41,7 +41,7 @@ public final class PointsConverter {
     public static PointsRecordVO toRecordVO(PointsRecord record) {
         PointsRecordVO vo = new PointsRecordVO();
         BeanUtils.copyProperties(record, vo);
-        PointsChangeType type = PointsChangeType.of(record.getChangeType());
+        PointsChangeTypeEnum type = PointsChangeTypeEnum.of(record.getChangeType());
         vo.setChangeTypeText(type == null ? record.getChangeType() : type.getDescription());
         return vo;
     }

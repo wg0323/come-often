@@ -1,6 +1,6 @@
 package com.comeoften.module.reservation.util;
 
-import com.comeoften.module.reservation.constant.ReservationConstants;
+import com.comeoften.module.reservation.constant.ReservationConstant;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -21,7 +21,7 @@ public final class ReservationNoGenerator {
     }
 
     public static String next() {
-        return ReservationConstants.RESERVE_NO_PREFIX + LocalDateTime.now().format(NO_FORMATTER)
+        return ReservationConstant.RESERVE_NO_PREFIX + LocalDateTime.now().format(NO_FORMATTER)
                 + String.format(Locale.ROOT, "%06X", ThreadLocalRandom.current().nextInt(RANDOM_BOUND));
     }
 }

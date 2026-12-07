@@ -3,14 +3,14 @@ package com.comeoften.module.dish.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
-import com.comeoften.common.StockKeys;
+import com.comeoften.common.constant.StockConstant;
 import com.comeoften.module.dish.dto.DishStockDTO;
 import com.comeoften.module.dish.entity.Dish;
 import com.comeoften.module.dish.entity.DishStock;
 import com.comeoften.module.dish.mapper.DishMapper;
 import com.comeoften.module.dish.mapper.DishStockMapper;
 import com.comeoften.module.dish.service.DishStockService;
-import com.comeoften.module.dish.util.DishConstants;
+import com.comeoften.module.dish.constant.DishConstant;
 import com.comeoften.module.dish.vo.DishStockVO;
 import com.comeoften.service.StockService;
 import lombok.RequiredArgsConstructor;
@@ -87,7 +87,7 @@ public class DishStockServiceImpl implements DishStockService {
     public List<DishStockVO> list(Long storeId) {
         List<Dish> dishes = dishMapper.selectList(new LambdaQueryWrapper<Dish>()
                 .eq(Dish::getStoreId, storeId)
-                .eq(Dish::getStatus, DishConstants.STATUS_ON_SHELF)
+                .eq(Dish::getStatus, DishConstant.STATUS_ON_SHELF)
                 .orderByAsc(Dish::getSort));
         if (dishes.isEmpty()) {
             return Collections.emptyList();
@@ -113,14 +113,14 @@ public class DishStockServiceImpl implements DishStockService {
                 .eq(DishStock::getStoreId, storeId)
                 .eq(DishStock::getStockDate, today));
         for (DishStock stock : stocks) {
-            stockService.reset(StockKeys.dish(storeId, stock.getDishId(), today), stock.getRemain());
+            stockService.reset(StockConstant.dish(storeId, stock.getDishId(), today), stock.getRemain());
         }
         log.info("已按 DB 重建当日菜品库存键: storeId={}, count={}", storeId, stocks.size());
         return stocks.size();
     }
 
     private void scheduleResetAfterCommit(Long storeId, Long dishId, LocalDate date, int remain) {
-        final String key = StockKeys.dish(storeId, dishId, date);
+        final String key = StockConstant.dish(storeId, dishId, date);
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
             public void afterCommit() {

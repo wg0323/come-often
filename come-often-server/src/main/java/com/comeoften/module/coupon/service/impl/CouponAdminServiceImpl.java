@@ -7,11 +7,11 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
 import com.comeoften.common.PageResult;
-import com.comeoften.common.StockKeys;
+import com.comeoften.common.constant.StockConstant;
 import com.comeoften.module.auth.entity.SysUser;
 import com.comeoften.module.auth.mapper.SysUserMapper;
-import com.comeoften.module.coupon.constant.CouponTemplateStatus;
-import com.comeoften.module.coupon.constant.CouponType;
+import com.comeoften.module.coupon.enums.CouponTemplateStatusEnum;
+import com.comeoften.module.coupon.enums.CouponTypeEnum;
 import com.comeoften.module.coupon.converter.CouponConverter;
 import com.comeoften.module.coupon.dto.CouponGrantDTO;
 import com.comeoften.module.coupon.dto.CouponTemplateSaveDTO;
@@ -117,7 +117,7 @@ public class CouponAdminServiceImpl implements CouponAdminService {
         template.setTotal(dto.getTotal());
         template.setRemain(dto.getTotal());
         template.setStatus(dto.getStatus() == null
-                ? CouponTemplateStatus.ISSUING.getCode() : dto.getStatus());
+                ? CouponTemplateStatusEnum.ISSUING.getCode() : dto.getStatus());
         template.setIsDeleted(0);
         couponTemplateMapper.insert(template);
         replaceDishRelations(template.getId(), dto);
@@ -153,7 +153,7 @@ public class CouponAdminServiceImpl implements CouponAdminService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public CouponTemplateVO updateStatus(Long storeId, Long templateId, Integer status) {
-        if (CouponTemplateStatus.of(status) == null) {
+        if (CouponTemplateStatusEnum.of(status) == null) {
             throw new BizException(ErrorCode.PARAM_INVALID, "券模板状态不合法");
         }
         CouponTemplate template = requireTemplate(storeId, templateId);
@@ -267,11 +267,11 @@ public class CouponAdminServiceImpl implements CouponAdminService {
      * 按券类型校验必填项：面额型必有面额，折扣券必有折扣率，单品券必指定菜品。
      */
     private void validate(CouponTemplateSaveDTO dto) {
-        CouponType type = CouponType.of(dto.getCouponType());
+        CouponTypeEnum type = CouponTypeEnum.of(dto.getCouponType());
         if (type == null) {
             throw new BizException(ErrorCode.PARAM_INVALID, "券类型不合法：" + dto.getCouponType());
         }
-        if (type == CouponType.DISCOUNT) {
+        if (type == CouponTypeEnum.DISCOUNT) {
             BigDecimal rate = dto.getDiscountRate();
             if (rate == null || rate.signum() <= 0 || rate.compareTo(FULL_RATE) >= 0) {
                 throw new BizException(ErrorCode.PARAM_INVALID, "折扣率必须在 0 与 1 之间");
@@ -282,7 +282,7 @@ public class CouponAdminServiceImpl implements CouponAdminService {
         if (face == null || face.signum() <= 0) {
             throw new BizException(ErrorCode.PARAM_INVALID, "面额必须大于 0");
         }
-        if (type == CouponType.DISH && dto.getDishId() == null
+        if (type == CouponTypeEnum.DISH && dto.getDishId() == null
                 && (dto.getDishIds() == null || dto.getDishIds().isEmpty())) {
             throw new BizException(ErrorCode.PARAM_INVALID, "单品券必须指定菜品");
         }
@@ -370,7 +370,7 @@ public class CouponAdminServiceImpl implements CouponAdminService {
      */
     private void resetStockAfterCommit(Long templateId, Integer remain) {
         long value = remain == null ? 0L : remain;
-        String key = StockKeys.coupon(templateId);
+        String key = StockConstant.coupon(templateId);
         if (!TransactionSynchronizationManager.isSynchronizationActive()) {
             stockService.reset(key, value);
             return;

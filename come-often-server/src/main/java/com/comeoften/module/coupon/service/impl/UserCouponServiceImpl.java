@@ -8,10 +8,10 @@ import com.comeoften.common.ErrorCode;
 import com.comeoften.common.PageResult;
 import com.comeoften.common.util.QrCodeUtils;
 import com.comeoften.config.CouponProperties;
-import com.comeoften.module.coupon.constant.CouponConstants;
-import com.comeoften.module.coupon.constant.CouponTemplateStatus;
-import com.comeoften.module.coupon.constant.CouponType;
-import com.comeoften.module.coupon.constant.UserCouponStatus;
+import com.comeoften.module.coupon.constant.CouponConstant;
+import com.comeoften.module.coupon.enums.CouponTemplateStatusEnum;
+import com.comeoften.module.coupon.enums.CouponTypeEnum;
+import com.comeoften.module.coupon.enums.UserCouponStatusEnum;
 import com.comeoften.module.coupon.converter.CouponConverter;
 import com.comeoften.module.coupon.entity.CouponTemplate;
 import com.comeoften.module.coupon.entity.CouponTemplateDish;
@@ -84,7 +84,7 @@ public class UserCouponServiceImpl implements UserCouponService {
         List<CouponTemplate> templates = couponTemplateMapper.selectList(
                 new LambdaQueryWrapper<CouponTemplate>()
                         .eq(CouponTemplate::getStoreId, storeId)
-                        .eq(CouponTemplate::getStatus, CouponTemplateStatus.ISSUING.getCode())
+                        .eq(CouponTemplate::getStatus, CouponTemplateStatusEnum.ISSUING.getCode())
                         .eq(CouponTemplate::getIsDeleted, 0)
                         .and(wrapper -> wrapper.isNull(CouponTemplate::getStartTime)
                                 .or().le(CouponTemplate::getStartTime, now))
@@ -141,13 +141,13 @@ public class UserCouponServiceImpl implements UserCouponService {
                 .eq(UserCoupon::getMemberId, memberId)
                 .eq(storeId != null, UserCoupon::getStoreId, storeId);
         if (TAB_UNUSED.equals(tab)) {
-            wrapper.eq(UserCoupon::getStatus, UserCouponStatus.AVAILABLE.getCode())
+            wrapper.eq(UserCoupon::getStatus, UserCouponStatusEnum.AVAILABLE.getCode())
                     .gt(UserCoupon::getExpireAt, now);
         } else if (TAB_USED.equals(tab)) {
-            wrapper.eq(UserCoupon::getStatus, UserCouponStatus.USED.getCode());
+            wrapper.eq(UserCoupon::getStatus, UserCouponStatusEnum.USED.getCode());
         } else if (TAB_EXPIRED.equals(tab)) {
-            wrapper.and(inner -> inner.eq(UserCoupon::getStatus, UserCouponStatus.EXPIRED.getCode())
-                    .or(pending -> pending.eq(UserCoupon::getStatus, UserCouponStatus.AVAILABLE.getCode())
+            wrapper.and(inner -> inner.eq(UserCoupon::getStatus, UserCouponStatusEnum.EXPIRED.getCode())
+                    .or(pending -> pending.eq(UserCoupon::getStatus, UserCouponStatusEnum.AVAILABLE.getCode())
                             .le(UserCoupon::getExpireAt, now)));
         }
         wrapper.orderByDesc(UserCoupon::getCreateTime);
@@ -165,7 +165,7 @@ public class UserCouponServiceImpl implements UserCouponService {
     @Transactional(rollbackFor = Exception.class)
     public CouponCodeVO currentCode(Long memberId, Long userCouponId) {
         UserCoupon userCoupon = requireOwned(memberId, userCouponId);
-        if (Integer.valueOf(UserCouponStatus.USED.getCode()).equals(userCoupon.getStatus())) {
+        if (Integer.valueOf(UserCouponStatusEnum.USED.getCode()).equals(userCoupon.getStatus())) {
             throw new BizException(ErrorCode.COUPON_ALREADY_USED);
         }
         LocalDateTime now = LocalDateTime.now();
@@ -180,13 +180,13 @@ public class UserCouponServiceImpl implements UserCouponService {
         vo.setUserCouponId(userCoupon.getId());
         vo.setTemplateId(userCoupon.getTemplateId());
         vo.setCode(code);
-        vo.setCodeContent(CouponConstants.CODE_PREFIX + code);
+        vo.setCodeContent(CouponConstant.CODE_PREFIX + code);
         vo.setQrImageBase64(qrImageBase64(vo.getCodeContent()));
         vo.setSecondsRemaining(CouponCodeSigner.secondsRemaining(epochSecond));
         vo.setExpireAt(userCoupon.getExpireAt());
         if (template != null) {
             vo.setTemplateName(template.getTemplateName());
-            vo.setCouponTypeText(CouponType.describe(template.getCouponType()));
+            vo.setCouponTypeText(CouponTypeEnum.describe(template.getCouponType()));
             vo.setFaceText(CouponDiscountCalculator.faceText(template));
             vo.setConditionText(CouponDiscountCalculator.conditionText(template));
             vo.setFaceValue(template.getFaceValue());
@@ -215,7 +215,7 @@ public class UserCouponServiceImpl implements UserCouponService {
         List<UserCoupon> coupons = userCouponMapper.selectList(new LambdaQueryWrapper<UserCoupon>()
                 .eq(UserCoupon::getMemberId, memberId)
                 .eq(storeId != null, UserCoupon::getStoreId, storeId)
-                .eq(UserCoupon::getStatus, UserCouponStatus.AVAILABLE.getCode())
+                .eq(UserCoupon::getStatus, UserCouponStatusEnum.AVAILABLE.getCode())
                 .gt(UserCoupon::getExpireAt, LocalDateTime.now())
                 .orderByAsc(UserCoupon::getExpireAt));
         if (coupons.isEmpty()) {
@@ -260,10 +260,10 @@ public class UserCouponServiceImpl implements UserCouponService {
         if (!storeId.equals(userCoupon.getStoreId())) {
             throw new BizException(ErrorCode.COUPON_STORE_MISMATCH);
         }
-        if (Integer.valueOf(UserCouponStatus.USED.getCode()).equals(userCoupon.getStatus())) {
+        if (Integer.valueOf(UserCouponStatusEnum.USED.getCode()).equals(userCoupon.getStatus())) {
             throw new BizException(ErrorCode.COUPON_ALREADY_USED);
         }
-        boolean expired = Integer.valueOf(UserCouponStatus.EXPIRED.getCode()).equals(userCoupon.getStatus())
+        boolean expired = Integer.valueOf(UserCouponStatusEnum.EXPIRED.getCode()).equals(userCoupon.getStatus())
                 || (userCoupon.getExpireAt() != null && !userCoupon.getExpireAt().isAfter(LocalDateTime.now()));
         if (expired) {
             throw new BizException(ErrorCode.COUPON_EXPIRED);
@@ -272,7 +272,7 @@ public class UserCouponServiceImpl implements UserCouponService {
         if (template == null) {
             throw new BizException(ErrorCode.COUPON_TEMPLATE_NOT_FOUND);
         }
-        if (Integer.valueOf(CouponTemplateStatus.DRAFT.getCode()).equals(template.getStatus())) {
+        if (Integer.valueOf(CouponTemplateStatusEnum.DRAFT.getCode()).equals(template.getStatus())) {
             throw new BizException(ErrorCode.COUPON_TEMPLATE_NOT_ISSUING, "券模板尚未发布，无法使用");
         }
         List<Long> relationDishIds = couponTemplateDishMapper.selectList(
@@ -309,7 +309,7 @@ public class UserCouponServiceImpl implements UserCouponService {
         if (template == null || !storeId.equals(template.getStoreId())) {
             throw new BizException(ErrorCode.COUPON_TEMPLATE_NOT_FOUND);
         }
-        if (!Integer.valueOf(CouponTemplateStatus.ISSUING.getCode()).equals(template.getStatus())) {
+        if (!Integer.valueOf(CouponTemplateStatusEnum.ISSUING.getCode()).equals(template.getStatus())) {
             throw new BizException(ErrorCode.COUPON_TEMPLATE_NOT_ISSUING);
         }
         LocalDateTime now = LocalDateTime.now();

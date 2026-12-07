@@ -8,9 +8,9 @@ import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
 import com.comeoften.common.MaskUtils;
 import com.comeoften.common.PageResult;
-import com.comeoften.module.auth.entity.Member;
-import com.comeoften.module.auth.mapper.MemberMapper;
-import com.comeoften.module.queue.constant.QueueTicketStatus;
+import module.member.entity.Member;
+import module.member.mapper.MemberMapper;
+import com.comeoften.module.queue.enums.QueueTicketStatusEnum;
 import com.comeoften.module.queue.converter.QueueTicketConverter;
 import com.comeoften.module.queue.entity.QueueTicket;
 import com.comeoften.module.queue.mapper.QueueTicketMapper;
@@ -47,13 +47,13 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class QueueTicketServiceImpl implements QueueTicketService {
 
-    private static final String STATUS_WAITING = QueueTicketStatus.WAITING.name();
+    private static final String STATUS_WAITING = QueueTicketStatusEnum.WAITING.name();
 
-    private static final String STATUS_CALLED = QueueTicketStatus.CALLED.name();
+    private static final String STATUS_CALLED = QueueTicketStatusEnum.CALLED.name();
 
-    private static final String STATUS_SEATED = QueueTicketStatus.SEATED.name();
+    private static final String STATUS_SEATED = QueueTicketStatusEnum.SEATED.name();
 
-    private static final String STATUS_CANCELLED = QueueTicketStatus.CANCELLED.name();
+    private static final String STATUS_CANCELLED = QueueTicketStatusEnum.CANCELLED.name();
 
     private static final List<String> ACTIVE_STATUS = Arrays.asList(STATUS_WAITING, STATUS_CALLED);
 

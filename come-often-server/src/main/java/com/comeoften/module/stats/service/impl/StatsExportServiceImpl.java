@@ -3,15 +3,15 @@ package com.comeoften.module.stats.service.impl;
 import com.alibaba.excel.EasyExcel;
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
-import com.comeoften.module.stats.constant.StatsExportType;
+import com.comeoften.module.stats.enums.StatsExportTypeEnum;
 import com.comeoften.module.stats.converter.StatsConverter;
-import com.comeoften.module.stats.excel.CouponRoiExportRow;
-import com.comeoften.module.stats.excel.HighValueMemberExportRow;
-import com.comeoften.module.stats.excel.HotDishExportRow;
-import com.comeoften.module.stats.excel.TrendExportRow;
+import module.stats.vo.CouponRoiExportVO;
+import module.stats.vo.HighValueMemberExportVO;
+import module.stats.vo.HotDishExportVO;
+import module.stats.vo.TrendExportVO;
 import com.comeoften.module.stats.service.StatsExportService;
 import com.comeoften.module.stats.service.StatsService;
-import com.comeoften.module.stats.vo.StatsExportFile;
+import module.stats.vo.StatsExportFileVO;
 import com.comeoften.module.stats.vo.StatsReportVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -44,9 +44,9 @@ public class StatsExportServiceImpl implements StatsExportService {
     private final Environment environment;
 
     @Override
-    public StatsExportFile export(Long storeId, String type, LocalDate startDate, LocalDate endDate,
+    public StatsExportFileVO export(Long storeId, String type, LocalDate startDate, LocalDate endDate,
                                   String granularity, Integer topN) {
-        StatsExportType exportType = StatsExportType.of(type);
+        StatsExportTypeEnum exportType = StatsExportTypeEnum.of(type);
         if (exportType == null) {
             throw new BizException(ErrorCode.PARAM_INVALID,
                     "导出类型只支持 trend / hot-dish / coupon-roi / high-value-member");
@@ -58,10 +58,10 @@ public class StatsExportServiceImpl implements StatsExportService {
                 + "_" + report.getRange().getEndDate() + CONTENT_SUFFIX;
         log.info("报表导出完成: storeId={}, type={}, startDate={}, endDate={}", storeId,
                 exportType.getCode(), report.getRange().getStartDate(), report.getRange().getEndDate());
-        return StatsExportFile.of(fileName, content);
+        return StatsExportFileVO.of(fileName, content);
     }
 
-    private byte[] buildContent(StatsExportType type, StatsReportVO report, int maxRows) {
+    private byte[] buildContent(StatsExportTypeEnum type, StatsReportVO report, int maxRows) {
         switch (type) {
             case TREND:
                 return writeSheet(type, StatsConverter.toTrendExportRows(report.getTrend()), maxRows);
@@ -80,7 +80,7 @@ public class StatsExportServiceImpl implements StatsExportService {
     /**
      * 空结果也要出表头：按类型固定导出行类型，不依赖数据里第一条记录的实际类型。
      */
-    private <T> byte[] writeSheet(StatsExportType type, List<T> rows, int maxRows) {
+    private <T> byte[] writeSheet(StatsExportTypeEnum type, List<T> rows, int maxRows) {
         List<T> data = rows == null ? Collections.emptyList() : rows;
         if (data.size() > maxRows) {
             throw new BizException(ErrorCode.STATS_EXPORT_ROW_LIMIT_EXCEEDED,
@@ -91,16 +91,16 @@ public class StatsExportServiceImpl implements StatsExportService {
         return output.toByteArray();
     }
 
-    private Class<?> rowClassOf(StatsExportType type) {
+    private Class<?> rowClassOf(StatsExportTypeEnum type) {
         switch (type) {
             case TREND:
-                return TrendExportRow.class;
+                return TrendExportVO.class;
             case HOT_DISH:
-                return HotDishExportRow.class;
+                return HotDishExportVO.class;
             case COUPON_ROI:
-                return CouponRoiExportRow.class;
+                return CouponRoiExportVO.class;
             case HIGH_VALUE_MEMBER:
-                return HighValueMemberExportRow.class;
+                return HighValueMemberExportVO.class;
             default:
                 return Object.class;
         }

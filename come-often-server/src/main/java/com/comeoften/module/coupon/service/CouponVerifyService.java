@@ -1,6 +1,6 @@
 package com.comeoften.module.coupon.service;
 
-import com.comeoften.module.coupon.constant.VerifyChannel;
+import com.comeoften.common.enums.VerifyChannelEnum;
 import com.comeoften.module.coupon.dto.CouponVerifyDTO;
 import com.comeoften.module.coupon.vo.CouponVerifyVO;
 
@@ -16,5 +16,5 @@ public interface CouponVerifyService {
      * @param storeId        核销门店，取登录员工归属门店
      * @param operatorUserId 核销员工，落 coupon_use_record.operator_user_id 供审计
      */
-    CouponVerifyVO verify(Long storeId, Long operatorUserId, CouponVerifyDTO dto, VerifyChannel channel);
+    CouponVerifyVO verify(Long storeId, Long operatorUserId, CouponVerifyDTO dto, VerifyChannelEnum channel);
 }

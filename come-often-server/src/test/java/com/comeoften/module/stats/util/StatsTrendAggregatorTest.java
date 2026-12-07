@@ -1,9 +1,9 @@
 package com.comeoften.module.stats.util;
 
-import com.comeoften.module.stats.constant.StatsGranularity;
-import com.comeoften.module.stats.vo.StatsDailyRefundRow;
-import com.comeoften.module.stats.vo.StatsDailyRevenueRow;
-import com.comeoften.module.stats.vo.StatsDateRange;
+import com.comeoften.module.stats.enums.StatsGranularityEnum;
+import module.stats.dto.StatsDailyRefundDTO;
+import module.stats.dto.StatsDailyRevenueDTO;
+import module.stats.dto.StatsDateRangeDTO;
 import com.comeoften.module.stats.vo.StatsTrendPointVO;
 import org.junit.jupiter.api.Test;
 
@@ -22,7 +22,7 @@ class StatsTrendAggregatorTest {
         List<StatsTrendPointVO> points = StatsTrendAggregator.aggregate(
                 Arrays.asList(paid("2026-11-02", "100.00", 2L), paid("2026-11-04", "50.00", 1L)),
                 Collections.singletonList(refund("2026-11-04", "20.00")),
-                range("2026-11-02", "2026-11-08"), StatsGranularity.DAY);
+                range("2026-11-02", "2026-11-08"), StatsGranularityEnum.DAY);
 
         assertThat(points).hasSize(7);
         assertThat(points.get(0).getBucketStart()).isEqualTo("2026-11-02");
@@ -41,7 +41,7 @@ class StatsTrendAggregatorTest {
         List<StatsTrendPointVO> points = StatsTrendAggregator.aggregate(
                 Arrays.asList(paid("2026-11-02", "100.00", 2L), paid("2026-11-04", "50.00", 1L)),
                 Collections.singletonList(refund("2026-11-04", "20.00")),
-                range("2026-11-02", "2026-11-08"), StatsGranularity.WEEK);
+                range("2026-11-02", "2026-11-08"), StatsGranularityEnum.WEEK);
 
         assertThat(points).hasSize(1);
         StatsTrendPointVO point = points.get(0);
@@ -57,7 +57,7 @@ class StatsTrendAggregatorTest {
         List<StatsTrendPointVO> points = StatsTrendAggregator.aggregate(
                 Collections.singletonList(paid("2026-11-01", "88.00", 1L)),
                 Collections.emptyList(), range("2026-10-30", "2026-11-02"),
-                StatsGranularity.MONTH);
+                StatsGranularityEnum.MONTH);
 
         assertThat(points).hasSize(2);
         assertThat(points.get(0).getBucketStart()).isEqualTo("2026-10-01");
@@ -69,18 +69,18 @@ class StatsTrendAggregatorTest {
 
     @Test
     void should_keep_granularity_totals_equal_to_daily_total() {
-        List<StatsDailyRevenueRow> paidRows = Arrays.asList(
+        List<StatsDailyRevenueDTO> paidRows = Arrays.asList(
                 paid("2026-10-30", "10.00", 1L), paid("2026-11-01", "88.00", 2L),
                 paid("2026-11-09", "5.50", 1L));
-        List<StatsDailyRefundRow> refundRows = Collections.singletonList(refund("2026-11-09", "2.50"));
-        StatsDateRange range = range("2026-10-30", "2026-11-09");
+        List<StatsDailyRefundDTO> refundRows = Collections.singletonList(refund("2026-11-09", "2.50"));
+        StatsDateRangeDTO range = range("2026-10-30", "2026-11-09");
 
         BigDecimal dayTotal = total(StatsTrendAggregator.aggregate(paidRows, refundRows, range,
-                StatsGranularity.DAY));
+                StatsGranularityEnum.DAY));
         BigDecimal weekTotal = total(StatsTrendAggregator.aggregate(paidRows, refundRows, range,
-                StatsGranularity.WEEK));
+                StatsGranularityEnum.WEEK));
         BigDecimal monthTotal = total(StatsTrendAggregator.aggregate(paidRows, refundRows, range,
-                StatsGranularity.MONTH));
+                StatsGranularityEnum.MONTH));
 
         assertThat(dayTotal).isEqualByComparingTo("101.00");
         assertThat(weekTotal).isEqualByComparingTo(dayTotal);
@@ -95,23 +95,23 @@ class StatsTrendAggregatorTest {
         return total;
     }
 
-    private StatsDailyRevenueRow paid(String date, String amount, Long count) {
-        StatsDailyRevenueRow row = new StatsDailyRevenueRow();
+    private StatsDailyRevenueDTO paid(String date, String amount, Long count) {
+        StatsDailyRevenueDTO row = new StatsDailyRevenueDTO();
         row.setStatDate(LocalDate.parse(date));
         row.setPaidAmount(new BigDecimal(amount));
         row.setOrderCount(count);
         return row;
     }
 
-    private StatsDailyRefundRow refund(String date, String amount) {
-        StatsDailyRefundRow row = new StatsDailyRefundRow();
+    private StatsDailyRefundDTO refund(String date, String amount) {
+        StatsDailyRefundDTO row = new StatsDailyRefundDTO();
         row.setStatDate(LocalDate.parse(date));
         row.setRefundAmount(new BigDecimal(amount));
         return row;
     }
 
-    private StatsDateRange range(String start, String end) {
-        StatsDateRange range = new StatsDateRange();
+    private StatsDateRangeDTO range(String start, String end) {
+        StatsDateRangeDTO range = new StatsDateRangeDTO();
         range.setStartDate(LocalDate.parse(start));
         range.setEndDate(LocalDate.parse(end));
         return range;

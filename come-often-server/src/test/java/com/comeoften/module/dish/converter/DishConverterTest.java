@@ -2,7 +2,7 @@ package com.comeoften.module.dish.converter;
 
 import com.comeoften.module.dish.entity.Dish;
 import com.comeoften.module.dish.entity.DishCategory;
-import com.comeoften.module.dish.util.DishConstants;
+import com.comeoften.module.dish.constant.DishConstant;
 import com.comeoften.module.dish.vo.DishCategoryVO;
 import com.comeoften.module.dish.vo.DishDetailVO;
 import org.junit.jupiter.api.Test;
@@ -19,13 +19,13 @@ class DishConverterTest {
     @Test
     void should_fill_badge_and_deposit_when_dish_is_preorder() {
         Dish dish = buildDish();
-        dish.setIsPreorder(DishConstants.YES);
-        DishDetailVO vo = DishConverter.toDetailBase(dish, DishConstants.PREORDER_CATEGORY_DISPLAY);
+        dish.setIsPreorder(DishConstant.YES);
+        DishDetailVO vo = DishConverter.toDetailBase(dish, DishConstant.PREORDER_CATEGORY_DISPLAY);
         assertThat(vo.getPreorder()).isTrue();
         assertThat(vo.getPreorderBadge()).isEqualTo("需提前 1 天预定");
         assertThat(vo.getPreorderNote()).contains("200 元定金").contains("定金不退").contains("仅限到店用餐");
         assertThat(vo.getDepositAmount()).isEqualByComparingTo("200.00");
-        assertThat(vo.getPreorderHours()).isEqualTo(DishConstants.PREORDER_HOURS);
+        assertThat(vo.getPreorderHours()).isEqualTo(DishConstant.PREORDER_HOURS);
         assertThat(vo.getOnlyDineIn()).isTrue();
     }
 
@@ -43,7 +43,7 @@ class DishConverterTest {
     void should_map_preorder_category_to_customer_display_name() {
         DishCategory category = new DishCategory();
         category.setId(103L);
-        category.setCategoryName(DishConstants.PREORDER_CATEGORY_STORAGE);
+        category.setCategoryName(DishConstant.PREORDER_CATEGORY_STORAGE);
         category.setSort(3);
         DishCategoryVO app = DishConverter.toCategoryVO(category, 3L, true);
         DishCategoryVO admin = DishConverter.toCategoryVO(category, 3L, false);
@@ -56,9 +56,9 @@ class DishConverterTest {
     @Test
     void should_tell_on_shelf_only_when_status_is_one() {
         Dish dish = buildDish();
-        dish.setStatus(DishConstants.STATUS_OFF_SHELF);
+        dish.setStatus(DishConstant.STATUS_OFF_SHELF);
         assertThat(DishConverter.isOnShelf(dish)).isFalse();
-        dish.setStatus(DishConstants.STATUS_ON_SHELF);
+        dish.setStatus(DishConstant.STATUS_ON_SHELF);
         assertThat(DishConverter.isOnShelf(dish)).isTrue();
     }
 
@@ -69,8 +69,8 @@ class DishConverterTest {
         dish.setCategoryId(103L);
         dish.setDishName("油爆双脆");
         dish.setPrice(new BigDecimal("238.00"));
-        dish.setStatus(DishConstants.STATUS_ON_SHELF);
-        dish.setIsPreorder(DishConstants.NO);
+        dish.setStatus(DishConstant.STATUS_ON_SHELF);
+        dish.setIsPreorder(DishConstant.NO);
         return dish;
     }
 }

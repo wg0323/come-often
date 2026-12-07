@@ -13,7 +13,7 @@ import com.comeoften.module.dish.mapper.DishMapper;
 import com.comeoften.module.dish.mapper.DishTagMapper;
 import com.comeoften.module.dish.mapper.DishTagRelMapper;
 import com.comeoften.module.dish.service.DishSearchService;
-import com.comeoften.module.dish.util.DishConstants;
+import com.comeoften.module.dish.constant.DishConstant;
 import com.comeoften.module.dish.util.DishSearchRanker;
 import com.comeoften.module.dish.vo.DishListVO;
 import lombok.RequiredArgsConstructor;
@@ -99,7 +99,7 @@ public class DishSearchServiceImpl implements DishSearchService {
         List<Long> tagMatchedDishIds = findTagMatchedDishIds(likeValue);
         LambdaQueryWrapper<Dish> wrapper = new LambdaQueryWrapper<Dish>()
                 .eq(Dish::getStoreId, storeId)
-                .eq(Dish::getStatus, DishConstants.STATUS_ON_SHELF)
+                .eq(Dish::getStatus, DishConstant.STATUS_ON_SHELF)
                 .and(inner -> {
                     inner.likeRight(Dish::getDishName, likeValue)
                             .or().likeRight(Dish::getSubtitle, likeValue)
@@ -155,7 +155,7 @@ public class DishSearchServiceImpl implements DishSearchService {
 
     private Set<Long> loadSignatureDishIds() {
         DishTag tag = dishTagMapper.selectOne(new LambdaQueryWrapper<DishTag>()
-                .eq(DishTag::getTagCode, DishConstants.SIGNATURE_TAG_CODE));
+                .eq(DishTag::getTagCode, DishConstant.SIGNATURE_TAG_CODE));
         if (tag == null) {
             return Collections.emptySet();
         }

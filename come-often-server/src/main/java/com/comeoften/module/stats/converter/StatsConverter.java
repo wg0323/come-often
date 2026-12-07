@@ -1,17 +1,17 @@
 package com.comeoften.module.stats.converter;
 
 import com.comeoften.common.MaskUtils;
-import com.comeoften.module.coupon.constant.CouponType;
-import com.comeoften.module.stats.excel.CouponRoiExportRow;
-import com.comeoften.module.stats.excel.HighValueMemberExportRow;
-import com.comeoften.module.stats.excel.HotDishExportRow;
-import com.comeoften.module.stats.excel.TrendExportRow;
+import com.comeoften.module.coupon.enums.CouponTypeEnum;
+import module.stats.vo.CouponRoiExportVO;
+import module.stats.vo.HighValueMemberExportVO;
+import module.stats.vo.HotDishExportVO;
+import module.stats.vo.TrendExportVO;
 import com.comeoften.module.stats.util.StatsAmountUtils;
-import com.comeoften.module.stats.vo.StatsCouponRoiRow;
+import module.stats.dto.StatsCouponRoiDTO;
 import com.comeoften.module.stats.vo.StatsCouponRoiVO;
-import com.comeoften.module.stats.vo.StatsHighValueMemberRow;
+import module.stats.dto.StatsHighValueMemberDTO;
 import com.comeoften.module.stats.vo.StatsHighValueMemberVO;
-import com.comeoften.module.stats.vo.StatsHotDishRow;
+import module.stats.dto.StatsHotDishDTO;
 import com.comeoften.module.stats.vo.StatsHotDishVO;
 import com.comeoften.module.stats.vo.StatsSummaryVO;
 import com.comeoften.module.stats.vo.StatsTrendPointVO;
@@ -43,13 +43,13 @@ public final class StatsConverter {
         return summary;
     }
 
-    public static List<StatsHotDishVO> toHotDishVOs(List<StatsHotDishRow> rows) {
+    public static List<StatsHotDishVO> toHotDishVOs(List<StatsHotDishDTO> rows) {
         List<StatsHotDishVO> result = new ArrayList<>(rows == null ? 0 : rows.size());
         if (rows == null) {
             return result;
         }
         int rank = 1;
-        for (StatsHotDishRow row : rows) {
+        for (StatsHotDishDTO row : rows) {
             StatsHotDishVO vo = new StatsHotDishVO();
             vo.setRank(rank++);
             vo.setDishId(row.getDishId());
@@ -62,17 +62,17 @@ public final class StatsConverter {
         return result;
     }
 
-    public static List<StatsCouponRoiVO> toCouponRoiVOs(List<StatsCouponRoiRow> rows) {
+    public static List<StatsCouponRoiVO> toCouponRoiVOs(List<StatsCouponRoiDTO> rows) {
         List<StatsCouponRoiVO> result = new ArrayList<>(rows == null ? 0 : rows.size());
         if (rows == null) {
             return result;
         }
-        for (StatsCouponRoiRow row : rows) {
+        for (StatsCouponRoiDTO row : rows) {
             StatsCouponRoiVO vo = new StatsCouponRoiVO();
             vo.setTemplateId(row.getTemplateId());
             vo.setTemplateName(row.getTemplateName());
             vo.setCouponType(row.getCouponType());
-            vo.setCouponTypeText(CouponType.describe(row.getCouponType()));
+            vo.setCouponTypeText(CouponTypeEnum.describe(row.getCouponType()));
             vo.setTotal(row.getTotal() == null ? 0 : row.getTotal());
             long received = row.getReceivedCount() == null ? 0L : row.getReceivedCount();
             long used = row.getUsedCount() == null ? 0L : row.getUsedCount();
@@ -90,13 +90,13 @@ public final class StatsConverter {
         return result;
     }
 
-    public static List<TrendExportRow> toTrendExportRows(List<StatsTrendPointVO> points) {
-        List<TrendExportRow> rows = new ArrayList<>(points == null ? 0 : points.size());
+    public static List<TrendExportVO> toTrendExportRows(List<StatsTrendPointVO> points) {
+        List<TrendExportVO> rows = new ArrayList<>(points == null ? 0 : points.size());
         if (points == null) {
             return rows;
         }
         for (StatsTrendPointVO point : points) {
-            TrendExportRow row = new TrendExportRow();
+            TrendExportVO row = new TrendExportVO();
             row.setBucketStart(point.getBucketStart());
             row.setNetRevenue(point.getNetRevenue());
             row.setRefundAmount(point.getRefundAmount());
@@ -107,13 +107,13 @@ public final class StatsConverter {
         return rows;
     }
 
-    public static List<HotDishExportRow> toHotDishExportRows(List<StatsHotDishVO> dishes) {
-        List<HotDishExportRow> rows = new ArrayList<>(dishes == null ? 0 : dishes.size());
+    public static List<HotDishExportVO> toHotDishExportRows(List<StatsHotDishVO> dishes) {
+        List<HotDishExportVO> rows = new ArrayList<>(dishes == null ? 0 : dishes.size());
         if (dishes == null) {
             return rows;
         }
         for (StatsHotDishVO dish : dishes) {
-            HotDishExportRow row = new HotDishExportRow();
+            HotDishExportVO row = new HotDishExportVO();
             row.setRank(dish.getRank());
             row.setDishName(dish.getDishName());
             row.setQuantity(dish.getQuantity());
@@ -124,13 +124,13 @@ public final class StatsConverter {
         return rows;
     }
 
-    public static List<CouponRoiExportRow> toCouponRoiExportRows(List<StatsCouponRoiVO> items) {
-        List<CouponRoiExportRow> rows = new ArrayList<>(items == null ? 0 : items.size());
+    public static List<CouponRoiExportVO> toCouponRoiExportRows(List<StatsCouponRoiVO> items) {
+        List<CouponRoiExportVO> rows = new ArrayList<>(items == null ? 0 : items.size());
         if (items == null) {
             return rows;
         }
         for (StatsCouponRoiVO item : items) {
-            CouponRoiExportRow row = new CouponRoiExportRow();
+            CouponRoiExportVO row = new CouponRoiExportVO();
             row.setTemplateName(item.getTemplateName());
             row.setCouponTypeText(item.getCouponTypeText());
             row.setTotal(item.getTotal());
@@ -146,13 +146,13 @@ public final class StatsConverter {
         return rows;
     }
 
-    public static List<HighValueMemberExportRow> toHighValueMemberExportRows(List<StatsHighValueMemberVO> members) {
-        List<HighValueMemberExportRow> rows = new ArrayList<>(members == null ? 0 : members.size());
+    public static List<HighValueMemberExportVO> toHighValueMemberExportRows(List<StatsHighValueMemberVO> members) {
+        List<HighValueMemberExportVO> rows = new ArrayList<>(members == null ? 0 : members.size());
         if (members == null) {
             return rows;
         }
         for (StatsHighValueMemberVO member : members) {
-            HighValueMemberExportRow row = new HighValueMemberExportRow();
+            HighValueMemberExportVO row = new HighValueMemberExportVO();
             row.setRank(member.getRank());
             row.setNickname(member.getNickname());
             row.setPhoneMasked(member.getPhoneMasked());
@@ -166,13 +166,13 @@ public final class StatsConverter {
         return rows;
     }
 
-    public static List<StatsHighValueMemberVO> toHighValueMemberVOs(List<StatsHighValueMemberRow> rows) {
+    public static List<StatsHighValueMemberVO> toHighValueMemberVOs(List<StatsHighValueMemberDTO> rows) {
         List<StatsHighValueMemberVO> result = new ArrayList<>(rows == null ? 0 : rows.size());
         if (rows == null) {
             return result;
         }
         int rank = 1;
-        for (StatsHighValueMemberRow row : rows) {
+        for (StatsHighValueMemberDTO row : rows) {
             StatsHighValueMemberVO vo = new StatsHighValueMemberVO();
             vo.setRank(rank++);
             vo.setMemberId(row.getMemberId());

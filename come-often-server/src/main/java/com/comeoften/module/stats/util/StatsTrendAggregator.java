@@ -1,9 +1,9 @@
 package com.comeoften.module.stats.util;
 
-import com.comeoften.module.stats.constant.StatsGranularity;
-import com.comeoften.module.stats.vo.StatsDailyRefundRow;
-import com.comeoften.module.stats.vo.StatsDailyRevenueRow;
-import com.comeoften.module.stats.vo.StatsDateRange;
+import com.comeoften.module.stats.enums.StatsGranularityEnum;
+import module.stats.dto.StatsDailyRefundDTO;
+import module.stats.dto.StatsDailyRevenueDTO;
+import module.stats.dto.StatsDateRangeDTO;
 import com.comeoften.module.stats.vo.StatsTrendPointVO;
 
 import java.math.BigDecimal;
@@ -30,14 +30,14 @@ public final class StatsTrendAggregator {
     private StatsTrendAggregator() {
     }
 
-    public static List<StatsTrendPointVO> aggregate(List<StatsDailyRevenueRow> paidRows,
-                                                    List<StatsDailyRefundRow> refundRows,
-                                                    StatsDateRange range,
-                                                    StatsGranularity granularity) {
+    public static List<StatsTrendPointVO> aggregate(List<StatsDailyRevenueDTO> paidRows,
+                                                    List<StatsDailyRefundDTO> refundRows,
+                                                    StatsDateRangeDTO range,
+                                                    StatsGranularityEnum granularity) {
         Map<LocalDate, BigDecimal> paidByDay = new HashMap<>();
         Map<LocalDate, Long> countByDay = new HashMap<>();
         if (paidRows != null) {
-            for (StatsDailyRevenueRow row : paidRows) {
+            for (StatsDailyRevenueDTO row : paidRows) {
                 if (row.getStatDate() == null) {
                     continue;
                 }
@@ -49,7 +49,7 @@ public final class StatsTrendAggregator {
         }
         Map<LocalDate, BigDecimal> refundByDay = new HashMap<>();
         if (refundRows != null) {
-            for (StatsDailyRefundRow row : refundRows) {
+            for (StatsDailyRefundDTO row : refundRows) {
                 if (row.getStatDate() == null) {
                     continue;
                 }
@@ -91,18 +91,18 @@ public final class StatsTrendAggregator {
     /**
      * 桶键：按日为当天，按周为所在周周一，按月为当月 1 日。
      */
-    public static LocalDate bucketOf(LocalDate date, StatsGranularity granularity) {
-        if (granularity == StatsGranularity.WEEK) {
+    public static LocalDate bucketOf(LocalDate date, StatsGranularityEnum granularity) {
+        if (granularity == StatsGranularityEnum.WEEK) {
             return date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
         }
-        if (granularity == StatsGranularity.MONTH) {
+        if (granularity == StatsGranularityEnum.MONTH) {
             return date.withDayOfMonth(1);
         }
         return date;
     }
 
-    private static String labelOf(LocalDate bucketStart, StatsGranularity granularity) {
-        return granularity == StatsGranularity.MONTH
+    private static String labelOf(LocalDate bucketStart, StatsGranularityEnum granularity) {
+        return granularity == StatsGranularityEnum.MONTH
                 ? bucketStart.format(MONTH_LABEL) : bucketStart.format(DAY_LABEL);
     }
 

@@ -2,7 +2,7 @@ package com.comeoften.module.stats.util;
 
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
-import com.comeoften.module.stats.vo.StatsDateRange;
+import module.stats.dto.StatsDateRangeDTO;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -14,14 +14,14 @@ class StatsRangeResolverTest {
 
     @Test
     void should_default_to_last_seven_days_when_range_missing() {
-        StatsDateRange range = StatsRangeResolver.resolve(null, null);
+        StatsDateRangeDTO range = StatsRangeResolver.resolve(null, null);
         assertThat(range.getEndDate()).isEqualTo(LocalDate.now());
         assertThat(range.days()).isEqualTo(StatsRangeResolver.DEFAULT_RANGE_DAYS);
     }
 
     @Test
     void should_keep_both_ends_inclusive_when_range_given() {
-        StatsDateRange range = StatsRangeResolver.resolve(LocalDate.of(2026, 11, 1),
+        StatsDateRangeDTO range = StatsRangeResolver.resolve(LocalDate.of(2026, 11, 1),
                 LocalDate.of(2026, 11, 9));
         assertThat(range.days()).isEqualTo(9L);
         assertThat(range.fromInclusive()).isEqualTo("2026-11-01T00:00");

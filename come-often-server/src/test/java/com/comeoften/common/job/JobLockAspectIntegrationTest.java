@@ -1,6 +1,6 @@
 package com.comeoften.common.job;
 
-import com.comeoften.common.JobKeys;
+import com.comeoften.common.constant.JobConstant;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -97,7 +97,7 @@ class JobLockAspectIntegrationTest {
     @Test
     void should_use_method_name_when_key_is_blank() {
         Assertions.assertEquals("comeoften:job:lock:" + "runWithoutKey",
-                JobKeys.lock("runWithoutKey"), "key 留空时以方法名为锁名");
+                JobConstant.lock("runWithoutKey"), "key 留空时以方法名为锁名");
     }
 
     private static DefaultRedisScript<Long> jobLockReleaseScript() {
@@ -171,7 +171,7 @@ class JobLockAspectIntegrationTest {
          */
         @JobLock(key = JOB_NAME, ttlSeconds = 30L)
         public JobResult stealLockInsideTask() {
-            redisTemplate.opsForValue().set(JobKeys.lock(JOB_NAME), "other-instance", 30L, TimeUnit.SECONDS);
+            redisTemplate.opsForValue().set(JobConstant.lock(JOB_NAME), "other-instance", 30L, TimeUnit.SECONDS);
             return JobResult.executed(JOB_NAME, 1);
         }
     }

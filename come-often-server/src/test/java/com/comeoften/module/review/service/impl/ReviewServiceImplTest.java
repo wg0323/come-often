@@ -4,18 +4,18 @@ import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
 import com.comeoften.config.PointsProperties;
 import com.comeoften.integration.storage.FileStorageService;
-import com.comeoften.module.auth.entity.Member;
-import com.comeoften.module.auth.mapper.MemberMapper;
+import module.member.entity.Member;
+import module.member.mapper.MemberMapper;
 import com.comeoften.module.dish.entity.Dish;
 import com.comeoften.module.dish.mapper.DishMapper;
-import com.comeoften.module.order.constant.OrderStatus;
+import com.comeoften.module.order.enums.OrderStatusEnum;
 import com.comeoften.module.order.entity.OrderItem;
 import com.comeoften.module.order.entity.TradeOrder;
 import com.comeoften.module.order.mapper.OrderItemMapper;
 import com.comeoften.module.order.mapper.TradeOrderMapper;
 import com.comeoften.module.points.constant.PointsBizType;
 import com.comeoften.module.points.service.PointsAccountService;
-import com.comeoften.module.review.constant.ReviewStatus;
+import com.comeoften.module.review.enums.ReviewStatusEnum;
 import com.comeoften.module.review.dto.ReviewCreateDTO;
 import com.comeoften.module.review.entity.Review;
 import com.comeoften.module.review.entity.ReviewImage;
@@ -104,7 +104,7 @@ class ReviewServiceImplTest {
         order.setOrderNo(ORDER_NO);
         order.setMemberId(MEMBER_ID);
         order.setStoreId(STORE_ID);
-        order.setStatus(OrderStatus.COMPLETED.name());
+        order.setStatus(OrderStatusEnum.COMPLETED.name());
         dto = new ReviewCreateDTO();
         dto.setOrderNo(ORDER_NO);
         dto.setRating(5);
@@ -128,7 +128,7 @@ class ReviewServiceImplTest {
 
     @Test
     void should_reject_review_when_order_is_not_completed() {
-        order.setStatus(OrderStatus.PAID.name());
+        order.setStatus(OrderStatusEnum.PAID.name());
 
         BizException ex = catchThrowableOfType(() -> reviewService.create(MEMBER_ID, STORE_ID, dto),
                 BizException.class);
@@ -258,7 +258,7 @@ class ReviewServiceImplTest {
 
   @Test
   void should_reject_audit_when_status_unchanged() {
-    when(reviewMapper.selectById(555L)).thenReturn(review(ReviewStatus.APPROVED));
+    when(reviewMapper.selectById(555L)).thenReturn(review(ReviewStatusEnum.APPROVED));
 
     BizException ex = catchThrowableOfType(
         () -> reviewService.audit(STORE_ID, 555L, "APPROVED", 9L, ""), BizException.class);
@@ -269,7 +269,7 @@ class ReviewServiceImplTest {
 
   @Test
   void should_audit_review_when_status_changes() {
-    when(reviewMapper.selectById(555L)).thenReturn(review(ReviewStatus.PENDING));
+    when(reviewMapper.selectById(555L)).thenReturn(review(ReviewStatusEnum.PENDING));
     when(reviewMapper.audit(any(), any(), anyString(), any())).thenReturn(1);
     when(reviewImageMapper.selectList(any())).thenReturn(Collections.emptyList());
     when(memberMapper.selectBatchIds(any())).thenReturn(Collections.emptyList());
@@ -282,7 +282,7 @@ class ReviewServiceImplTest {
     assertThat(vo.getAuditUserId()).isEqualTo(9L);
   }
 
-  private static Review review(ReviewStatus status) {
+  private static Review review(ReviewStatusEnum status) {
     Review review = new Review();
     review.setId(555L);
     review.setStoreId(STORE_ID);

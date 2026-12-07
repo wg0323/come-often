@@ -17,7 +17,7 @@ import com.comeoften.module.dish.mapper.DishSpecMapper;
 import com.comeoften.module.dish.mapper.DishSpecOptionMapper;
 import com.comeoften.module.dish.mapper.DishStockMapper;
 import com.comeoften.module.dish.service.DishOrderService;
-import com.comeoften.module.dish.util.DishConstants;
+import com.comeoften.module.dish.constant.DishConstant;
 import com.comeoften.module.dish.util.DishPriceCalculator;
 import com.comeoften.module.dish.vo.DishQuoteVO;
 import com.comeoften.module.dish.vo.OrderCheckVO;
@@ -84,7 +84,7 @@ public class DishOrderServiceImpl implements DishOrderService {
         boolean preorder = DishConverter.isPreorder(dish);
         vo.setPreorder(preorder);
         vo.setDepositAmount(preorder
-                ? DishConstants.PREORDER_DEPOSIT.min(vo.getTotalPrice()).setScale(SCALE, RoundingMode.HALF_UP)
+                ? DishConstant.PREORDER_DEPOSIT.min(vo.getTotalPrice()).setScale(SCALE, RoundingMode.HALF_UP)
                 : BigDecimal.ZERO);
         return vo;
     }
@@ -126,7 +126,7 @@ public class DishOrderServiceImpl implements DishOrderService {
         vo.setTotalAmount(totalAmount.setScale(SCALE, RoundingMode.HALF_UP));
         vo.setPreorder(preorder);
         vo.setDepositAmount(preorder
-                ? totalAmount.min(DishConstants.PREORDER_DEPOSIT).setScale(SCALE, RoundingMode.HALF_UP)
+                ? totalAmount.min(DishConstant.PREORDER_DEPOSIT).setScale(SCALE, RoundingMode.HALF_UP)
                 : BigDecimal.ZERO);
         vo.setItems(rows);
         return vo;
@@ -152,7 +152,7 @@ public class DishOrderServiceImpl implements DishOrderService {
      * 「仅会员可购」的菜品在无会员上下文时直接拒绝，避免内部调用绕过限制。
      */
     private boolean memberPriceApplied(Dish dish, Long memberId) {
-        if (Objects.equals(dish.getMemberOnly(), DishConstants.YES) && memberId == null) {
+        if (Objects.equals(dish.getMemberOnly(), DishConstant.YES) && memberId == null) {
             throw new BizException(ErrorCode.MEMBER_ONLY_DISH);
         }
         return memberId != null && dish.getMemberPrice() != null && dish.getMemberPrice().signum() > 0;
@@ -187,7 +187,7 @@ public class DishOrderServiceImpl implements DishOrderService {
             if (count > 1) {
                 throw new BizException(ErrorCode.DISH_SPEC_INVALID, "规格「" + spec.getSpecName() + "」只能选一项");
             }
-            if (count == 0 && Objects.equals(spec.getIsRequired(), DishConstants.YES)) {
+            if (count == 0 && Objects.equals(spec.getIsRequired(), DishConstant.YES)) {
                 throw new BizException(ErrorCode.DISH_SPEC_INVALID, "请选择「" + spec.getSpecName() + "」");
             }
         }

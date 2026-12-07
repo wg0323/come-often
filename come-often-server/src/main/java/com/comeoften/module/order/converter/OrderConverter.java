@@ -1,8 +1,8 @@
 package com.comeoften.module.order.converter;
 
 import com.comeoften.module.dish.vo.OrderCheckVO;
-import com.comeoften.module.order.constant.OrderStatus;
-import com.comeoften.module.order.constant.OrderType;
+import com.comeoften.module.order.enums.OrderStatusEnum;
+import com.comeoften.module.order.enums.OrderTypeEnum;
 import com.comeoften.module.order.entity.OrderItem;
 import com.comeoften.module.order.entity.OrderStatusLog;
 import com.comeoften.module.order.entity.TradeOrder;
@@ -43,7 +43,7 @@ public final class OrderConverter {
         vo.setBalanceAmount(OrderAmountCalculator.balance(order.getPayAmount(), order.getDepositAmount()));
         boolean containsPreorder = hasDeposit(order.getDepositAmount());
         vo.setContainsPreorder(containsPreorder);
-        vo.setForcedDineIn(containsPreorder && OrderType.DINE_IN.name().equals(order.getOrderType()));
+        vo.setForcedDineIn(containsPreorder && OrderTypeEnum.DINE_IN.name().equals(order.getOrderType()));
         vo.setPickupCode(order.getPickupCode());
         vo.setBizDate(order.getBizDate());
         vo.setPickupTime(order.getPickupTime());
@@ -87,7 +87,7 @@ public final class OrderConverter {
      * 与下单落库口径完全一致；未用券、积分、会员折扣与余额时与 M3 的定金规则等价。
      */
     public static OrderPreviewVO toPreviewVO(OrderCheckVO check, boolean containsPreorder,
-                                             OrderType orderType, boolean forcedDineIn,
+                                             OrderTypeEnum orderType, boolean forcedDineIn,
                                              int preorderLeadHours, String earliestDineInTime,
                                              String depositNote, BigDecimal discountAmount,
                                              BigDecimal pointsAmount, BigDecimal memberDiscountAmount,
@@ -119,7 +119,7 @@ public final class OrderConverter {
     }
 
     public static String statusText(String status) {
-        OrderStatus parsed = OrderStatus.of(status);
+        OrderStatusEnum parsed = OrderStatusEnum.of(status);
         return parsed == null ? status : parsed.getDescription();
     }
 

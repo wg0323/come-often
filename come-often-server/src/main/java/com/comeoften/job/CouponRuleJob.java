@@ -3,7 +3,7 @@ package com.comeoften.job;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.comeoften.common.job.JobLock;
 import com.comeoften.common.job.JobResult;
-import com.comeoften.module.coupon.constant.CouponRuleType;
+import com.comeoften.module.coupon.enums.CouponRuleTypeEnum;
 import com.comeoften.module.coupon.service.CouponRuleService;
 import com.comeoften.module.store.entity.Store;
 import com.comeoften.module.store.mapper.StoreMapper;
@@ -42,8 +42,8 @@ public class CouponRuleJob {
         int failed = 0;
         for (Store store : stores) {
             try {
-                birthday += couponRuleService.run(store.getId(), CouponRuleType.BIRTHDAY.name());
-                sleeping += couponRuleService.run(store.getId(), CouponRuleType.SLEEPING.name());
+                birthday += couponRuleService.run(store.getId(), CouponRuleTypeEnum.BIRTHDAY.name());
+                sleeping += couponRuleService.run(store.getId(), CouponRuleTypeEnum.SLEEPING.name());
             } catch (RuntimeException e) {
                 // 单店异常不中断其他门店：规则数据是运营配置，坏一条不该让整批发不出去
                 failed++;

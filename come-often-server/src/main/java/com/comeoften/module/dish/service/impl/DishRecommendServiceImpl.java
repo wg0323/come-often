@@ -9,9 +9,9 @@ import com.comeoften.module.dish.entity.DishStock;
 import com.comeoften.module.dish.mapper.DishMapper;
 import com.comeoften.module.dish.mapper.DishStockMapper;
 import com.comeoften.module.dish.service.DishRecommendService;
-import com.comeoften.module.dish.util.DishConstants;
+import com.comeoften.module.dish.constant.DishConstant;
 import com.comeoften.module.dish.vo.DishListVO;
-import com.comeoften.module.order.constant.OrderStatus;
+import com.comeoften.module.order.enums.OrderStatusEnum;
 import com.comeoften.module.order.entity.OrderItem;
 import com.comeoften.module.order.entity.TradeOrder;
 import com.comeoften.module.order.mapper.OrderItemMapper;
@@ -62,7 +62,7 @@ public class DishRecommendServiceImpl implements DishRecommendService {
                 new LambdaQueryWrapper<TradeOrder>()
                         .eq(TradeOrder::getMemberId, memberId)
                         .eq(TradeOrder::getStoreId, storeId)
-                        .eq(TradeOrder::getStatus, OrderStatus.COMPLETED.name())
+                        .eq(TradeOrder::getStatus, OrderStatusEnum.COMPLETED.name())
                         .orderByDesc(TradeOrder::getCompletedTime)
                         .orderByDesc(TradeOrder::getId));
         List<TradeOrder> orders = page.getRecords();
@@ -97,7 +97,7 @@ public class DishRecommendServiceImpl implements DishRecommendService {
         for (Long dishId : dishIds) {
             Dish dish = dishMap.get(dishId);
             if (dish == null || !Objects.equals(storeId, dish.getStoreId())
-                    || !Integer.valueOf(DishConstants.STATUS_ON_SHELF).equals(dish.getStatus())) {
+                    || !Integer.valueOf(DishConstant.STATUS_ON_SHELF).equals(dish.getStatus())) {
                 continue;
             }
             Integer remain = remains.get(dishId);

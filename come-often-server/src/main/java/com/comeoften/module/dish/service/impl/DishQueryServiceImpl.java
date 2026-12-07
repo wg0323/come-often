@@ -25,7 +25,7 @@ import com.comeoften.module.dish.mapper.DishStockMapper;
 import com.comeoften.module.dish.mapper.DishTagMapper;
 import com.comeoften.module.dish.mapper.DishTagRelMapper;
 import com.comeoften.module.dish.service.DishQueryService;
-import com.comeoften.module.dish.util.DishConstants;
+import com.comeoften.module.dish.constant.DishConstant;
 import com.comeoften.module.dish.vo.DishDetailVO;
 import com.comeoften.module.dish.vo.DishListVO;
 import com.comeoften.module.review.service.ReviewService;
@@ -73,12 +73,12 @@ public class DishQueryServiceImpl implements DishQueryService {
     public List<DishListVO> list(DishQueryDTO query) {
         LambdaQueryWrapper<Dish> wrapper = new LambdaQueryWrapper<Dish>()
                 .eq(Dish::getStoreId, query.getStoreId())
-                .eq(Dish::getStatus, DishConstants.STATUS_ON_SHELF);
+                .eq(Dish::getStatus, DishConstant.STATUS_ON_SHELF);
         if (query.getCategoryId() != null) {
             wrapper.eq(Dish::getCategoryId, query.getCategoryId());
         }
         if (Boolean.TRUE.equals(query.getPreorder())) {
-            wrapper.eq(Dish::getIsPreorder, DishConstants.YES);
+            wrapper.eq(Dish::getIsPreorder, DishConstant.YES);
         }
         if (StringUtils.hasText(query.getKeyword())) {
             wrapper.likeRight(Dish::getDishName, query.getKeyword().trim());
@@ -158,7 +158,7 @@ public class DishQueryServiceImpl implements DishQueryService {
 
     private List<Long> findSignatureDishIds() {
         DishTag tag = dishTagMapper.selectOne(new LambdaQueryWrapper<DishTag>()
-                .eq(DishTag::getTagCode, DishConstants.SIGNATURE_TAG_CODE));
+                .eq(DishTag::getTagCode, DishConstant.SIGNATURE_TAG_CODE));
         if (tag == null) {
             return Collections.emptyList();
         }

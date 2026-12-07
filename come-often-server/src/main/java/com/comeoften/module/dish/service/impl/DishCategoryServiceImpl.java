@@ -10,7 +10,7 @@ import com.comeoften.module.dish.entity.DishCategory;
 import com.comeoften.module.dish.mapper.DishCategoryMapper;
 import com.comeoften.module.dish.mapper.DishMapper;
 import com.comeoften.module.dish.service.DishCategoryService;
-import com.comeoften.module.dish.util.DishConstants;
+import com.comeoften.module.dish.constant.DishConstant;
 import com.comeoften.module.dish.vo.DishCategoryVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -50,7 +50,7 @@ public class DishCategoryServiceImpl implements DishCategoryService {
             category.setStoreId(storeId);
             category.setCategoryName(dto.getCategoryName());
             category.setSort(dto.getSort() == null ? 0 : dto.getSort());
-            category.setIsShow(Boolean.FALSE.equals(dto.getShow()) ? DishConstants.NO : DishConstants.YES);
+            category.setIsShow(Boolean.FALSE.equals(dto.getShow()) ? DishConstant.NO : DishConstant.YES);
             dishCategoryMapper.insert(category);
             return category.getId();
         }
@@ -61,7 +61,7 @@ public class DishCategoryServiceImpl implements DishCategoryService {
         patch.setCategoryName(dto.getCategoryName());
         patch.setSort(dto.getSort());
         if (dto.getShow() != null) {
-            patch.setIsShow(dto.getShow() ? DishConstants.YES : DishConstants.NO);
+            patch.setIsShow(dto.getShow() ? DishConstant.YES : DishConstant.NO);
         }
         dishCategoryMapper.updateById(patch);
         return dto.getId();
@@ -91,7 +91,7 @@ public class DishCategoryServiceImpl implements DishCategoryService {
     private List<DishCategoryVO> list(Long storeId, boolean forApp) {
         List<DishCategory> categories = dishCategoryMapper.selectList(new LambdaQueryWrapper<DishCategory>()
                 .eq(DishCategory::getStoreId, storeId)
-                .eq(forApp, DishCategory::getIsShow, DishConstants.YES)
+                .eq(forApp, DishCategory::getIsShow, DishConstant.YES)
                 .orderByAsc(DishCategory::getSort)
                 .orderByAsc(DishCategory::getId));
         if (categories.isEmpty()) {
@@ -100,7 +100,7 @@ public class DishCategoryServiceImpl implements DishCategoryService {
         Map<Long, Long> counts = dishMapper.selectList(new LambdaQueryWrapper<Dish>()
                         .select(Dish::getId, Dish::getCategoryId)
                         .eq(Dish::getStoreId, storeId)
-                        .eq(Dish::getStatus, DishConstants.STATUS_ON_SHELF))
+                        .eq(Dish::getStatus, DishConstant.STATUS_ON_SHELF))
                 .stream().collect(Collectors.groupingBy(Dish::getCategoryId, Collectors.counting()));
         return categories.stream()
                 .map(category -> DishConverter.toCategoryVO(category,

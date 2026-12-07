@@ -3,10 +3,10 @@ package com.comeoften.module.merchant.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.comeoften.module.merchant.service.MerchantWorkbenchService;
 import com.comeoften.module.merchant.vo.WorkbenchSummaryVO;
-import com.comeoften.module.order.constant.OrderStatus;
+import com.comeoften.module.order.enums.OrderStatusEnum;
 import com.comeoften.module.order.entity.TradeOrder;
 import com.comeoften.module.order.mapper.TradeOrderMapper;
-import com.comeoften.module.reservation.constant.ReservationStatus;
+import com.comeoften.module.reservation.enums.ReservationStatusEnum;
 import com.comeoften.module.reservation.entity.Reservation;
 import com.comeoften.module.reservation.mapper.ReservationMapper;
 import com.comeoften.module.store.entity.Store;
@@ -38,9 +38,9 @@ public class MerchantWorkbenchServiceImpl implements MerchantWorkbenchService {
         WorkbenchSummaryVO vo = new WorkbenchSummaryVO();
         Store store = storeMapper.selectById(storeId);
         vo.setStoreName(store == null ? "" : store.getStoreName());
-        vo.setPendingAcceptCount(countOrders(storeId, OrderStatus.PAID));
-        vo.setCookingCount(countOrders(storeId, OrderStatus.ACCEPTED));
-        vo.setReadyCount(countOrders(storeId, OrderStatus.READY));
+        vo.setPendingAcceptCount(countOrders(storeId, OrderStatusEnum.PAID));
+        vo.setCookingCount(countOrders(storeId, OrderStatusEnum.ACCEPTED));
+        vo.setReadyCount(countOrders(storeId, OrderStatusEnum.READY));
         LocalDate today = LocalDate.now();
         LocalDateTime from = today.atStartOfDay();
         LocalDateTime to = today.plusDays(1L).atStartOfDay();
@@ -49,13 +49,13 @@ public class MerchantWorkbenchServiceImpl implements MerchantWorkbenchService {
         vo.setTodayReservationCount(reservationMapper.selectCount(new LambdaQueryWrapper<Reservation>()
                 .eq(Reservation::getStoreId, storeId)
                 .eq(Reservation::getReserveDate, today)
-                .ne(Reservation::getStatus, ReservationStatus.CANCELLED.name())));
+                .ne(Reservation::getStatus, ReservationStatusEnum.CANCELLED.name())));
         log.debug("工作台概览查询完成: storeId={}, pending={}, cooking={}, ready={}",
                 storeId, vo.getPendingAcceptCount(), vo.getCookingCount(), vo.getReadyCount());
         return vo;
     }
 
-    private Long countOrders(Long storeId, OrderStatus status) {
+    private Long countOrders(Long storeId, OrderStatusEnum status) {
         return tradeOrderMapper.selectCount(new LambdaQueryWrapper<TradeOrder>()
                 .eq(TradeOrder::getStoreId, storeId)
                 .eq(TradeOrder::getStatus, status.name()));

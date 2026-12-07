@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.comeoften.common.job.JobLock;
 import com.comeoften.common.job.JobResult;
-import com.comeoften.module.queue.constant.QueueTicketStatus;
+import com.comeoften.module.queue.enums.QueueTicketStatusEnum;
 import com.comeoften.module.queue.entity.QueueTicket;
 import com.comeoften.module.queue.mapper.QueueTicketMapper;
 import lombok.extern.slf4j.Slf4j;
@@ -38,7 +38,7 @@ public class QueueExpireJob {
     private static final long LOCK_TTL_SECONDS = 300L;
 
     private static final List<String> EXPIREABLE_STATUS = Arrays.asList(
-            QueueTicketStatus.WAITING.name(), QueueTicketStatus.CALLED.name());
+            QueueTicketStatusEnum.WAITING.name(), QueueTicketStatusEnum.CALLED.name());
 
     private final QueueTicketMapper queueTicketMapper;
 
@@ -66,7 +66,7 @@ public class QueueExpireJob {
             int rows = queueTicketMapper.update(null, new LambdaUpdateWrapper<QueueTicket>()
                     .eq(QueueTicket::getId, ticket.getId())
                     .in(QueueTicket::getStatus, EXPIREABLE_STATUS)
-                    .set(QueueTicket::getStatus, QueueTicketStatus.EXPIRED.name()));
+                    .set(QueueTicket::getStatus, QueueTicketStatusEnum.EXPIRED.name()));
             if (rows > 0) {
                 expired++;
             }

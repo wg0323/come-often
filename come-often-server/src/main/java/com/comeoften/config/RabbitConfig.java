@@ -1,7 +1,7 @@
 package com.comeoften.config;
 
 import com.comeoften.mq.RabbitConfirmCallback;
-import com.comeoften.mq.RabbitConst;
+import com.comeoften.common.constant.RabbitConstant;
 import com.comeoften.mq.RabbitReturnsCallback;
 import org.springframework.amqp.core.Binding;
 import org.springframework.amqp.core.CustomExchange;
@@ -36,27 +36,27 @@ public class RabbitConfig {
     public CustomExchange delayExchange() {
         Map<String, Object> args = new HashMap<>(2);
         args.put("x-delayed-type", "topic");
-        return new CustomExchange(RabbitConst.DELAY_EXCHANGE, "x-delayed-message", true, false, args);
+        return new CustomExchange(RabbitConstant.DELAY_EXCHANGE, "x-delayed-message", true, false, args);
     }
 
     @Bean
     public Exchange orderExchange() {
-        return new TopicExchange(RabbitConst.ORDER_EXCHANGE, true, false);
+        return new TopicExchange(RabbitConstant.ORDER_EXCHANGE, true, false);
     }
 
     @Bean
     public Exchange memberExchange() {
-        return new TopicExchange(RabbitConst.MEMBER_EXCHANGE, true, false);
+        return new TopicExchange(RabbitConstant.MEMBER_EXCHANGE, true, false);
     }
 
     @Bean
     public Exchange dlxExchange() {
-        return new DirectExchange(RabbitConst.DLX_EXCHANGE, true, false);
+        return new DirectExchange(RabbitConstant.DLX_EXCHANGE, true, false);
     }
 
     @Bean
     public Queue orderNotifyQueue() {
-        return businessQueue(RabbitConst.ORDER_NOTIFY_QUEUE);
+        return businessQueue(RabbitConstant.ORDER_NOTIFY_QUEUE);
     }
 
     /**
@@ -64,32 +64,32 @@ public class RabbitConfig {
      */
     @Bean
     public Queue orderPaidQueue() {
-        return businessQueue(RabbitConst.ORDER_PAID_QUEUE);
+        return businessQueue(RabbitConstant.ORDER_PAID_QUEUE);
     }
 
     @Bean
     public Queue orderTimeoutQueue() {
-        return businessQueue(RabbitConst.ORDER_TIMEOUT_QUEUE);
+        return businessQueue(RabbitConstant.ORDER_TIMEOUT_QUEUE);
     }
 
     @Bean
     public Queue reservationTimeoutQueue() {
-        return businessQueue(RabbitConst.RESERVATION_TIMEOUT_QUEUE);
+        return businessQueue(RabbitConstant.RESERVATION_TIMEOUT_QUEUE);
     }
 
     @Bean
     public Queue reservationRemindQueue() {
-        return businessQueue(RabbitConst.RESERVATION_REMIND_QUEUE);
+        return businessQueue(RabbitConstant.RESERVATION_REMIND_QUEUE);
     }
 
     @Bean
     public Queue couponExpireQueue() {
-        return businessQueue(RabbitConst.COUPON_EXPIRE_QUEUE);
+        return businessQueue(RabbitConstant.COUPON_EXPIRE_QUEUE);
     }
 
     @Bean
     public Queue deadQueue() {
-        return QueueBuilder.durable(RabbitConst.DEAD_QUEUE).build();
+        return QueueBuilder.durable(RabbitConstant.DEAD_QUEUE).build();
     }
 
     /**
@@ -97,65 +97,65 @@ public class RabbitConfig {
      */
     @Bean
     public Queue pointsCompletedQueue() {
-        return businessQueue(RabbitConst.POINTS_COMPLETED_QUEUE);
+        return businessQueue(RabbitConstant.POINTS_COMPLETED_QUEUE);
     }
 
     @Bean
     public Binding orderNotifyFromOrderExchange() {
-        return bind(RabbitConst.ORDER_NOTIFY_QUEUE, RabbitConst.ORDER_EXCHANGE, RabbitConst.RK_ORDER_NOTIFY);
+        return bind(RabbitConstant.ORDER_NOTIFY_QUEUE, RabbitConstant.ORDER_EXCHANGE, RabbitConstant.RK_ORDER_NOTIFY);
     }
 
     @Bean
     public Binding orderPaidFromOrderExchange() {
-        return bind(RabbitConst.ORDER_PAID_QUEUE, RabbitConst.ORDER_EXCHANGE, RabbitConst.RK_ORDER_PAID);
+        return bind(RabbitConstant.ORDER_PAID_QUEUE, RabbitConstant.ORDER_EXCHANGE, RabbitConstant.RK_ORDER_PAID);
     }
 
     @Bean
     public Binding orderTimeoutFromOrderExchange() {
-        return bind(RabbitConst.ORDER_TIMEOUT_QUEUE, RabbitConst.ORDER_EXCHANGE, RabbitConst.RK_ORDER_TIMEOUT);
+        return bind(RabbitConstant.ORDER_TIMEOUT_QUEUE, RabbitConstant.ORDER_EXCHANGE, RabbitConstant.RK_ORDER_TIMEOUT);
     }
 
     @Bean
     public Binding couponExpireFromMemberExchange() {
-        return bind(RabbitConst.COUPON_EXPIRE_QUEUE, RabbitConst.MEMBER_EXCHANGE, RabbitConst.RK_COUPON_EXPIRE);
+        return bind(RabbitConstant.COUPON_EXPIRE_QUEUE, RabbitConstant.MEMBER_EXCHANGE, RabbitConstant.RK_COUPON_EXPIRE);
     }
 
     @Bean
     public Binding pointsCompletedFromMemberExchange() {
-        return bind(RabbitConst.POINTS_COMPLETED_QUEUE, RabbitConst.MEMBER_EXCHANGE,
-                RabbitConst.RK_POINTS_COMPLETED);
+        return bind(RabbitConstant.POINTS_COMPLETED_QUEUE, RabbitConstant.MEMBER_EXCHANGE,
+                RabbitConstant.RK_POINTS_COMPLETED);
     }
 
     @Bean
     public Binding orderNotifyFromDelayExchange() {
-        return bind(RabbitConst.ORDER_NOTIFY_QUEUE, RabbitConst.DELAY_EXCHANGE, RabbitConst.RK_ORDER_NOTIFY);
+        return bind(RabbitConstant.ORDER_NOTIFY_QUEUE, RabbitConstant.DELAY_EXCHANGE, RabbitConstant.RK_ORDER_NOTIFY);
     }
 
     @Bean
     public Binding orderTimeoutFromDelayExchange() {
-        return bind(RabbitConst.ORDER_TIMEOUT_QUEUE, RabbitConst.DELAY_EXCHANGE, RabbitConst.RK_ORDER_TIMEOUT);
+        return bind(RabbitConstant.ORDER_TIMEOUT_QUEUE, RabbitConstant.DELAY_EXCHANGE, RabbitConstant.RK_ORDER_TIMEOUT);
     }
 
     @Bean
     public Binding reservationTimeoutFromDelayExchange() {
-        return bind(RabbitConst.RESERVATION_TIMEOUT_QUEUE, RabbitConst.DELAY_EXCHANGE,
-                RabbitConst.RK_RESERVATION_TIMEOUT);
+        return bind(RabbitConstant.RESERVATION_TIMEOUT_QUEUE, RabbitConstant.DELAY_EXCHANGE,
+                RabbitConstant.RK_RESERVATION_TIMEOUT);
     }
 
     @Bean
     public Binding reservationRemindFromDelayExchange() {
-        return bind(RabbitConst.RESERVATION_REMIND_QUEUE, RabbitConst.DELAY_EXCHANGE,
-                RabbitConst.RK_RESERVATION_REMIND);
+        return bind(RabbitConstant.RESERVATION_REMIND_QUEUE, RabbitConstant.DELAY_EXCHANGE,
+                RabbitConstant.RK_RESERVATION_REMIND);
     }
 
     @Bean
     public Binding couponExpireFromDelayExchange() {
-        return bind(RabbitConst.COUPON_EXPIRE_QUEUE, RabbitConst.DELAY_EXCHANGE, RabbitConst.RK_COUPON_EXPIRE);
+        return bind(RabbitConstant.COUPON_EXPIRE_QUEUE, RabbitConstant.DELAY_EXCHANGE, RabbitConstant.RK_COUPON_EXPIRE);
     }
 
     @Bean
     public Binding deadFromDlxExchange() {
-        return bind(RabbitConst.DEAD_QUEUE, RabbitConst.DLX_EXCHANGE, RabbitConst.RK_DEAD);
+        return bind(RabbitConstant.DEAD_QUEUE, RabbitConstant.DLX_EXCHANGE, RabbitConstant.RK_DEAD);
     }
 
     @Bean
@@ -201,8 +201,8 @@ public class RabbitConfig {
 
     private static Queue businessQueue(String name) {
         return QueueBuilder.durable(name)
-                .withArgument("x-dead-letter-exchange", RabbitConst.DLX_EXCHANGE)
-                .withArgument("x-dead-letter-routing-key", RabbitConst.RK_DEAD)
+                .withArgument("x-dead-letter-exchange", RabbitConstant.DLX_EXCHANGE)
+                .withArgument("x-dead-letter-routing-key", RabbitConstant.RK_DEAD)
                 .build();
     }
 

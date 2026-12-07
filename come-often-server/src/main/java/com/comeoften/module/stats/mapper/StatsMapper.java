@@ -1,14 +1,14 @@
 package com.comeoften.module.stats.mapper;
 
-import com.comeoften.module.stats.vo.StatsCouponRoiRow;
-import com.comeoften.module.stats.vo.StatsDailyRefundRow;
-import com.comeoften.module.stats.vo.StatsDailyRevenueRow;
-import com.comeoften.module.stats.vo.StatsHighValueMemberRow;
-import com.comeoften.module.stats.vo.StatsHotDishRow;
-import com.comeoften.module.stats.vo.StatsMemberAggRow;
+import module.stats.dto.StatsCouponRoiDTO;
+import module.stats.dto.StatsDailyRefundDTO;
+import module.stats.dto.StatsDailyRevenueDTO;
+import module.stats.dto.StatsHighValueMemberDTO;
+import module.stats.dto.StatsHotDishDTO;
+import module.stats.dto.StatsMemberAggDTO;
 import com.comeoften.module.stats.vo.StatsReservationSlotVO;
-import com.comeoften.module.stats.vo.StatsReservationStatusRow;
-import com.comeoften.module.stats.vo.StatsRetentionRow;
+import module.stats.dto.StatsReservationStatusDTO;
+import module.stats.dto.StatsRetentionDTO;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
@@ -39,7 +39,7 @@ public interface StatsMapper {
             + "FROM trade_order WHERE store_id = #{storeId} AND is_deleted = 0 "
             + "AND paid_time >= #{from} AND paid_time < #{to} "
             + "GROUP BY DATE(paid_time) ORDER BY DATE(paid_time)")
-    List<StatsDailyRevenueRow> dailyPaid(@Param("storeId") Long storeId,
+    List<StatsDailyRevenueDTO> dailyPaid(@Param("storeId") Long storeId,
                                          @Param("from") LocalDateTime from,
                                          @Param("to") LocalDateTime to);
 
@@ -52,7 +52,7 @@ public interface StatsMapper {
             + "AND r.status = 1 AND r.is_deleted = 0 "
             + "AND o.paid_time >= #{from} AND o.paid_time < #{to} "
             + "GROUP BY DATE(o.paid_time) ORDER BY DATE(o.paid_time)")
-    List<StatsDailyRefundRow> dailyRefund(@Param("storeId") Long storeId,
+    List<StatsDailyRefundDTO> dailyRefund(@Param("storeId") Long storeId,
                                           @Param("from") LocalDateTime from,
                                           @Param("to") LocalDateTime to);
 
@@ -67,7 +67,7 @@ public interface StatsMapper {
             + "AND o.status NOT IN ('CANCELLED', 'REFUNDED') "
             + "AND o.paid_time >= #{from} AND o.paid_time < #{to} "
             + "GROUP BY i.dish_id ORDER BY quantity DESC, amount DESC, i.dish_id ASC LIMIT #{topN}")
-    List<StatsHotDishRow> hotDish(@Param("storeId") Long storeId,
+    List<StatsHotDishDTO> hotDish(@Param("storeId") Long storeId,
                                   @Param("from") LocalDateTime from,
                                   @Param("to") LocalDateTime to,
                                   @Param("topN") int topN);
@@ -104,7 +104,7 @@ public interface StatsMapper {
             + "  AND o.paid_time >= #{from} AND o.paid_time < #{to} GROUP BY uc.template_id) rf "
             + "  ON rf.template_id = t.id "
             + "WHERE t.store_id = #{storeId} AND t.is_deleted = 0 ORDER BY t.create_time DESC")
-    List<StatsCouponRoiRow> couponRoi(@Param("storeId") Long storeId,
+    List<StatsCouponRoiDTO> couponRoi(@Param("storeId") Long storeId,
                                       @Param("from") LocalDateTime from,
                                       @Param("to") LocalDateTime to);
 
@@ -118,7 +118,7 @@ public interface StatsMapper {
             + "  AND o.status NOT IN ('CANCELLED', 'REFUNDED') "
             + "  AND o.paid_time >= #{from} AND o.paid_time < #{to} "
             + "  GROUP BY o.member_id) t")
-    StatsMemberAggRow memberAgg(@Param("storeId") Long storeId,
+    StatsMemberAggDTO memberAgg(@Param("storeId") Long storeId,
                                 @Param("from") LocalDateTime from,
                                 @Param("to") LocalDateTime to);
 
@@ -138,7 +138,7 @@ public interface StatsMapper {
             + "  AND o.status NOT IN ('CANCELLED', 'REFUNDED') GROUP BY o.member_id) f "
             + "WHERE f.firstPaid >= #{from} AND f.firstPaid < #{to} "
             + "AND DATE_ADD(DATE(f.firstPaid), INTERVAL 2 DAY) <= #{to}")
-    StatsRetentionRow retention(@Param("storeId") Long storeId,
+    StatsRetentionDTO retention(@Param("storeId") Long storeId,
                                 @Param("from") LocalDateTime from,
                                 @Param("to") LocalDateTime to);
 
@@ -158,7 +158,7 @@ public interface StatsMapper {
             + "GROUP BY o.member_id, m.nickname, m.phone, l.level_name "
             + "ORDER BY (SUM(o.pay_amount) - IFNULL(SUM(rf.refundAmount), 0)) DESC, o.member_id ASC "
             + "LIMIT #{topN}")
-    List<StatsHighValueMemberRow> highValueMember(@Param("storeId") Long storeId,
+    List<StatsHighValueMemberDTO> highValueMember(@Param("storeId") Long storeId,
                                                   @Param("from") LocalDateTime from,
                                                   @Param("to") LocalDateTime to,
                                                   @Param("topN") int topN);
@@ -169,7 +169,7 @@ public interface StatsMapper {
     @Select("SELECT status AS status, COUNT(*) AS count FROM reservation "
             + "WHERE store_id = #{storeId} AND reserve_date = #{reserveDate} AND is_deleted = 0 "
             + "GROUP BY status")
-    List<StatsReservationStatusRow> reservationCounts(@Param("storeId") Long storeId,
+    List<StatsReservationStatusDTO> reservationCounts(@Param("storeId") Long storeId,
                                                       @Param("reserveDate") LocalDate reserveDate);
 
     /**

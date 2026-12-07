@@ -2,7 +2,7 @@ package com.comeoften.module.coupon.controller;
 
 import com.comeoften.common.PageResult;
 import com.comeoften.common.Result;
-import com.comeoften.module.coupon.constant.VerifyChannel;
+import com.comeoften.common.enums.VerifyChannelEnum;
 import com.comeoften.module.coupon.dto.CouponGrantDTO;
 import com.comeoften.module.coupon.dto.CouponGrantRuleSaveDTO;
 import com.comeoften.module.coupon.dto.CouponTemplateSaveDTO;
@@ -118,7 +118,7 @@ public class CouponAdminController {
     @PostMapping("/verify")
     public Result<CouponVerifyVO> verify(@Valid @RequestBody CouponVerifyDTO dto) {
         return Result.ok(couponVerifyService.verify(LoginUserHolder.getRequired().getStoreId(),
-                LoginUserHolder.getRequired().getUserId(), dto, VerifyChannel.ADMIN_INPUT));
+                LoginUserHolder.getRequired().getUserId(), dto, VerifyChannelEnum.ADMIN_INPUT));
     }
 
     @Operation(summary = "核销记录分页", description = "按核销时间倒序，带核销员工姓名供审计")

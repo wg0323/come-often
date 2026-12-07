@@ -3,10 +3,10 @@ package com.comeoften.module.coupon.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
-import com.comeoften.common.StockKeys;
+import com.comeoften.common.constant.StockConstant;
 import com.comeoften.config.CouponProperties;
-import com.comeoften.module.coupon.constant.CouponConstants;
-import com.comeoften.module.coupon.constant.CouponTemplateStatus;
+import com.comeoften.module.coupon.constant.CouponConstant;
+import com.comeoften.module.coupon.enums.CouponTemplateStatusEnum;
 import com.comeoften.module.coupon.entity.CouponTemplate;
 import com.comeoften.module.coupon.entity.UserCoupon;
 import com.comeoften.module.coupon.mapper.CouponTemplateMapper;
@@ -14,7 +14,7 @@ import com.comeoften.module.coupon.mapper.UserCouponMapper;
 import com.comeoften.module.coupon.service.CouponGrantService;
 import com.comeoften.module.order.mapper.TradeOrderMapper;
 import com.comeoften.mq.MessageProducer;
-import com.comeoften.mq.RabbitConst;
+import com.comeoften.common.constant.RabbitConstant;
 import com.comeoften.mq.message.CouponExpireMessage;
 import com.comeoften.mq.message.MqEnvelope;
 import com.comeoften.service.StockService;
@@ -149,7 +149,7 @@ public class CouponGrantServiceImpl implements CouponGrantService {
             }
             if (!insertUserCoupon(template, memberId, grantBizId)) {
                 // 本次预扣单独回补：DB 余量 +1 与 Redis +1 成对，且移出批量回补列表避免重复补
-                String key = StockKeys.coupon(template.getId());
+                String key = StockConstant.coupon(template.getId());
                 couponTemplateMapper.restoreRemain(template.getId(), 1);
                 deductedKeys.remove(key);
                 safeRollbackRedis(key);
@@ -162,7 +162,7 @@ public class CouponGrantServiceImpl implements CouponGrantService {
     }
 
     private boolean tryDeductStock(CouponTemplate template, List<String> deductedKeys) {
-        String key = StockKeys.coupon(template.getId());
+        String key = StockConstant.coupon(template.getId());
         if (!Boolean.TRUE.equals(stringRedisTemplate.hasKey(key))) {
             // key 缺失（首次发放 / 已过期 / Redis 重启）时按 DB 真实值重建，不从 0 起算
             CouponTemplate fresh = couponTemplateMapper.selectById(template.getId());
@@ -185,7 +185,7 @@ public class CouponGrantServiceImpl implements CouponGrantService {
         LocalDateTime now = LocalDateTime.now();
         int validDays = template.getValidDays() == null || template.getValidDays() <= 0
                 ? DEFAULT_VALID_DAYS : template.getValidDays();
-        for (int attempt = 0; attempt < CouponConstants.CODE_SEQ_MAX_RETRY; attempt++) {
+        for (int attempt = 0; attempt < CouponConstant.CODE_SEQ_MAX_RETRY; attempt++) {
             UserCoupon userCoupon = new UserCoupon();
             userCoupon.setTemplateId(template.getId());
             userCoupon.setMemberId(memberId);
@@ -246,8 +246,8 @@ public class CouponGrantServiceImpl implements CouponGrantService {
         message.setExpireAtMillis(expireMillis);
         MqEnvelope envelope = new MqEnvelope();
         envelope.setMessageId(message.getMessageId());
-        envelope.setExchangeName(RabbitConst.DELAY_EXCHANGE);
-        envelope.setRoutingKey(RabbitConst.RK_COUPON_EXPIRE);
+        envelope.setExchangeName(RabbitConstant.DELAY_EXCHANGE);
+        envelope.setRoutingKey(RabbitConstant.RK_COUPON_EXPIRE);
         envelope.setDelayMillis(delayMillis);
         envelope.setBody(message);
         messageProducer.publish(envelope);
@@ -258,7 +258,7 @@ public class CouponGrantServiceImpl implements CouponGrantService {
         if (template == null || !storeId.equals(template.getStoreId())) {
             throw new BizException(ErrorCode.COUPON_TEMPLATE_NOT_FOUND);
         }
-        if (!Integer.valueOf(CouponTemplateStatus.ISSUING.getCode()).equals(template.getStatus())) {
+        if (!Integer.valueOf(CouponTemplateStatusEnum.ISSUING.getCode()).equals(template.getStatus())) {
             throw new BizException(ErrorCode.COUPON_TEMPLATE_NOT_ISSUING);
         }
         return template;
@@ -269,7 +269,7 @@ public class CouponGrantServiceImpl implements CouponGrantService {
         if (templateId != null) {
             CouponTemplate template = couponTemplateMapper.selectById(templateId);
             if (template != null && storeId.equals(template.getStoreId())
-                    && Integer.valueOf(CouponTemplateStatus.ISSUING.getCode()).equals(template.getStatus())) {
+                    && Integer.valueOf(CouponTemplateStatusEnum.ISSUING.getCode()).equals(template.getStatus())) {
                 return template;
             }
             log.warn("配置的新人券模板不可用，回退到名称匹配: templateId={}", templateId);
@@ -281,7 +281,7 @@ public class CouponGrantServiceImpl implements CouponGrantService {
         return couponTemplateMapper.selectOne(new LambdaQueryWrapper<CouponTemplate>()
                 .eq(CouponTemplate::getStoreId, storeId)
                 .eq(CouponTemplate::getTemplateName, name)
-                .eq(CouponTemplate::getStatus, CouponTemplateStatus.ISSUING.getCode())
+                .eq(CouponTemplate::getStatus, CouponTemplateStatusEnum.ISSUING.getCode())
                 .orderByDesc(CouponTemplate::getCreateTime)
                 .last("LIMIT 1"));
     }

@@ -2,7 +2,7 @@ package com.comeoften.module.coupon.util;
 
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
-import com.comeoften.module.coupon.constant.CouponType;
+import com.comeoften.module.coupon.enums.CouponTypeEnum;
 import com.comeoften.module.coupon.entity.CouponTemplate;
 
 import java.math.BigDecimal;
@@ -29,13 +29,13 @@ public final class CouponDiscountCalculator {
      */
     public static BigDecimal discount(CouponTemplate template, BigDecimal orderAmount, BigDecimal dishAmount) {
         requireAmount(orderAmount);
-        CouponType type = CouponType.of(template.getCouponType());
+        CouponTypeEnum type = CouponTypeEnum.of(template.getCouponType());
         if (type == null) {
             throw new BizException(ErrorCode.COUPON_TEMPLATE_NOT_FOUND, "券类型不合法：" + template.getCouponType());
         }
         assertThreshold(template, orderAmount);
         BigDecimal base = orderAmount;
-        if (type == CouponType.DISH) {
+        if (type == CouponTypeEnum.DISH) {
             BigDecimal dish = dishAmount == null ? BigDecimal.ZERO : dishAmount;
             if (dish.signum() <= 0) {
                 throw new BizException(ErrorCode.COUPON_DISH_NOT_MATCHED);
@@ -44,7 +44,7 @@ public final class CouponDiscountCalculator {
             return scale(faceValue(template).min(base));
         }
         BigDecimal result;
-        if (type == CouponType.DISCOUNT) {
+        if (type == CouponTypeEnum.DISCOUNT) {
             BigDecimal rate = template.getDiscountRate() == null ? NO_DISCOUNT_RATE : template.getDiscountRate();
             result = base.multiply(NO_DISCOUNT_RATE.subtract(rate));
         } else {
@@ -58,8 +58,8 @@ public final class CouponDiscountCalculator {
      * 现场扫码核销时没有订单金额，只能按券面额记录抵扣；折扣券无从折算，记 0。
      */
     public static BigDecimal verifyAmount(CouponTemplate template) {
-        CouponType type = CouponType.of(template.getCouponType());
-        if (type == null || type == CouponType.DISCOUNT) {
+        CouponTypeEnum type = CouponTypeEnum.of(template.getCouponType());
+        if (type == null || type == CouponTypeEnum.DISCOUNT) {
             return scale(BigDecimal.ZERO);
         }
         return scale(faceValue(template));
@@ -69,8 +69,8 @@ public final class CouponDiscountCalculator {
      * 门槛判定。无门槛券与生日券不受 threshold_amount 限制。
      */
     public static void assertThreshold(CouponTemplate template, BigDecimal orderAmount) {
-        CouponType type = CouponType.of(template.getCouponType());
-        if (type == CouponType.NO_THRESHOLD || type == CouponType.BIRTHDAY || type == CouponType.DISH) {
+        CouponTypeEnum type = CouponTypeEnum.of(template.getCouponType());
+        if (type == CouponTypeEnum.NO_THRESHOLD || type == CouponTypeEnum.BIRTHDAY || type == CouponTypeEnum.DISH) {
             return;
         }
         BigDecimal threshold = template.getThresholdAmount();
@@ -84,8 +84,8 @@ public final class CouponDiscountCalculator {
      * 面额展示文案：面额型「¥20」，折扣券「8折」。
      */
     public static String faceText(CouponTemplate template) {
-        CouponType type = CouponType.of(template.getCouponType());
-        if (type == CouponType.DISCOUNT && template.getDiscountRate() != null) {
+        CouponTypeEnum type = CouponTypeEnum.of(template.getCouponType());
+        if (type == CouponTypeEnum.DISCOUNT && template.getDiscountRate() != null) {
             return template.getDiscountRate().multiply(BigDecimal.TEN)
                     .stripTrailingZeros().toPlainString() + "折";
         }
@@ -96,12 +96,12 @@ public final class CouponDiscountCalculator {
      * 使用条件文案。
      */
     public static String conditionText(CouponTemplate template) {
-        CouponType type = CouponType.of(template.getCouponType());
-        if (type == CouponType.DISH) {
+        CouponTypeEnum type = CouponTypeEnum.of(template.getCouponType());
+        if (type == CouponTypeEnum.DISH) {
             return "限指定菜品";
         }
         BigDecimal threshold = template.getThresholdAmount();
-        if (type == CouponType.NO_THRESHOLD || type == CouponType.BIRTHDAY
+        if (type == CouponTypeEnum.NO_THRESHOLD || type == CouponTypeEnum.BIRTHDAY
                 || threshold == null || threshold.signum() <= 0) {
             return "无门槛";
         }

@@ -6,9 +6,9 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
-import com.comeoften.common.OrderKeys;
+import com.comeoften.common.constant.OrderConstant;
 import com.comeoften.common.PageResult;
-import com.comeoften.common.StockKeys;
+import com.comeoften.common.constant.StockConstant;
 import com.comeoften.common.util.QrCodeUtils;
 import com.comeoften.module.balance.service.BalanceService;
 import com.comeoften.module.bundle.dto.BundlePurchaseDTO;
@@ -17,7 +17,7 @@ import com.comeoften.module.bundle.vo.BundleItemVO;
 import com.comeoften.module.bundle.vo.BundleVO;
 import com.comeoften.module.cart.entity.CartItem;
 import com.comeoften.module.cart.mapper.CartItemMapper;
-import com.comeoften.module.cart.util.CartSkuKeys;
+import com.comeoften.module.cart.constant.CartSkuConstant;
 import com.comeoften.module.coupon.service.UserCouponService;
 import com.comeoften.module.coupon.vo.CouponSelectionVO;
 import com.comeoften.module.dish.converter.DishConverter;
@@ -33,13 +33,13 @@ import com.comeoften.module.dish.mapper.DishMapper;
 import com.comeoften.module.dish.mapper.DishSpecOptionMapper;
 import com.comeoften.module.dish.mapper.DishStockMapper;
 import com.comeoften.module.dish.service.DishOrderService;
-import com.comeoften.module.dish.util.DishConstants;
+import com.comeoften.module.dish.constant.DishConstant;
 import com.comeoften.module.dish.util.PresaleStatusResolver;
 import com.comeoften.module.dish.vo.OrderCheckVO;
-import com.comeoften.module.order.constant.OperatorType;
-import com.comeoften.module.order.constant.OrderStatus;
+import com.comeoften.module.order.enums.OperatorTypeEnum;
+import com.comeoften.module.order.enums.OrderStatusEnum;
 import com.comeoften.module.order.constant.OrderStatusTransition;
-import com.comeoften.module.order.constant.OrderType;
+import com.comeoften.module.order.enums.OrderTypeEnum;
 import com.comeoften.module.order.converter.OrderConverter;
 import com.comeoften.module.order.dto.OrderCreateDTO;
 import com.comeoften.module.order.dto.OrderPayDTO;
@@ -67,7 +67,7 @@ import com.comeoften.module.store.entity.StoreTable;
 import com.comeoften.module.store.mapper.StoreTableMapper;
 import com.comeoften.module.store.service.StoreService;
 import com.comeoften.mq.MessageProducer;
-import com.comeoften.mq.RabbitConst;
+import com.comeoften.common.constant.RabbitConstant;
 import com.comeoften.mq.message.MqEnvelope;
 import com.comeoften.mq.message.OrderEventMessage;
 import com.comeoften.service.StockService;
@@ -206,7 +206,7 @@ public class OrderServiceImpl implements OrderService {
         BigDecimal discount = discountOf(selection);
         OrderPreviewVO vo = OrderConverter.toPreviewVO(selection.check, selection.containsPreorder,
                 selection.orderType, selection.forcedDineIn, selection.preorderLeadHours,
-                earliest, selection.containsPreorder ? DishConstants.PREORDER_NOTE : "",
+                earliest, selection.containsPreorder ? DishConstant.PREORDER_NOTE : "",
                 discount, selection.pointsAmount, selection.memberDiscountAmount,
                 selection.balanceDeductAmount);
         if (selection.coupon != null) {
@@ -248,7 +248,7 @@ public class OrderServiceImpl implements OrderService {
         order.setStoreId(storeId);
         order.setMemberId(memberId);
         order.setOrderType(selection.orderType.name());
-        order.setStatus(OrderStatus.CREATED.name());
+        order.setStatus(OrderStatusEnum.CREATED.name());
         BigDecimal discount = discountOf(selection);
         BigDecimal pointsAmount = selection.pointsAmount;
         BigDecimal payAmount = OrderAmountCalculator.pay(selection.check.getTotalAmount(), discount,
@@ -283,10 +283,10 @@ public class OrderServiceImpl implements OrderService {
         // 储值余额在下单事务内实扣（余额是支付手段而非优惠），取消 / 超时写 #ROLLBACK 冲销
         balanceService.deductForOrder(memberId, order.getOrderNo(), selection.balanceDeductAmount);
         insertItems(order, selection);
-        writeLog(order, null, OrderStatus.CREATED, OperatorType.MEMBER, memberId, "订单创建");
+        writeLog(order, null, OrderStatusEnum.CREATED, OperatorTypeEnum.MEMBER, memberId, "订单创建");
         cartItemMapper.deleteBatchIds(selection.cartItems.stream()
                 .map(CartItem::getId).collect(Collectors.toList()));
-        publishStatus(order, null, OrderStatus.CREATED);
+        publishStatus(order, null, OrderStatusEnum.CREATED);
         publishTimeout(order, TimeUnit.SECONDS.toMillis(payTimeoutSeconds));
         log.info("订单已创建: orderNo={}, orderType={}, pickupCode={}, totalAmount={}, depositAmount={}",
                 order.getOrderNo(), order.getOrderType(), code, order.getTotalAmount(),
@@ -339,13 +339,13 @@ public class OrderServiceImpl implements OrderService {
             }
         }
         LocalDate bizDate = LocalDate.now();
-        String code = generateCode(storeId, bizDate, OrderType.PICKUP);
+        String code = generateCode(storeId, bizDate, OrderTypeEnum.PICKUP);
         TradeOrder order = new TradeOrder();
         order.setOrderNo(generateOrderNo());
         order.setStoreId(storeId);
         order.setMemberId(memberId);
-        order.setOrderType(OrderType.PICKUP.name());
-        order.setStatus(OrderStatus.PAID.name());
+        order.setOrderType(OrderTypeEnum.PICKUP.name());
+        order.setStatus(OrderStatusEnum.PAID.name());
         order.setTotalAmount(amount);
         order.setDiscountAmount(BigDecimal.ZERO.setScale(2));
         order.setPointsAmount(amount);
@@ -366,9 +366,9 @@ public class OrderServiceImpl implements OrderService {
         insertExchangeItems(order, check, dto.getSpecOptionIds(), dto.getAddonIds(),
                 loadImageOf(dish.getId()));
         pointsAccountService.redeemForExchange(memberId, order.getOrderNo(), points);
-        writeLog(order, null, OrderStatus.PAID, OperatorType.MEMBER, memberId,
+        writeLog(order, null, OrderStatusEnum.PAID, OperatorTypeEnum.MEMBER, memberId,
                 "积分兑换下单，扣减 " + points + " 积分");
-        publishStatus(order, null, OrderStatus.PAID);
+        publishStatus(order, null, OrderStatusEnum.PAID);
         log.info("积分兑换订单已创建: orderNo={}, dishId={}, amount={}, points={}",
                 order.getOrderNo(), dish.getId(), amount, points);
         return toVO(order);
@@ -388,13 +388,13 @@ public class OrderServiceImpl implements OrderService {
         BigDecimal total = bundle.getBundlePrice().multiply(BigDecimal.valueOf(quantity))
                 .setScale(2, RoundingMode.HALF_UP);
         LocalDate bizDate = LocalDate.now();
-        String code = generateCode(storeId, bizDate, OrderType.PICKUP);
+        String code = generateCode(storeId, bizDate, OrderTypeEnum.PICKUP);
         TradeOrder order = new TradeOrder();
         order.setOrderNo(generateOrderNo());
         order.setStoreId(storeId);
         order.setMemberId(memberId);
-        order.setOrderType(OrderType.PICKUP.name());
-        order.setStatus(OrderStatus.CREATED.name());
+        order.setOrderType(OrderTypeEnum.PICKUP.name());
+        order.setStatus(OrderStatusEnum.CREATED.name());
         order.setTotalAmount(total);
         order.setDiscountAmount(BigDecimal.ZERO.setScale(2));
         order.setPointsAmount(BigDecimal.ZERO.setScale(2));
@@ -413,8 +413,8 @@ public class OrderServiceImpl implements OrderService {
             throw new BizException(ErrorCode.SYSTEM_ERROR, "取餐码冲突，请重试下单");
         }
         insertBundleItem(order, bundle, quantity, total);
-        writeLog(order, null, OrderStatus.CREATED, OperatorType.MEMBER, memberId, "团购套餐下单");
-        publishStatus(order, null, OrderStatus.CREATED);
+        writeLog(order, null, OrderStatusEnum.CREATED, OperatorTypeEnum.MEMBER, memberId, "团购套餐下单");
+        publishStatus(order, null, OrderStatusEnum.CREATED);
         publishTimeout(order, TimeUnit.SECONDS.toMillis(payTimeoutSeconds));
         log.info("团购套餐订单已创建: orderNo={}, bundleId={}, quantity={}, totalAmount={}",
                 order.getOrderNo(), bundleId, quantity, total);
@@ -460,7 +460,7 @@ public class OrderServiceImpl implements OrderService {
         OrderVO vo = toVO(order);
         boolean reviewed = reviewService.reviewedOrderIds(memberId,
                 Collections.singletonList(order.getId())).contains(order.getId());
-        boolean completed = OrderStatus.COMPLETED.name().equals(order.getStatus());
+        boolean completed = OrderStatusEnum.COMPLETED.name().equals(order.getStatus());
         vo.setReviewed(reviewed);
         vo.setCanReview(completed && !reviewed);
         return vo;
@@ -502,7 +502,7 @@ public class OrderServiceImpl implements OrderService {
                 .orderByDesc(TradeOrder::getCreateTime);
         if (needReview) {
             // 待评价 = 状态 COMPLETED 且评价表里没有该单；memberId 是 Long，拼接无注入风险
-            wrapper.eq(TradeOrder::getStatus, OrderStatus.COMPLETED.name())
+            wrapper.eq(TradeOrder::getStatus, OrderStatusEnum.COMPLETED.name())
                     .notInSql(TradeOrder::getId,
                             "SELECT order_id FROM review WHERE member_id = " + memberId);
         } else {
@@ -524,7 +524,7 @@ public class OrderServiceImpl implements OrderService {
             if (!StringUtils.hasText(value)) {
                 continue;
             }
-            if (OrderStatus.of(value) == null) {
+            if (OrderStatusEnum.of(value) == null) {
                 throw new BizException(ErrorCode.PARAM_INVALID, "订单状态不合法：" + value);
             }
             result.add(value);
@@ -555,8 +555,8 @@ public class OrderServiceImpl implements OrderService {
     @Transactional(rollbackFor = Exception.class)
     public OrderVO cancel(Long memberId, Long storeId, String orderNo) {
         TradeOrder order = requireOwned(memberId, storeId, orderNo);
-        OrderStatus from = OrderStatus.of(order.getStatus());
-        if (!doCancel(order, from, OperatorType.MEMBER, memberId, "顾客主动取消")) {
+        OrderStatusEnum from = OrderStatusEnum.of(order.getStatus());
+        if (!doCancel(order, from, OperatorTypeEnum.MEMBER, memberId, "顾客主动取消")) {
             // 并发下取消已被其它路径处理（超时消息或重复点击），不能再报成功
             throw new BizException(ErrorCode.ORDER_STATUS_INVALID, "订单状态已变更，请刷新后重试");
         }
@@ -566,22 +566,22 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public OrderVO transition(Long storeId, String orderNo, String toStatus,
-                              String remark, OperatorType operatorType, Long operatorId) {
+                              String remark, OperatorTypeEnum operatorType, Long operatorId) {
         TradeOrder order = requireByStore(storeId, orderNo);
-        OrderStatus from = OrderStatus.of(order.getStatus());
-        OrderStatus to = OrderStatus.of(toStatus);
+        OrderStatusEnum from = OrderStatusEnum.of(order.getStatus());
+        OrderStatusEnum to = OrderStatusEnum.of(toStatus);
         if (to == null) {
             throw new BizException(ErrorCode.PARAM_INVALID, "目标状态不合法：" + toStatus);
         }
         OrderStatusTransition.assertAllowed(from, to);
-        LocalDateTime completedTime = to == OrderStatus.COMPLETED ? LocalDateTime.now() : null;
+        LocalDateTime completedTime = to == OrderStatusEnum.COMPLETED ? LocalDateTime.now() : null;
         if (!compareAndSetStatus(order, from, to, null, completedTime)) {
             throw new BizException(ErrorCode.ORDER_STATUS_INVALID, "订单状态已变更，请刷新后重试");
         }
         writeLog(order, from, to, operatorType, operatorId,
                 StringUtils.hasText(remark) ? remark : "状态推进");
         publishStatus(order, from, to);
-        if (to == OrderStatus.COMPLETED) {
+        if (to == OrderStatusEnum.COMPLETED) {
             // 核销审计与状态推进同事务：幂等键唯一，重复扫码 / 重复推进不会落第二条
             orderVerifyService.record(order, operatorType, operatorId);
             // 订单完成单独发一条事件：积分入账与等级升级都需要「完成」语义，
@@ -597,11 +597,11 @@ public class OrderServiceImpl implements OrderService {
     @Transactional(rollbackFor = Exception.class)
     public boolean cancelOnTimeout(String orderNo, String messageId) {
         TradeOrder order = findByOrderNo(orderNo);
-        if (order == null || !OrderStatus.CREATED.name().equals(order.getStatus())) {
+        if (order == null || !OrderStatusEnum.CREATED.name().equals(order.getStatus())) {
             log.info("超时取消跳过（订单不存在或已非待支付）: orderNo={}, messageId={}", orderNo, messageId);
             return false;
         }
-        boolean cancelled = doCancel(order, OrderStatus.CREATED, OperatorType.SYSTEM, null,
+        boolean cancelled = doCancel(order, OrderStatusEnum.CREATED, OperatorTypeEnum.SYSTEM, null,
                 "待支付超时自动取消，messageId=" + messageId);
         if (cancelled) {
             log.info("订单超时已取消并回补库存: orderNo={}, messageId={}", orderNo, messageId);
@@ -612,7 +612,7 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public void resendTimeoutMessage(Long storeId, String orderNo, long delaySeconds) {
         TradeOrder order = requireByStore(storeId, orderNo);
-        if (!OrderStatus.CREATED.name().equals(order.getStatus())) {
+        if (!OrderStatusEnum.CREATED.name().equals(order.getStatus())) {
             throw new BizException(ErrorCode.ORDER_STATUS_INVALID, "仅待支付订单可补发超时消息");
         }
         long bounded = Math.max(1L, Math.min(delaySeconds, MAX_REPLAY_DELAY_SECONDS));
@@ -636,8 +636,8 @@ public class OrderServiceImpl implements OrderService {
             OrderCheckDTO.ItemDTO row = new OrderCheckDTO.ItemDTO();
             row.setDishId(item.getDishId());
             row.setQuantity(item.getQuantity());
-            row.setSpecOptionIds(CartSkuKeys.parse(item.getSpecKey()));
-            row.setAddonIds(CartSkuKeys.parse(item.getAddonKeys()));
+            row.setSpecOptionIds(CartSkuConstant.parse(item.getSpecKey()));
+            row.setAddonIds(CartSkuConstant.parse(item.getAddonKeys()));
             rows.add(row);
         }
         checkDTO.setItems(rows);
@@ -647,7 +647,7 @@ public class OrderServiceImpl implements OrderService {
         }
         Map<Long, Dish> dishMap = loadDishes(cartItems);
         boolean containsPreorder = dishMap.values().stream().anyMatch(DishConverter::isPreorder);
-        int leadHours = DishConstants.PREORDER_HOURS;
+        int leadHours = DishConstant.PREORDER_HOURS;
         if (containsPreorder) {
             for (Dish dish : dishMap.values()) {
                 if (DishConverter.isPreorder(dish) && dish.getPreorderHours() != null
@@ -789,15 +789,15 @@ public class OrderServiceImpl implements OrderService {
                         "预定菜需提前 " + selection.preorderLeadHours + " 小时，最早可选 "
                                 + TIME_FORMATTER.format(earliest));
             }
-            selection.orderType = OrderType.DINE_IN;
+            selection.orderType = OrderTypeEnum.DINE_IN;
             selection.forcedDineIn = true;
             selection.dineInTime = dto.getDineInTime();
             return;
         }
-        OrderType requested = OrderType.of(dto.getOrderType());
-        selection.orderType = requested == null ? OrderType.PICKUP : requested;
+        OrderTypeEnum requested = OrderTypeEnum.of(dto.getOrderType());
+        selection.orderType = requested == null ? OrderTypeEnum.PICKUP : requested;
         selection.forcedDineIn = false;
-        if (selection.orderType == OrderType.PICKUP) {
+        if (selection.orderType == OrderTypeEnum.PICKUP) {
             if (dto.getPickupTime() != null && dto.getPickupTime().isBefore(now)) {
                 throw new BizException(ErrorCode.ORDER_PICKUP_TIME_INVALID, "自提时间不能早于当前时间");
             }
@@ -872,7 +872,7 @@ public class OrderServiceImpl implements OrderService {
                     // 未配置当日库存表示不限量，与 M2 assertOrderable 的口径一致
                     continue;
                 }
-                String key = StockKeys.dish(storeId, entry.getKey(), today);
+                String key = StockConstant.dish(storeId, entry.getKey(), today);
                 if (!Boolean.TRUE.equals(stringRedisTemplate.hasKey(key))) {
                     stockService.reset(key, stock.getRemain());
                 }
@@ -917,8 +917,8 @@ public class OrderServiceImpl implements OrderService {
      * 桌台只对堂食单生效：自提单即使带了 tableId 也丢弃，避免「自提单挂桌台」这种脏数据。
      * 桌台必须存在且属于当前门店，否则抛 30091。
      */
-    private Long resolveTableId(Long storeId, OrderType orderType, Long tableId) {
-        if (tableId == null || orderType != OrderType.DINE_IN) {
+    private Long resolveTableId(Long storeId, OrderTypeEnum orderType, Long tableId) {
+        if (tableId == null || orderType != OrderTypeEnum.DINE_IN) {
             return null;
         }
         StoreTable table = storeTableMapper.selectById(tableId);
@@ -928,16 +928,16 @@ public class OrderServiceImpl implements OrderService {
         return tableId;
     }
 
-    private String generateCode(Long storeId, LocalDate bizDate, OrderType type) {
-        String sequenceKey = type == OrderType.DINE_IN
-                ? OrderKeys.dineInSequence(storeId, bizDate) : OrderKeys.pickupSequence(storeId, bizDate);
+    private String generateCode(Long storeId, LocalDate bizDate, OrderTypeEnum type) {
+        String sequenceKey = type == OrderTypeEnum.DINE_IN
+                ? OrderConstant.dineInSequence(storeId, bizDate) : OrderConstant.pickupSequence(storeId, bizDate);
         for (int attempt = 0; attempt < MAX_CODE_RETRY; attempt++) {
             Long sequence = stringRedisTemplate.opsForValue().increment(sequenceKey);
             if (sequence == null) {
                 throw new BizException(ErrorCode.SYSTEM_ERROR, "取餐码序号生成失败");
             }
             stringRedisTemplate.expire(sequenceKey, CODE_KEY_TTL_HOURS, TimeUnit.HOURS);
-            String code = type == OrderType.DINE_IN
+            String code = type == OrderTypeEnum.DINE_IN
                     ? PickupCodeGenerator.dineIn(sequence) : PickupCodeGenerator.pickup(sequence);
             Long exists = tradeOrderMapper.countByPickupCode(storeId, bizDate, code);
             if (exists == null || exists == 0L) {
@@ -957,8 +957,8 @@ public class OrderServiceImpl implements OrderService {
             item.setOrderId(order.getId());
             item.setDishId(cart.getDishId());
             item.setDishName(row.getDishName());
-            item.setSpecDesc(describeOptions(CartSkuKeys.parse(cart.getSpecKey())));
-            item.setAddonDesc(describeAddons(CartSkuKeys.parse(cart.getAddonKeys())));
+            item.setSpecDesc(describeOptions(CartSkuConstant.parse(cart.getSpecKey())));
+            item.setAddonDesc(describeAddons(CartSkuConstant.parse(cart.getAddonKeys())));
             item.setPrice(row.getUnitPrice());
             item.setQuantity(row.getQuantity());
             item.setAmount(row.getAmount());
@@ -1009,8 +1009,8 @@ public class OrderServiceImpl implements OrderService {
         return "";
     }
 
-    private void writeLog(TradeOrder order, OrderStatus from, OrderStatus to,
-                          OperatorType operatorType, Long operatorId, String remark) {
+    private void writeLog(TradeOrder order, OrderStatusEnum from, OrderStatusEnum to,
+                          OperatorTypeEnum operatorType, Long operatorId, String remark) {
         OrderStatusLog logRecord = new OrderStatusLog();
         logRecord.setOrderId(order.getId());
         logRecord.setFromStatus(from == null ? "" : from.name());
@@ -1021,15 +1021,15 @@ public class OrderServiceImpl implements OrderService {
         orderStatusLogMapper.insert(logRecord);
     }
 
-    private boolean doCancel(TradeOrder order, OrderStatus from, OperatorType operatorType,
+    private boolean doCancel(TradeOrder order, OrderStatusEnum from, OperatorTypeEnum operatorType,
                              Long operatorId, String remark) {
-        OrderStatusTransition.assertAllowed(from, OrderStatus.CANCELLED);
+        OrderStatusTransition.assertAllowed(from, OrderStatusEnum.CANCELLED);
         // 条件更新是并发幂等的唯一判据：顾客取消与超时消息同时到达时只有一个能成功，
         // 失败方直接返回，不会二次回补库存
-        if (!compareAndSetStatus(order, from, OrderStatus.CANCELLED, null, null)) {
+        if (!compareAndSetStatus(order, from, OrderStatusEnum.CANCELLED, null, null)) {
             return false;
         }
-        writeLog(order, from, OrderStatus.CANCELLED, operatorType, operatorId, remark);
+        writeLog(order, from, OrderStatusEnum.CANCELLED, operatorType, operatorId, remark);
         if (order.getBundleId() != null) {
             // 套餐订单没扣菜品库存，汇总明细的 dish_id 不能拿去回补 dish_stock；只回补套餐余量
             groupBundleService.restoreStock(order.getBundleId(), bundleQuantityOf(order));
@@ -1045,14 +1045,14 @@ public class OrderServiceImpl implements OrderService {
         balanceService.rollbackForOrder(order.getMemberId(), order.getOrderNo());
         // 积分兑换单退回积分：普通订单没有 EXCHANGE 流水，这里直接 no-op
         pointsAccountService.rollbackExchange(order.getMemberId(), order.getOrderNo());
-        publishStatus(order, from, OrderStatus.CANCELLED);
+        publishStatus(order, from, OrderStatusEnum.CANCELLED);
         return true;
     }
 
     /**
      * 带旧状态条件的更新，防止并发下丢失更新与重复发状态消息。
      */
-    private boolean compareAndSetStatus(TradeOrder order, OrderStatus from, OrderStatus to,
+    private boolean compareAndSetStatus(TradeOrder order, OrderStatusEnum from, OrderStatusEnum to,
                                         LocalDateTime paidTime, LocalDateTime completedTime) {
         LambdaUpdateWrapper<TradeOrder> update = new LambdaUpdateWrapper<TradeOrder>()
                 .eq(TradeOrder::getId, order.getId())
@@ -1096,7 +1096,7 @@ public class OrderServiceImpl implements OrderService {
                 dishMapper.restorePresaleStock(entry.getKey(), entry.getValue());
             }
             if (dishStockMapper.restore(order.getStoreId(), entry.getKey(), date, entry.getValue()) > 0) {
-                result.add(new Restore(StockKeys.dish(order.getStoreId(), entry.getKey(), date),
+                result.add(new Restore(StockConstant.dish(order.getStoreId(), entry.getKey(), date),
                         order.getStoreId(), entry.getKey(), date, entry.getValue()));
             }
         }
@@ -1166,7 +1166,7 @@ public class OrderServiceImpl implements OrderService {
         }
     }
 
-    private void publishStatus(TradeOrder order, OrderStatus from, OrderStatus to) {
+    private void publishStatus(TradeOrder order, OrderStatusEnum from, OrderStatusEnum to) {
         OrderEventMessage message = new OrderEventMessage();
         message.setMessageId(newMessageId());
         message.setEventType(OrderEventMessage.TYPE_STATUS_CHANGED);
@@ -1177,7 +1177,7 @@ public class OrderServiceImpl implements OrderService {
         message.setFromStatus(from == null ? "" : from.name());
         message.setToStatus(to.name());
         message.setOccurredAtMillis(System.currentTimeMillis());
-        messageProducer.publish(envelope(RabbitConst.ORDER_EXCHANGE, RabbitConst.RK_ORDER_NOTIFY,
+        messageProducer.publish(envelope(RabbitConstant.ORDER_EXCHANGE, RabbitConstant.RK_ORDER_NOTIFY,
                 0L, message));
     }
 
@@ -1192,10 +1192,10 @@ public class OrderServiceImpl implements OrderService {
         message.setOrderId(order.getId());
         message.setMemberId(order.getMemberId());
         message.setStoreId(order.getStoreId());
-        message.setFromStatus(OrderStatus.READY.name());
-        message.setToStatus(OrderStatus.COMPLETED.name());
+        message.setFromStatus(OrderStatusEnum.READY.name());
+        message.setToStatus(OrderStatusEnum.COMPLETED.name());
         message.setOccurredAtMillis(System.currentTimeMillis());
-        messageProducer.publish(envelope(RabbitConst.MEMBER_EXCHANGE, RabbitConst.RK_POINTS_COMPLETED,
+        messageProducer.publish(envelope(RabbitConstant.MEMBER_EXCHANGE, RabbitConstant.RK_POINTS_COMPLETED,
                 0L, message));
     }
 
@@ -1207,9 +1207,9 @@ public class OrderServiceImpl implements OrderService {
         message.setOrderId(order.getId());
         message.setMemberId(order.getMemberId());
         message.setStoreId(order.getStoreId());
-        message.setToStatus(OrderStatus.CANCELLED.name());
+        message.setToStatus(OrderStatusEnum.CANCELLED.name());
         message.setOccurredAtMillis(System.currentTimeMillis());
-        messageProducer.publish(envelope(RabbitConst.DELAY_EXCHANGE, RabbitConst.RK_ORDER_TIMEOUT,
+        messageProducer.publish(envelope(RabbitConstant.DELAY_EXCHANGE, RabbitConstant.RK_ORDER_TIMEOUT,
                 delayMillis, message));
     }
 
@@ -1293,7 +1293,7 @@ public class OrderServiceImpl implements OrderService {
                             finalItems.getOrDefault(order.getId(), Collections.emptyList()));
                     boolean reviewed = reviewedOrderIds.contains(order.getId());
                     vo.setReviewed(reviewed);
-                    vo.setCanReview(OrderStatus.COMPLETED.name().equals(order.getStatus()) && !reviewed);
+                    vo.setCanReview(OrderStatusEnum.COMPLETED.name().equals(order.getStatus()) && !reviewed);
                     return vo;
                 })
                 .collect(Collectors.toList());
@@ -1341,7 +1341,7 @@ public class OrderServiceImpl implements OrderService {
 
         private int preorderLeadHours;
 
-        private OrderType orderType;
+        private OrderTypeEnum orderType;
 
         private boolean forcedDineIn;
 

@@ -1,9 +1,9 @@
 package com.comeoften.module.reservation.converter;
 
-import com.comeoften.module.auth.entity.Member;
-import com.comeoften.module.reservation.constant.ReservationRoomType;
-import com.comeoften.module.reservation.constant.ReservationStatus;
-import com.comeoften.module.reservation.constant.ReservationTableType;
+import module.member.entity.Member;
+import com.comeoften.module.reservation.enums.ReservationRoomTypeEnum;
+import com.comeoften.module.reservation.enums.ReservationStatusEnum;
+import com.comeoften.module.reservation.enums.ReservationTableTypeEnum;
 import com.comeoften.module.reservation.entity.Reservation;
 import com.comeoften.module.reservation.entity.ReservationSlot;
 import com.comeoften.module.reservation.entity.ReservationStatusLog;
@@ -32,7 +32,7 @@ public final class ReservationConverter {
         vo.setTableId(table.getId());
         vo.setTableNo(table.getTableNo());
         vo.setRoomType(table.getRoomType());
-        vo.setRoomTypeText(ReservationRoomType.describe(table.getRoomType()));
+        vo.setRoomTypeText(ReservationRoomTypeEnum.describe(table.getRoomType()));
         vo.setTableType(table.getTableType());
         vo.setCapacity(table.getCapacity());
         return vo;
@@ -48,13 +48,13 @@ public final class ReservationConverter {
         vo.setReserveDate(entity.getReserveDate());
         vo.setTimeSlot(entity.getTimeSlot());
         vo.setTableType(entity.getTableType());
-        vo.setTableTypeText(ReservationTableType.describe(entity.getTableType()));
+        vo.setTableTypeText(ReservationTableTypeEnum.describe(entity.getTableType()));
         vo.setPeopleCount(entity.getPeopleCount());
         vo.setContactName(entity.getContactName());
         vo.setContactPhone(entity.getContactPhone());
         vo.setRemark(entity.getRemark());
         vo.setStatus(entity.getStatus());
-        vo.setStatusText(ReservationStatus.describe(entity.getStatus()));
+        vo.setStatusText(ReservationStatusEnum.describe(entity.getStatus()));
         vo.setTableId(entity.getTableId());
         vo.setCheckinUserId(entity.getCheckinUserId());
         vo.setCheckinTime(entity.getCheckinTime());
@@ -65,7 +65,7 @@ public final class ReservationConverter {
         }
         LocalDateTime reserveAt = reserveAt(entity);
         vo.setReserveAt(reserveAt);
-        boolean active = ReservationStatus.active(entity.getStatus());
+        boolean active = ReservationStatusEnum.active(entity.getStatus());
         vo.setCanCancel(active && reserveAt != null && now.isBefore(reserveAt.minusHours(cancelLimitHours)));
         vo.setCanCheckin(active);
         return vo;
@@ -79,7 +79,7 @@ public final class ReservationConverter {
         vo.setReserveDate(slot.getReserveDate());
         vo.setTimeSlot(slot.getTimeSlot());
         vo.setTableType(slot.getTableType());
-        vo.setTableTypeText(ReservationTableType.describe(slot.getTableType()));
+        vo.setTableTypeText(ReservationTableTypeEnum.describe(slot.getTableType()));
         vo.setCapacity(capacity);
         vo.setBooked(booked);
         vo.setRemaining(Math.max(0, capacity - booked));
@@ -91,9 +91,9 @@ public final class ReservationConverter {
         ReservationStatusLogVO vo = new ReservationStatusLogVO();
         vo.setFromStatus(entity.getFromStatus());
         vo.setFromStatusText(entity.getFromStatus() == null || entity.getFromStatus().isEmpty()
-                ? "新建" : ReservationStatus.describe(entity.getFromStatus()));
+                ? "新建" : ReservationStatusEnum.describe(entity.getFromStatus()));
         vo.setToStatus(entity.getToStatus());
-        vo.setToStatusText(ReservationStatus.describe(entity.getToStatus()));
+        vo.setToStatusText(ReservationStatusEnum.describe(entity.getToStatus()));
         vo.setOperatorId(entity.getOperatorId());
         vo.setRemark(entity.getRemark());
         vo.setCreateTime(entity.getCreateTime());

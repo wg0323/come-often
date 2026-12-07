@@ -1,9 +1,9 @@
 package com.comeoften.mq.listener;
 
-import com.comeoften.common.OrderKeys;
+import com.comeoften.common.constant.OrderConstant;
 import com.comeoften.module.merchant.service.MerchantNotifyService;
-import com.comeoften.module.order.constant.OrderStatus;
-import com.comeoften.mq.RabbitConst;
+import com.comeoften.module.order.enums.OrderStatusEnum;
+import com.comeoften.common.constant.RabbitConstant;
 import com.comeoften.mq.message.OrderEventMessage;
 import com.comeoften.mq.service.NotifyRecordService;
 import lombok.RequiredArgsConstructor;
@@ -32,13 +32,13 @@ public class OrderNotifyListener {
 
     private final StringRedisTemplate stringRedisTemplate;
 
-    @RabbitListener(queues = RabbitConst.ORDER_NOTIFY_QUEUE)
+    @RabbitListener(queues = RabbitConstant.ORDER_NOTIFY_QUEUE)
     public void handleOrderNotify(OrderEventMessage message) {
         if (message == null || message.getMessageId() == null) {
             log.warn("订单通知消息缺少 messageId，已忽略");
             return;
         }
-        String idemKey = OrderKeys.consumeIdempotent(message.getMessageId() + ":notify");
+        String idemKey = OrderConstant.consumeIdempotent(message.getMessageId() + ":notify");
         Boolean first = stringRedisTemplate.opsForValue()
                 .setIfAbsent(idemKey, "1", IDEMPOTENT_TTL_HOURS, TimeUnit.HOURS);
         if (!Boolean.TRUE.equals(first)) {
@@ -64,7 +64,7 @@ public class OrderNotifyListener {
      * 提醒失败不影响顾客端通知，也不让整条消息进死信。
      */
     private void remindMerchantIfNewOrder(OrderEventMessage message) {
-        if (!OrderStatus.PAID.name().equals(message.getToStatus())) {
+        if (!OrderStatusEnum.PAID.name().equals(message.getToStatus())) {
             return;
         }
         try {

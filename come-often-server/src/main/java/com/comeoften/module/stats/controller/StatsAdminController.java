@@ -6,7 +6,7 @@ import com.comeoften.common.Result;
 import com.comeoften.module.stats.service.StatsExportService;
 import com.comeoften.module.stats.service.StatsService;
 import com.comeoften.module.stats.vo.StatsDashboardVO;
-import com.comeoften.module.stats.vo.StatsExportFile;
+import module.stats.vo.StatsExportFileVO;
 import com.comeoften.module.stats.vo.StatsReportVO;
 import com.comeoften.security.LoginUserHolder;
 import com.comeoften.security.RequirePerm;
@@ -88,7 +88,7 @@ public class StatsAdminController {
             @Parameter(description = "热销与高价值用户取前 N 条，默认 10，上限 50")
             @RequestParam(required = false) Integer topN,
             HttpServletResponse response) throws IOException {
-        StatsExportFile file = statsExportService.export(LoginUserHolder.getRequired().getStoreId(),
+        StatsExportFileVO file = statsExportService.export(LoginUserHolder.getRequired().getStoreId(),
                 type, parseDate(startDate), parseDate(endDate), granularity, topN);
         response.setContentType(EXCEL_CONTENT_TYPE);
         response.setCharacterEncoding("UTF-8");

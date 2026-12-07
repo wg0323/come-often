@@ -8,26 +8,26 @@ import com.comeoften.common.ErrorCode;
 import com.comeoften.common.PageResult;
 import com.comeoften.config.PointsProperties;
 import com.comeoften.integration.storage.FileStorageService;
-import com.comeoften.module.auth.entity.Member;
-import com.comeoften.module.auth.mapper.MemberMapper;
+import module.member.entity.Member;
+import module.member.mapper.MemberMapper;
 import com.comeoften.module.dish.entity.Dish;
 import com.comeoften.module.dish.mapper.DishMapper;
-import com.comeoften.module.order.constant.OrderStatus;
+import com.comeoften.module.order.enums.OrderStatusEnum;
 import com.comeoften.module.order.entity.OrderItem;
 import com.comeoften.module.order.entity.TradeOrder;
 import com.comeoften.module.order.mapper.OrderItemMapper;
 import com.comeoften.module.order.mapper.TradeOrderMapper;
 import com.comeoften.module.points.constant.PointsBizType;
 import com.comeoften.module.points.service.PointsAccountService;
-import com.comeoften.module.points.util.PointsBizKeys;
-import com.comeoften.module.review.constant.ReviewStatus;
+import com.comeoften.module.points.constant.PointsBizConstant;
+import com.comeoften.module.review.enums.ReviewStatusEnum;
 import com.comeoften.module.review.converter.ReviewConverter;
 import com.comeoften.module.review.dto.ReviewCreateDTO;
 import com.comeoften.module.review.entity.Review;
 import com.comeoften.module.review.entity.ReviewImage;
 import com.comeoften.module.review.mapper.ReviewImageMapper;
 import com.comeoften.module.review.mapper.ReviewMapper;
-import com.comeoften.module.review.mapper.ReviewRatingAggregate;
+import module.review.vo.ReviewRatingAggregateVO;
 import com.comeoften.module.review.service.ReviewService;
 import com.comeoften.module.review.util.ReviewRatingCalculator;
 import com.comeoften.module.review.vo.DishRatingVO;
@@ -113,7 +113,7 @@ public class ReviewServiceImpl implements ReviewService {
         review.setContent(StringUtils.hasText(dto.getContent()) ? dto.getContent().trim() : "");
         review.setIsWithImage(imageKeys.isEmpty() ? 0 : 1);
         // 先发后审：新建评价立即通过（与 DB 默认值一致，历史评价无需刷数据），后台仍可改为拒绝 / 待复核
-        review.setStatus(ReviewStatus.APPROVED.name());
+        review.setStatus(ReviewStatusEnum.APPROVED.name());
         try {
             reviewMapper.insert(review);
         } catch (DuplicateKeyException e) {
@@ -122,7 +122,7 @@ public class ReviewServiceImpl implements ReviewService {
         }
         List<ReviewImage> images = saveImages(review.getId(), imageKeys);
         int points = pointsAccountService.earn(memberId, PointsBizType.REVIEW,
-                PointsBizKeys.review(review.getId()), pointsProperties.getReviewPoints(), REVIEW_REMARK);
+                PointsBizConstant.review(review.getId()), pointsProperties.getReviewPoints(), REVIEW_REMARK);
         log.info("评价已提交: reviewId={}, orderNo={}, memberId={}, dishId={}, images={}, points={}",
                 review.getId(), dto.getOrderNo(), memberId, dishId, images.size(), points);
         return ReviewConverter.toVO(review, images, dishNameOf(dishId), nicknameOf(memberId));
@@ -139,7 +139,7 @@ public class ReviewServiceImpl implements ReviewService {
                 new LambdaQueryWrapper<Review>()
                         .eq(Review::getDishId, dishId)
                         // 只有通过的评价对顾客可见；待复核与已拒绝都不出现在菜品评价区
-                        .eq(Review::getStatus, ReviewStatus.APPROVED.name())
+                        .eq(Review::getStatus, ReviewStatusEnum.APPROVED.name())
                         .orderByDesc(Review::getCreateTime)
                         .orderByDesc(Review::getId));
         return PageResult.of(page.getTotal(), page.getCurrent(), page.getSize(), toVOs(page.getRecords()));
@@ -148,7 +148,7 @@ public class ReviewServiceImpl implements ReviewService {
     @Override
     public PageResult<ReviewVO> pageForAdmin(Long storeId, String status, Long dishId,
                                               Long current, Long size) {
-        ReviewStatus target = StringUtils.hasText(status) ? ReviewStatus.of(status) : null;
+        ReviewStatusEnum target = StringUtils.hasText(status) ? ReviewStatusEnum.of(status) : null;
         if (StringUtils.hasText(status) && target == null) {
             throw new BizException(ErrorCode.REVIEW_STATUS_INVALID);
         }
@@ -173,7 +173,7 @@ public class ReviewServiceImpl implements ReviewService {
     @Transactional(rollbackFor = Exception.class)
     public ReviewVO audit(Long storeId, Long reviewId, String targetStatus,
                            Long operatorId, String remark) {
-        ReviewStatus target = ReviewStatus.of(targetStatus);
+        ReviewStatusEnum target = ReviewStatusEnum.of(targetStatus);
         if (target == null) {
             throw new BizException(ErrorCode.REVIEW_STATUS_INVALID);
         }
@@ -245,7 +245,7 @@ public class ReviewServiceImpl implements ReviewService {
         if (dishId == null) {
             return DishRatingVO.of(ReviewRatingCalculator.average(Collections.emptyList()), 0L);
         }
-        ReviewRatingAggregate aggregate = reviewMapper.ratingOf(dishId);
+        ReviewRatingAggregateVO aggregate = reviewMapper.ratingOf(dishId);
         if (aggregate == null || aggregate.getReviewCount() == null || aggregate.getReviewCount() == 0L) {
             return DishRatingVO.of(ReviewRatingCalculator.average(Collections.emptyList()), 0L);
         }
@@ -279,7 +279,7 @@ public class ReviewServiceImpl implements ReviewService {
         if (!memberId.equals(order.getMemberId()) || !storeId.equals(order.getStoreId())) {
             throw new BizException(ErrorCode.ORDER_ACCESS_DENIED);
         }
-        if (!OrderStatus.COMPLETED.name().equals(order.getStatus())) {
+        if (!OrderStatusEnum.COMPLETED.name().equals(order.getStatus())) {
             throw new BizException(ErrorCode.REVIEW_ORDER_NOT_COMPLETED);
         }
         return order;

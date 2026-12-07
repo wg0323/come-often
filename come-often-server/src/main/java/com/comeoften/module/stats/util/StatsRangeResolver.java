@@ -2,7 +2,7 @@ package com.comeoften.module.stats.util;
 
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
-import com.comeoften.module.stats.vo.StatsDateRange;
+import module.stats.dto.StatsDateRangeDTO;
 
 import java.time.LocalDate;
 
@@ -21,7 +21,7 @@ public final class StatsRangeResolver {
     private StatsRangeResolver() {
     }
 
-    public static StatsDateRange resolve(LocalDate startDate, LocalDate endDate) {
+    public static StatsDateRangeDTO resolve(LocalDate startDate, LocalDate endDate) {
         LocalDate end = endDate == null ? LocalDate.now() : endDate;
         LocalDate start = startDate == null ? end.minusDays(DEFAULT_RANGE_DAYS - 1L) : startDate;
         if (start.isAfter(end)) {
@@ -32,7 +32,7 @@ public final class StatsRangeResolver {
             throw new BizException(ErrorCode.STATS_DATE_RANGE_INVALID,
                     "统计区间最多 " + MAX_RANGE_DAYS + " 天");
         }
-        StatsDateRange range = new StatsDateRange();
+        StatsDateRangeDTO range = new StatsDateRangeDTO();
         range.setStartDate(start);
         range.setEndDate(end);
         return range;

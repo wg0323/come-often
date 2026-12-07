@@ -1,6 +1,6 @@
 package com.comeoften.module.stats.service;
 
-import com.comeoften.module.stats.vo.StatsExportFile;
+import module.stats.vo.StatsExportFileVO;
 
 import java.time.LocalDate;
 
@@ -14,6 +14,6 @@ public interface StatsExportService {
      * 同步生成 xlsx。行数超过 comeoften.stats.export-max-rows 时抛 30056，
      * 不返回被截断的文件——截断的报表比没有报表更危险。
      */
-    StatsExportFile export(Long storeId, String type, LocalDate startDate, LocalDate endDate,
+    StatsExportFileVO export(Long storeId, String type, LocalDate startDate, LocalDate endDate,
                           String granularity, Integer topN);
 }

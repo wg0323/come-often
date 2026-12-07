@@ -2,9 +2,9 @@ package com.comeoften.module.auth.service.impl;
 
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
-import com.comeoften.module.auth.entity.Member;
+import module.member.entity.Member;
 import com.comeoften.module.auth.entity.SysUser;
-import com.comeoften.module.auth.mapper.MemberMapper;
+import module.member.mapper.MemberMapper;
 import com.comeoften.module.auth.mapper.SysUserMapper;
 import com.comeoften.security.AccountStateChecker;
 import com.comeoften.security.LoginUser;

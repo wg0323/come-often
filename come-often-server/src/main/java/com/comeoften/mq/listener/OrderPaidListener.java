@@ -1,10 +1,10 @@
 package com.comeoften.mq.listener;
 
-import com.comeoften.common.OrderKeys;
+import com.comeoften.common.constant.OrderConstant;
 import com.comeoften.module.coupon.service.CouponGrantService;
 import com.comeoften.module.coupon.service.CouponRuleService;
 import com.comeoften.module.points.service.PointsAccountService;
-import com.comeoften.mq.RabbitConst;
+import com.comeoften.common.constant.RabbitConstant;
 import com.comeoften.mq.message.OrderEventMessage;
 import com.comeoften.mq.service.NotifyRecordService;
 import lombok.RequiredArgsConstructor;
@@ -37,13 +37,13 @@ public class OrderPaidListener {
 
     private final StringRedisTemplate stringRedisTemplate;
 
-    @RabbitListener(queues = RabbitConst.ORDER_PAID_QUEUE)
+    @RabbitListener(queues = RabbitConstant.ORDER_PAID_QUEUE)
     public void handleOrderPaid(OrderEventMessage message) {
         if (message == null || message.getMessageId() == null) {
             log.warn("支付成功消息缺少 messageId，已忽略");
             return;
         }
-        String idemKey = OrderKeys.consumeIdempotent(message.getMessageId() + ":paid");
+        String idemKey = OrderConstant.consumeIdempotent(message.getMessageId() + ":paid");
         Boolean first = stringRedisTemplate.opsForValue()
                 .setIfAbsent(idemKey, "1", IDEMPOTENT_TTL_HOURS, TimeUnit.HOURS);
         // 只有明确返回 false 才是重复消息；Redis 返回 null 时继续走业务，靠数据库幂等兜底

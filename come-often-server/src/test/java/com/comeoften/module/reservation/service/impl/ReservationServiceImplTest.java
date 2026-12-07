@@ -2,8 +2,8 @@ package com.comeoften.module.reservation.service.impl;
 
 import com.comeoften.config.CouponProperties;
 import com.comeoften.config.ReservationProperties;
-import com.comeoften.module.auth.mapper.MemberMapper;
-import com.comeoften.module.reservation.constant.ReservationStatus;
+import module.member.mapper.MemberMapper;
+import com.comeoften.module.reservation.enums.ReservationStatusEnum;
 import com.comeoften.module.reservation.entity.Reservation;
 import com.comeoften.module.reservation.entity.ReservationSlot;
 import com.comeoften.module.reservation.mapper.ReservationMapper;
@@ -76,7 +76,7 @@ class ReservationServiceImplTest {
     @Test
     void should_mark_no_show_and_release_slot_when_timeout_arrives() {
         LocalDateTime reserveAt = LocalDateTime.now().minusMinutes(30).withSecond(0).withNano(0);
-        Reservation entity = reservation(reserveAt, ReservationStatus.CONFIRMED.name());
+        Reservation entity = reservation(reserveAt, ReservationStatusEnum.CONFIRMED.name());
         when(reservationMapper.selectByReserveNo("RE-TIMEOUT")).thenReturn(entity);
         when(reservationMapper.markNoShow(entity.getId())).thenReturn(1);
         ReservationSlot slot = new ReservationSlot();
@@ -96,7 +96,7 @@ class ReservationServiceImplTest {
     @Test
     void should_reject_timeout_that_arrives_before_no_show_window() {
         LocalDateTime reserveAt = LocalDateTime.now().plusHours(2).withSecond(0).withNano(0);
-        Reservation entity = reservation(reserveAt, ReservationStatus.CONFIRMED.name());
+        Reservation entity = reservation(reserveAt, ReservationStatusEnum.CONFIRMED.name());
         when(reservationMapper.selectByReserveNo("RE-FUTURE")).thenReturn(entity);
 
         boolean marked = reservationService.markNoShow("RE-FUTURE", toMillis(reserveAt));
@@ -109,7 +109,7 @@ class ReservationServiceImplTest {
     @Test
     void should_ignore_timeout_message_when_reservation_was_rescheduled() {
         LocalDateTime currentReserveAt = LocalDateTime.now().plusHours(3).withSecond(0).withNano(0);
-        Reservation entity = reservation(currentReserveAt, ReservationStatus.CONFIRMED.name());
+        Reservation entity = reservation(currentReserveAt, ReservationStatusEnum.CONFIRMED.name());
         when(reservationMapper.selectByReserveNo("RE-MOVED")).thenReturn(entity);
         long staleMillis = toMillis(currentReserveAt.minusHours(3));
 
@@ -122,7 +122,7 @@ class ReservationServiceImplTest {
     @Test
     void should_not_release_when_status_changed_concurrently() {
         LocalDateTime reserveAt = LocalDateTime.now().minusMinutes(30).withSecond(0).withNano(0);
-        Reservation entity = reservation(reserveAt, ReservationStatus.CONFIRMED.name());
+        Reservation entity = reservation(reserveAt, ReservationStatusEnum.CONFIRMED.name());
         when(reservationMapper.selectByReserveNo("RE-RACE")).thenReturn(entity);
         when(reservationMapper.markNoShow(entity.getId())).thenReturn(0);
 

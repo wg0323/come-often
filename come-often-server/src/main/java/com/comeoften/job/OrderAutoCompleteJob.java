@@ -3,8 +3,8 @@ package com.comeoften.job;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.comeoften.common.job.JobLock;
 import com.comeoften.common.job.JobResult;
-import com.comeoften.module.order.constant.OperatorType;
-import com.comeoften.module.order.constant.OrderStatus;
+import com.comeoften.module.order.enums.OperatorTypeEnum;
+import com.comeoften.module.order.enums.OrderStatusEnum;
 import com.comeoften.module.order.entity.TradeOrder;
 import com.comeoften.module.order.mapper.TradeOrderMapper;
 import com.comeoften.module.order.service.OrderService;
@@ -63,7 +63,7 @@ public class OrderAutoCompleteJob {
     public JobResult complete() {
         LocalDateTime cutoff = LocalDateTime.now().minusHours(autoCompleteHours);
         List<TradeOrder> stale = tradeOrderMapper.selectList(new LambdaQueryWrapper<TradeOrder>()
-                .eq(TradeOrder::getStatus, OrderStatus.READY.name())
+                .eq(TradeOrder::getStatus, OrderStatusEnum.READY.name())
                 .lt(TradeOrder::getUpdateTime, cutoff)
                 .orderByAsc(TradeOrder::getUpdateTime)
                 .last("LIMIT " + batchSize));
@@ -81,8 +81,8 @@ public class OrderAutoCompleteJob {
 
     private boolean completeOne(TradeOrder order) {
         try {
-            orderService.transition(order.getStoreId(), order.getOrderNo(), OrderStatus.COMPLETED.name(),
-                    "超时未取餐自动完成", OperatorType.SYSTEM, null);
+            orderService.transition(order.getStoreId(), order.getOrderNo(), OrderStatusEnum.COMPLETED.name(),
+                    "超时未取餐自动完成", OperatorTypeEnum.SYSTEM, null);
             return true;
         } catch (RuntimeException e) {
             // 并发下可能已被商家端确认取餐，或订单刚被退款改走状态：跳过并保留 error 便于核对

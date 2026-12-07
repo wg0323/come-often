@@ -1,6 +1,6 @@
 package com.comeoften.common.job;
 
-import com.comeoften.common.JobKeys;
+import com.comeoften.common.constant.JobConstant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -43,7 +43,7 @@ public class JobLockAspect {
     @Around("@annotation(jobLock)")
     public Object around(ProceedingJoinPoint point, JobLock jobLock) throws Throwable {
         String jobName = resolveJobName(point, jobLock);
-        String lockKey = JobKeys.lock(jobName);
+        String lockKey = JobConstant.lock(jobName);
         String token = UUID.randomUUID().toString().replace("-", "");
         boolean acquired = tryAcquire(lockKey, token, jobLock.ttlSeconds(), jobName);
         if (!acquired) {

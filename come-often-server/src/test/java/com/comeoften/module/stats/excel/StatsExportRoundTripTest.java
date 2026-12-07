@@ -1,5 +1,7 @@
 package com.comeoften.module.stats.excel;
 
+import module.stats.vo.TrendExportVO;
+
 import com.alibaba.excel.EasyExcel;
 import org.junit.jupiter.api.Test;
 
@@ -19,14 +21,14 @@ class StatsExportRoundTripTest {
 
     @Test
     void should_read_back_rows_written_by_easyexcel() {
-        TrendExportRow first = new TrendExportRow();
+        TrendExportVO first = new TrendExportVO();
         first.setBucketStart("2026-11-03");
         first.setNetRevenue(new BigDecimal("123.45"));
         first.setRefundAmount(new BigDecimal("10.00"));
         first.setOrderCount(2L);
         first.setAvgOrderAmount(new BigDecimal("61.72"));
 
-        TrendExportRow second = new TrendExportRow();
+        TrendExportVO second = new TrendExportVO();
         second.setBucketStart("2026-11-04");
         second.setNetRevenue(BigDecimal.ZERO);
         second.setRefundAmount(BigDecimal.ZERO);
@@ -34,11 +36,11 @@ class StatsExportRoundTripTest {
         second.setAvgOrderAmount(null);
 
         ByteArrayOutputStream output = new ByteArrayOutputStream();
-        EasyExcel.write(output, TrendExportRow.class).sheet("营收趋势")
+        EasyExcel.write(output, TrendExportVO.class).sheet("营收趋势")
                 .doWrite(Arrays.asList(first, second));
 
-        List<TrendExportRow> readBack = EasyExcel.read(new ByteArrayInputStream(output.toByteArray()))
-                .head(TrendExportRow.class).sheet().doReadSync();
+        List<TrendExportVO> readBack = EasyExcel.read(new ByteArrayInputStream(output.toByteArray()))
+                .head(TrendExportVO.class).sheet().doReadSync();
 
         assertThat(readBack).hasSize(2);
         assertThat(readBack.get(0).getBucketStart()).isEqualTo("2026-11-03");
@@ -50,10 +52,10 @@ class StatsExportRoundTripTest {
     @Test
     void should_write_header_only_when_no_rows() {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
-        EasyExcel.write(output, TrendExportRow.class).sheet("营收趋势").doWrite(java.util.Collections.emptyList());
+        EasyExcel.write(output, TrendExportVO.class).sheet("营收趋势").doWrite(java.util.Collections.emptyList());
 
-        List<TrendExportRow> readBack = EasyExcel.read(new ByteArrayInputStream(output.toByteArray()))
-                .head(TrendExportRow.class).sheet().doReadSync();
+        List<TrendExportVO> readBack = EasyExcel.read(new ByteArrayInputStream(output.toByteArray()))
+                .head(TrendExportVO.class).sheet().doReadSync();
         assertThat(readBack).isEmpty();
 
         // 空结果必须仍然带表头：按 headRowNumber(0) 读回原始行，第一行就是列名

@@ -2,7 +2,7 @@ package com.comeoften.module.order.service.impl;
 
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
-import com.comeoften.module.order.constant.OperatorType;
+import com.comeoften.module.order.enums.OperatorTypeEnum;
 import com.comeoften.module.order.entity.OrderVerifyRecord;
 import com.comeoften.module.order.entity.TradeOrder;
 import com.comeoften.module.order.mapper.OrderVerifyRecordMapper;
@@ -41,7 +41,7 @@ class OrderVerifyServiceImplTest {
 
     @Test
     void should_write_pickup_biz_id_when_normal_order_completed() {
-        orderVerifyService.record(order(null), OperatorType.MERCHANT, 9L);
+        orderVerifyService.record(order(null), OperatorTypeEnum.MERCHANT, 9L);
 
         ArgumentCaptor<OrderVerifyRecord> captor = ArgumentCaptor.forClass(OrderVerifyRecord.class);
         verify(orderVerifyRecordMapper).insert(captor.capture());
@@ -56,7 +56,7 @@ class OrderVerifyServiceImplTest {
 
     @Test
     void should_write_bundle_biz_id_when_bundle_order_completed() {
-        orderVerifyService.record(order(77L), OperatorType.ADMIN, 5L);
+        orderVerifyService.record(order(77L), OperatorTypeEnum.ADMIN, 5L);
 
         ArgumentCaptor<OrderVerifyRecord> captor = ArgumentCaptor.forClass(OrderVerifyRecord.class);
         verify(orderVerifyRecordMapper).insert(captor.capture());
@@ -71,7 +71,7 @@ class OrderVerifyServiceImplTest {
       invalid.setPickupCode("BAD-CODE");
 
       // 空 / 脏码订单必须仍能完成，审计只跳过不抛异常
-      orderVerifyService.record(invalid, OperatorType.MERCHANT, 9L);
+      orderVerifyService.record(invalid, OperatorTypeEnum.MERCHANT, 9L);
 
       verify(orderVerifyRecordMapper, never()).insert(any(OrderVerifyRecord.class));
     }
@@ -82,7 +82,7 @@ class OrderVerifyServiceImplTest {
                 .thenThrow(new DuplicateKeyException("duplicate biz_id"));
 
         BizException ex = catchThrowableOfType(
-                () -> orderVerifyService.record(order(null), OperatorType.MERCHANT, 9L), BizException.class);
+                () -> orderVerifyService.record(order(null), OperatorTypeEnum.MERCHANT, 9L), BizException.class);
 
         assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.ORDER_ALREADY_VERIFIED);
     }

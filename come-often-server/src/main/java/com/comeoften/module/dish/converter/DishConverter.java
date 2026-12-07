@@ -6,7 +6,7 @@ import com.comeoften.module.dish.entity.DishCategory;
 import com.comeoften.module.dish.entity.DishImage;
 import com.comeoften.module.dish.entity.DishSpec;
 import com.comeoften.module.dish.entity.DishSpecOption;
-import com.comeoften.module.dish.util.DishConstants;
+import com.comeoften.module.dish.constant.DishConstant;
 import com.comeoften.module.dish.util.PresaleStatusResolver;
 import com.comeoften.module.dish.vo.DishCategoryVO;
 import com.comeoften.module.dish.vo.DishDetailVO;
@@ -55,10 +55,10 @@ public final class DishConverter {
         vo.setCategoryName(categoryName);
         boolean preorder = isPreorder(dish);
         vo.setPreorder(preorder);
-        vo.setPreorderHours(preorder ? DishConstants.PREORDER_HOURS : 0);
-        vo.setPreorderBadge(preorder ? DishConstants.PREORDER_BADGE : "");
-        vo.setPreorderNote(preorder ? DishConstants.PREORDER_NOTE : "");
-        vo.setDepositAmount(preorder ? DishConstants.PREORDER_DEPOSIT : BigDecimal.ZERO);
+        vo.setPreorderHours(preorder ? DishConstant.PREORDER_HOURS : 0);
+        vo.setPreorderBadge(preorder ? DishConstant.PREORDER_BADGE : "");
+        vo.setPreorderNote(preorder ? DishConstant.PREORDER_NOTE : "");
+        vo.setDepositAmount(preorder ? DishConstant.PREORDER_DEPOSIT : BigDecimal.ZERO);
         vo.setOnlyDineIn(preorder);
         String presaleStatus = presaleStatusOf(dish);
         vo.setPresale(dish.getPresaleStartTime() != null);
@@ -79,18 +79,18 @@ public final class DishConverter {
         DishCategoryVO vo = new DishCategoryVO();
         vo.setId(category.getId());
         vo.setStorageName(category.getCategoryName());
-        boolean preorder = DishConstants.PREORDER_CATEGORY_STORAGE.equals(category.getCategoryName());
+        boolean preorder = DishConstant.PREORDER_CATEGORY_STORAGE.equals(category.getCategoryName());
         vo.setPreorder(preorder);
         vo.setCategoryName(forApp && preorder
-                ? DishConstants.PREORDER_CATEGORY_DISPLAY : category.getCategoryName());
+                ? DishConstant.PREORDER_CATEGORY_DISPLAY : category.getCategoryName());
         vo.setSort(category.getSort());
         vo.setDishCount(dishCount);
         return vo;
     }
 
     public static String displayCategoryName(String storageName) {
-        return DishConstants.PREORDER_CATEGORY_STORAGE.equals(storageName)
-                ? DishConstants.PREORDER_CATEGORY_DISPLAY : storageName;
+        return DishConstant.PREORDER_CATEGORY_STORAGE.equals(storageName)
+                ? DishConstant.PREORDER_CATEGORY_DISPLAY : storageName;
     }
 
     public static DishDetailVO.ImageVO toImageVO(DishImage image) {
@@ -114,16 +114,16 @@ public final class DishConverter {
     public static DishDetailVO.SpecGroupVO toSpecGroupVO(DishSpec spec, List<DishSpecOption> options) {
         DishDetailVO.SpecGroupVO vo = new DishDetailVO.SpecGroupVO();
         BeanUtils.copyProperties(spec, vo);
-        vo.setRequired(Objects.equals(spec.getIsRequired(), DishConstants.YES));
+        vo.setRequired(Objects.equals(spec.getIsRequired(), DishConstant.YES));
         vo.setOptions(options.stream().map(DishConverter::toSpecOptionVO).collect(Collectors.toList()));
         return vo;
     }
 
     public static boolean isPreorder(Dish dish) {
-        return Objects.equals(dish.getIsPreorder(), DishConstants.YES);
+        return Objects.equals(dish.getIsPreorder(), DishConstant.YES);
     }
 
     public static boolean isOnShelf(Dish dish) {
-        return Objects.equals(dish.getStatus(), DishConstants.STATUS_ON_SHELF);
+        return Objects.equals(dish.getStatus(), DishConstant.STATUS_ON_SHELF);
     }
 }

@@ -1,5 +1,7 @@
 package com.comeoften.mq;
 
+import com.comeoften.common.constant.RabbitConstant;
+
 import com.comeoften.mq.impl.MessageProducerImpl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -18,7 +20,7 @@ public class DeadLetterListener {
 
     private final MqFailureHandler failureHandler;
 
-    @RabbitListener(queues = RabbitConst.DEAD_QUEUE, containerFactory = "rawRabbitListenerContainerFactory")
+    @RabbitListener(queues = RabbitConstant.DEAD_QUEUE, containerFactory = "rawRabbitListenerContainerFactory")
     public void handleDeadLetter(Message message) {
         byte[] body = message.getBody();
         int bodyLength = body == null ? 0 : body.length;

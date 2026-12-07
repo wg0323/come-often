@@ -9,13 +9,13 @@ import com.comeoften.common.PageResult;
 import com.comeoften.common.util.DynamicCodeSigner;
 import com.comeoften.config.CouponProperties;
 import com.comeoften.config.ReservationProperties;
-import com.comeoften.module.auth.entity.Member;
-import com.comeoften.module.auth.mapper.MemberMapper;
-import com.comeoften.module.reservation.constant.ReservationConstants;
-import com.comeoften.module.reservation.constant.ReservationRoomType;
-import com.comeoften.module.reservation.constant.ReservationStatus;
+import module.member.entity.Member;
+import module.member.mapper.MemberMapper;
+import com.comeoften.module.reservation.constant.ReservationConstant;
+import com.comeoften.module.reservation.enums.ReservationRoomTypeEnum;
+import com.comeoften.module.reservation.enums.ReservationStatusEnum;
 import com.comeoften.module.reservation.constant.ReservationStatusTransition;
-import com.comeoften.module.reservation.constant.ReservationTableType;
+import com.comeoften.module.reservation.enums.ReservationTableTypeEnum;
 import com.comeoften.module.reservation.converter.ReservationConverter;
 import com.comeoften.module.reservation.dto.ReservationCheckinDTO;
 import com.comeoften.module.reservation.dto.ReservationCreateDTO;
@@ -44,7 +44,7 @@ import com.comeoften.module.store.entity.StoreTable;
 import com.comeoften.module.store.mapper.StoreMapper;
 import com.comeoften.module.store.mapper.StoreTableMapper;
 import com.comeoften.mq.MessageProducer;
-import com.comeoften.mq.RabbitConst;
+import com.comeoften.common.constant.RabbitConstant;
 import com.comeoften.mq.message.MqEnvelope;
 import com.comeoften.mq.message.ReservationMessage;
 import lombok.RequiredArgsConstructor;
@@ -102,7 +102,7 @@ public class ReservationServiceImpl implements ReservationService {
 
     /** 只有包间能被「指定」；HALL 仍是普通大厅桌台，不出现在可选包间里。 */
     private static final List<String> BOOKABLE_ROOM_TYPES = Arrays.asList(
-            ReservationRoomType.PRIVATE_SMALL.name(), ReservationRoomType.PRIVATE_LARGE.name());
+            ReservationRoomTypeEnum.PRIVATE_SMALL.name(), ReservationRoomTypeEnum.PRIVATE_LARGE.name());
 
     private static final String TAB_FINISHED = "finished";
 
@@ -145,7 +145,7 @@ public class ReservationServiceImpl implements ReservationService {
         Map<String, TableTypeStatVO> stats = statMap(storeId);
         List<ReservationTableTypeOptionVO> options = new ArrayList<>();
         for (String code : reservationProperties.getTableTypes()) {
-            ReservationTableType type = ReservationTableType.of(code);
+            ReservationTableTypeEnum type = ReservationTableTypeEnum.of(code);
             if (type == null) {
                 log.warn("comeoften.reservation.table-types 含未知桌型，已跳过: {}", code);
                 continue;
@@ -229,7 +229,7 @@ public class ReservationServiceImpl implements ReservationService {
         entity.setContactName(dto.getContactName().trim());
         entity.setContactPhone(dto.getContactPhone().trim());
         entity.setRemark(dto.getRemark() == null ? "" : dto.getRemark().trim());
-        entity.setStatus(autoConfirm ? ReservationStatus.CONFIRMED.name() : ReservationStatus.PENDING.name());
+        entity.setStatus(autoConfirm ? ReservationStatusEnum.CONFIRMED.name() : ReservationStatusEnum.PENDING.name());
         insertWithRetry(entity);
         // 回读一次拿到 DB 默认值（create_time），创建响应与列表详情保持同一口径
         Reservation persisted = reservationMapper.selectById(entity.getId());
@@ -250,7 +250,7 @@ public class ReservationServiceImpl implements ReservationService {
     @Transactional(rollbackFor = Exception.class)
     public ReservationVO reschedule(Long memberId, String reserveNo, ReservationRescheduleDTO dto) {
         Reservation entity = requireOwned(memberId, reserveNo);
-        if (!ReservationStatus.active(entity.getStatus())) {
+        if (!ReservationStatusEnum.active(entity.getStatus())) {
             throw new BizException(ErrorCode.RESERVATION_STATUS_INVALID);
         }
         if (entity.getTableId() != null) {
@@ -301,7 +301,7 @@ public class ReservationServiceImpl implements ReservationService {
     @Transactional(rollbackFor = Exception.class)
     public ReservationVO cancel(Long memberId, String reserveNo) {
         Reservation entity = requireOwned(memberId, reserveNo);
-        if (!ReservationStatus.active(entity.getStatus())) {
+        if (!ReservationStatusEnum.active(entity.getStatus())) {
             throw new BizException(ErrorCode.RESERVATION_STATUS_INVALID);
         }
         LocalDateTime reserveAt = ReservationConverter.reserveAt(entity);
@@ -316,8 +316,8 @@ public class ReservationServiceImpl implements ReservationService {
             throw new BizException(ErrorCode.RESERVATION_STATUS_INVALID);
         }
         releaseSlot(entity);
-        writeLog(entity.getId(), fromStatus, ReservationStatus.CANCELLED.name(), memberId, "会员取消预约");
-        entity.setStatus(ReservationStatus.CANCELLED.name());
+        writeLog(entity.getId(), fromStatus, ReservationStatusEnum.CANCELLED.name(), memberId, "会员取消预约");
+        entity.setStatus(ReservationStatusEnum.CANCELLED.name());
         log.info("预约已取消: reserveNo={}, memberId={}", reserveNo, memberId);
         return toVO(entity, memberMapper.selectById(memberId), now);
     }
@@ -328,13 +328,13 @@ public class ReservationServiceImpl implements ReservationService {
         LambdaQueryWrapper<Reservation> wrapper = new LambdaQueryWrapper<Reservation>()
                 .eq(Reservation::getMemberId, memberId);
         if (TAB_ACTIVE.equals(tab)) {
-            wrapper.in(Reservation::getStatus, ReservationStatus.PENDING.name(),
-                    ReservationStatus.CONFIRMED.name());
+            wrapper.in(Reservation::getStatus, ReservationStatusEnum.PENDING.name(),
+                    ReservationStatusEnum.CONFIRMED.name());
         } else if (TAB_FINISHED.equals(tab)) {
-            wrapper.in(Reservation::getStatus, ReservationStatus.CHECKED_IN.name(),
-                    ReservationStatus.NO_SHOW.name());
+            wrapper.in(Reservation::getStatus, ReservationStatusEnum.CHECKED_IN.name(),
+                    ReservationStatusEnum.NO_SHOW.name());
         } else if (TAB_CANCELLED.equals(tab)) {
-            wrapper.eq(Reservation::getStatus, ReservationStatus.CANCELLED.name());
+            wrapper.eq(Reservation::getStatus, ReservationStatusEnum.CANCELLED.name());
         }
         wrapper.orderByDesc(Reservation::getReserveDate).orderByDesc(Reservation::getTimeSlot)
                 .orderByDesc(Reservation::getCreateTime);
@@ -358,21 +358,21 @@ public class ReservationServiceImpl implements ReservationService {
     @Override
     public ReservationCodeVO checkinCode(Long memberId, String reserveNo) {
         Reservation entity = requireOwned(memberId, reserveNo);
-        if (!ReservationStatus.active(entity.getStatus())) {
+        if (!ReservationStatusEnum.active(entity.getStatus())) {
             throw new BizException(ErrorCode.RESERVATION_STATUS_INVALID);
         }
         long epochSecond = System.currentTimeMillis() / 1000L;
         String secret = requireCodeSecret();
-        String code = DynamicCodeSigner.build(ReservationConstants.SIGN_SCOPE, entity.getReserveNo(),
-                epochSecond, ReservationConstants.TIME_WINDOW_SECONDS, ReservationConstants.SIGN_LENGTH, secret);
+        String code = DynamicCodeSigner.build(ReservationConstant.SIGN_SCOPE, entity.getReserveNo(),
+                epochSecond, ReservationConstant.TIME_WINDOW_SECONDS, ReservationConstant.SIGN_LENGTH, secret);
         ReservationCodeVO vo = new ReservationCodeVO();
         vo.setReserveNo(entity.getReserveNo());
         vo.setCode(code);
-        vo.setCodeContent(ReservationConstants.CODE_PREFIX + code);
+        vo.setCodeContent(ReservationConstant.CODE_PREFIX + code);
         vo.setSecondsRemaining(DynamicCodeSigner.secondsRemaining(epochSecond,
-                ReservationConstants.TIME_WINDOW_SECONDS));
+                ReservationConstant.TIME_WINDOW_SECONDS));
         vo.setReserveAt(ReservationConverter.reserveAt(entity));
-        vo.setStatusText(ReservationStatus.describe(entity.getStatus()));
+        vo.setStatusText(ReservationStatusEnum.describe(entity.getStatus()));
         return vo;
     }
 
@@ -414,12 +414,12 @@ public class ReservationServiceImpl implements ReservationService {
     @Transactional(rollbackFor = Exception.class)
     public ReservationVO confirm(Long storeId, Long operatorId, String reserveNo) {
         Reservation entity = requireStore(storeId, reserveNo);
-        ReservationStatusTransition.require(entity.getStatus(), ReservationStatus.CONFIRMED.name());
+        ReservationStatusTransition.require(entity.getStatus(), ReservationStatusEnum.CONFIRMED.name());
         if (reservationMapper.confirm(entity.getId()) == 0) {
             throw new BizException(ErrorCode.RESERVATION_STATUS_INVALID);
         }
-        writeLog(entity.getId(), entity.getStatus(), ReservationStatus.CONFIRMED.name(), operatorId, "后台确认预约");
-        entity.setStatus(ReservationStatus.CONFIRMED.name());
+        writeLog(entity.getId(), entity.getStatus(), ReservationStatusEnum.CONFIRMED.name(), operatorId, "后台确认预约");
+        entity.setStatus(ReservationStatusEnum.CONFIRMED.name());
         log.info("预约已确认: reserveNo={}, operatorId={}", reserveNo, operatorId);
         return toVO(entity, memberMapper.selectById(entity.getMemberId()), LocalDateTime.now());
     }
@@ -428,14 +428,14 @@ public class ReservationServiceImpl implements ReservationService {
     @Transactional(rollbackFor = Exception.class)
     public ReservationVO reject(Long storeId, Long operatorId, String reserveNo, String remark) {
         Reservation entity = requireStore(storeId, reserveNo);
-        ReservationStatusTransition.require(entity.getStatus(), ReservationStatus.CANCELLED.name());
+        ReservationStatusTransition.require(entity.getStatus(), ReservationStatusEnum.CANCELLED.name());
         if (reservationMapper.cancel(entity.getId()) == 0) {
             throw new BizException(ErrorCode.RESERVATION_STATUS_INVALID);
         }
         releaseSlot(entity);
-        writeLog(entity.getId(), entity.getStatus(), ReservationStatus.CANCELLED.name(), operatorId,
+        writeLog(entity.getId(), entity.getStatus(), ReservationStatusEnum.CANCELLED.name(), operatorId,
                 "后台拒绝：" + remark);
-        entity.setStatus(ReservationStatus.CANCELLED.name());
+        entity.setStatus(ReservationStatusEnum.CANCELLED.name());
         log.info("预约已拒绝: reserveNo={}, operatorId={}", reserveNo, operatorId);
         return toVO(entity, memberMapper.selectById(entity.getMemberId()), LocalDateTime.now());
     }
@@ -444,7 +444,7 @@ public class ReservationServiceImpl implements ReservationService {
     @Transactional(rollbackFor = Exception.class)
     public ReservationVO checkin(Long storeId, Long operatorId, String reserveNo, Long tableId) {
         Reservation entity = requireStore(storeId, reserveNo);
-        ReservationStatusTransition.require(entity.getStatus(), ReservationStatus.CHECKED_IN.name());
+        ReservationStatusTransition.require(entity.getStatus(), ReservationStatusEnum.CHECKED_IN.name());
         // 创建时已锁定具体包间的预约不允许签到改绑，否则后台 / 扫码签到的 tableId 会覆盖锁定值，
         // 且绕过该时段包间占用校验；只有未锁定的普通预约才接受签到时绑定桌台。
         Long boundTableId = entity.getTableId() != null
@@ -454,13 +454,13 @@ public class ReservationServiceImpl implements ReservationService {
         if (reservationMapper.checkIn(entity.getId(), operatorId, now, boundTableId) == 0) {
             throw new BizException(ErrorCode.RESERVATION_STATUS_INVALID);
         }
-        entity.setStatus(ReservationStatus.CHECKED_IN.name());
+        entity.setStatus(ReservationStatusEnum.CHECKED_IN.name());
         entity.setCheckinUserId(operatorId);
         entity.setCheckinTime(now);
         if (boundTableId != null) {
             entity.setTableId(boundTableId);
         }
-        writeLog(entity.getId(), fromStatus, ReservationStatus.CHECKED_IN.name(), operatorId,
+        writeLog(entity.getId(), fromStatus, ReservationStatusEnum.CHECKED_IN.name(), operatorId,
                 boundTableId == null ? "后台签到" : "后台签到并绑定桌台 " + boundTableId);
         log.info("预约已签到: reserveNo={}, operatorId={}, tableId={}", reserveNo, operatorId, boundTableId);
         return toVO(entity, memberMapper.selectById(entity.getMemberId()), now);
@@ -471,10 +471,10 @@ public class ReservationServiceImpl implements ReservationService {
     public ReservationVO checkinByCode(Long storeId, Long operatorId, ReservationCheckinDTO dto) {
         String code = dto.getCode() == null ? "" : dto.getCode().trim().toUpperCase();
         String reserveNo = parseReserveNo(code);
-        String sign = code.substring(code.length() - ReservationConstants.SIGN_LENGTH);
+        String sign = code.substring(code.length() - ReservationConstant.SIGN_LENGTH);
         long epochSecond = System.currentTimeMillis() / 1000L;
-        boolean matched = DynamicCodeSigner.matches(ReservationConstants.SIGN_SCOPE, reserveNo, sign,
-                epochSecond, ReservationConstants.TIME_WINDOW_SECONDS, ReservationConstants.SIGN_LENGTH,
+        boolean matched = DynamicCodeSigner.matches(ReservationConstant.SIGN_SCOPE, reserveNo, sign,
+                epochSecond, ReservationConstant.TIME_WINDOW_SECONDS, ReservationConstant.SIGN_LENGTH,
                 requireCodeSecret());
         if (!matched) {
             throw new BizException(ErrorCode.RESERVATION_CODE_INVALID);
@@ -489,7 +489,7 @@ public class ReservationServiceImpl implements ReservationService {
         if (end.isBefore(start)) {
             throw new BizException(ErrorCode.PARAM_INVALID, "结束日期不能早于开始日期");
         }
-        if (Duration.between(start.atStartOfDay(), end.atStartOfDay()).toDays() >= ReservationConstants.CALENDAR_MAX_DAYS) {
+        if (Duration.between(start.atStartOfDay(), end.atStartOfDay()).toDays() >= ReservationConstant.CALENDAR_MAX_DAYS) {
             throw new BizException(ErrorCode.PARAM_INVALID, "日历查询跨度不能超过 31 天");
         }
         Map<LocalDate, ReservationCalendarDayVO> days = new LinkedHashMap<>();
@@ -556,7 +556,7 @@ public class ReservationServiceImpl implements ReservationService {
         List<Reservation> reservations = reservationMapper.selectList(new LambdaQueryWrapper<Reservation>()
                 .eq(Reservation::getStoreId, storeId)
                 .eq(Reservation::getReserveDate, date)
-                .ne(Reservation::getStatus, ReservationStatus.CANCELLED.name())
+                .ne(Reservation::getStatus, ReservationStatusEnum.CANCELLED.name())
                 .orderByAsc(Reservation::getTimeSlot));
         Map<Long, Long> boundCount = reservations.stream()
                 .filter(item -> item.getTableId() != null)
@@ -579,7 +579,7 @@ public class ReservationServiceImpl implements ReservationService {
             item.setTableId(table.getId());
             item.setTableNo(table.getTableNo());
             item.setTableType(table.getTableType());
-            item.setTableTypeText(ReservationTableType.describe(table.getTableType()));
+            item.setTableTypeText(ReservationTableTypeEnum.describe(table.getTableType()));
             item.setCapacity(table.getCapacity());
             item.setStatus(table.getStatus());
             item.setStatusText(describeTableStatus(table.getStatus()));
@@ -615,7 +615,7 @@ public class ReservationServiceImpl implements ReservationService {
             log.info("预约已改期，旧超时消息丢弃: reserveNo={}", reserveNo);
             return false;
         }
-        if (!ReservationStatus.active(entity.getStatus())) {
+        if (!ReservationStatusEnum.active(entity.getStatus())) {
             return false;
         }
         // 防御提前到达的消息（补发探针 / 时钟漂移）：未到「预约时刻 + 超时分钟」不得释放容量
@@ -627,7 +627,7 @@ public class ReservationServiceImpl implements ReservationService {
             return false;
         }
         releaseSlot(entity);
-        writeLog(entity.getId(), entity.getStatus(), ReservationStatus.NO_SHOW.name(), null,
+        writeLog(entity.getId(), entity.getStatus(), ReservationStatusEnum.NO_SHOW.name(), null,
                 "系统：超时未签到，自动释放时段");
         log.info("预约超时未签到已置为 NO_SHOW: reserveNo={}", reserveNo);
         return true;
@@ -636,7 +636,7 @@ public class ReservationServiceImpl implements ReservationService {
     @Override
     public boolean shouldRemind(String reserveNo, long expectedReserveAtMillis) {
         Reservation entity = reservationMapper.selectByReserveNo(reserveNo);
-        if (entity == null || !ReservationStatus.active(entity.getStatus())) {
+        if (entity == null || !ReservationStatusEnum.active(entity.getStatus())) {
             return false;
         }
         LocalDateTime reserveAt = ReservationConverter.reserveAt(entity);
@@ -653,15 +653,15 @@ public class ReservationServiceImpl implements ReservationService {
         }
         if (KIND_REMIND.equals(kind)) {
             publish(eventMessage(entity, ReservationMessage.TYPE_REMIND, reserveAt),
-                    RabbitConst.RK_RESERVATION_REMIND, bounded * 1000L);
+                    RabbitConstant.RK_RESERVATION_REMIND, bounded * 1000L);
             return;
         }
         publish(eventMessage(entity, ReservationMessage.TYPE_TIMEOUT_NO_SHOW, reserveAt),
-                RabbitConst.RK_RESERVATION_TIMEOUT, bounded * 1000L);
+                RabbitConstant.RK_RESERVATION_TIMEOUT, bounded * 1000L);
     }
 
     private void insertWithRetry(Reservation entity) {
-        for (int attempt = 0; attempt < ReservationConstants.RESERVE_NO_MAX_RETRY; attempt++) {
+        for (int attempt = 0; attempt < ReservationConstant.RESERVE_NO_MAX_RETRY; attempt++) {
             entity.setReserveNo(ReservationNoGenerator.next());
             try {
                 reservationMapper.insert(entity);
@@ -680,7 +680,7 @@ public class ReservationServiceImpl implements ReservationService {
      * 没有给 reservation 加唯一索引，极端并发下两笔预约可能同时通过，见 init.md 已知局限。</p>
      */
     private Long resolveRoomTable(Long storeId, ReservationCreateDTO dto) {
-        if (StringUtils.hasText(dto.getRoomType()) && !ReservationRoomType.isValid(dto.getRoomType())) {
+        if (StringUtils.hasText(dto.getRoomType()) && !ReservationRoomTypeEnum.isValid(dto.getRoomType())) {
             throw new BizException(ErrorCode.TABLE_ROOM_TYPE_INVALID);
         }
         if (dto.getTableId() == null) {
@@ -690,7 +690,7 @@ public class ReservationServiceImpl implements ReservationService {
         if (table == null || !Objects.equals(table.getStoreId(), storeId)) {
             throw new BizException(ErrorCode.STORE_TABLE_NOT_FOUND);
         }
-        if (!ReservationRoomType.isPrivate(table.getRoomType())
+        if (!ReservationRoomTypeEnum.isPrivate(table.getRoomType())
                 || !Objects.equals(dto.getTableType(), table.getRoomType())
                 || (StringUtils.hasText(dto.getRoomType())
                 && !dto.getRoomType().equals(table.getRoomType()))) {
@@ -715,7 +715,7 @@ public class ReservationServiceImpl implements ReservationService {
         if (!reservationProperties.getTableTypes().contains(tableType)) {
             throw new BizException(ErrorCode.RESERVATION_TABLE_TYPE_INVALID);
         }
-        if (!ReservationTableType.supports(tableType, peopleCount)) {
+        if (!ReservationTableTypeEnum.supports(tableType, peopleCount)) {
             throw new BizException(ErrorCode.RESERVATION_PEOPLE_INVALID);
         }
         LocalDateTime reserveAt = LocalDateTime.of(reserveDate, LocalTime.parse(timeSlot, TIME_FORMATTER));
@@ -806,7 +806,7 @@ public class ReservationServiceImpl implements ReservationService {
 
     private void publishTimeout(Reservation entity, LocalDateTime reserveAt, long delayMillis) {
         publish(eventMessage(entity, ReservationMessage.TYPE_TIMEOUT_NO_SHOW, reserveAt),
-                RabbitConst.RK_RESERVATION_TIMEOUT, delayMillis);
+                RabbitConstant.RK_RESERVATION_TIMEOUT, delayMillis);
     }
 
     private void publishRemind(Reservation entity, LocalDateTime reserveAt, long delayMillis) {
@@ -814,13 +814,13 @@ public class ReservationServiceImpl implements ReservationService {
             return;
         }
         publish(eventMessage(entity, ReservationMessage.TYPE_REMIND, reserveAt),
-                RabbitConst.RK_RESERVATION_REMIND, delayMillis);
+                RabbitConstant.RK_RESERVATION_REMIND, delayMillis);
     }
 
     private void publish(ReservationMessage message, String routingKey, long delayMillis) {
         MqEnvelope envelope = new MqEnvelope();
         envelope.setMessageId(message.getMessageId());
-        envelope.setExchangeName(RabbitConst.DELAY_EXCHANGE);
+        envelope.setExchangeName(RabbitConstant.DELAY_EXCHANGE);
         envelope.setRoutingKey(routingKey);
         envelope.setDelayMillis(Math.max(MIN_DELAY_MILLIS, delayMillis));
         envelope.setBody(message);
@@ -856,12 +856,12 @@ public class ReservationServiceImpl implements ReservationService {
     }
 
     private String parseReserveNo(String code) {
-        if (!StringUtils.hasText(code) || !code.startsWith(ReservationConstants.CODE_PREFIX)
-                || code.length() <= ReservationConstants.CODE_PREFIX.length() + ReservationConstants.SIGN_LENGTH) {
+        if (!StringUtils.hasText(code) || !code.startsWith(ReservationConstant.CODE_PREFIX)
+                || code.length() <= ReservationConstant.CODE_PREFIX.length() + ReservationConstant.SIGN_LENGTH) {
             throw new BizException(ErrorCode.RESERVATION_CODE_INVALID);
         }
-        return code.substring(ReservationConstants.CODE_PREFIX.length(),
-                code.length() - ReservationConstants.SIGN_LENGTH);
+        return code.substring(ReservationConstant.CODE_PREFIX.length(),
+                code.length() - ReservationConstant.SIGN_LENGTH);
     }
 
     private String requireCodeSecret() {

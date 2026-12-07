@@ -1,5 +1,7 @@
 package com.comeoften.module.reservation.constant;
 
+import com.comeoften.module.reservation.enums.ReservationStatusEnum;
+
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
 
@@ -15,17 +17,17 @@ import java.util.Set;
  */
 public final class ReservationStatusTransition {
 
-    private static final Map<ReservationStatus, Set<ReservationStatus>> ALLOWED;
+    private static final Map<ReservationStatusEnum, Set<ReservationStatusEnum>> ALLOWED;
 
     static {
-        Map<ReservationStatus, Set<ReservationStatus>> allowed = new EnumMap<>(ReservationStatus.class);
-        allowed.put(ReservationStatus.PENDING, EnumSet.of(ReservationStatus.CONFIRMED,
-                ReservationStatus.CHECKED_IN, ReservationStatus.NO_SHOW, ReservationStatus.CANCELLED));
-        allowed.put(ReservationStatus.CONFIRMED, EnumSet.of(ReservationStatus.CHECKED_IN,
-                ReservationStatus.NO_SHOW, ReservationStatus.CANCELLED));
-        allowed.put(ReservationStatus.CHECKED_IN, Collections.emptySet());
-        allowed.put(ReservationStatus.NO_SHOW, Collections.emptySet());
-        allowed.put(ReservationStatus.CANCELLED, Collections.emptySet());
+        Map<ReservationStatusEnum, Set<ReservationStatusEnum>> allowed = new EnumMap<>(ReservationStatusEnum.class);
+        allowed.put(ReservationStatusEnum.PENDING, EnumSet.of(ReservationStatusEnum.CONFIRMED,
+                ReservationStatusEnum.CHECKED_IN, ReservationStatusEnum.NO_SHOW, ReservationStatusEnum.CANCELLED));
+        allowed.put(ReservationStatusEnum.CONFIRMED, EnumSet.of(ReservationStatusEnum.CHECKED_IN,
+                ReservationStatusEnum.NO_SHOW, ReservationStatusEnum.CANCELLED));
+        allowed.put(ReservationStatusEnum.CHECKED_IN, Collections.emptySet());
+        allowed.put(ReservationStatusEnum.NO_SHOW, Collections.emptySet());
+        allowed.put(ReservationStatusEnum.CANCELLED, Collections.emptySet());
         ALLOWED = Collections.unmodifiableMap(allowed);
     }
 
@@ -33,8 +35,8 @@ public final class ReservationStatusTransition {
     }
 
     public static boolean canTransit(String fromCode, String toCode) {
-        ReservationStatus from = ReservationStatus.of(fromCode);
-        ReservationStatus to = ReservationStatus.of(toCode);
+        ReservationStatusEnum from = ReservationStatusEnum.of(fromCode);
+        ReservationStatusEnum to = ReservationStatusEnum.of(toCode);
         if (from == null || to == null) {
             return false;
         }

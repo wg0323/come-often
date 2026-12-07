@@ -1,10 +1,10 @@
 package com.comeoften.job;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.comeoften.common.StockKeys;
+import com.comeoften.common.constant.StockConstant;
 import com.comeoften.common.job.JobLock;
 import com.comeoften.common.job.JobResult;
-import com.comeoften.module.coupon.constant.CouponTemplateStatus;
+import com.comeoften.module.coupon.enums.CouponTemplateStatusEnum;
 import com.comeoften.module.coupon.entity.CouponTemplate;
 import com.comeoften.module.coupon.mapper.CouponTemplateMapper;
 import com.comeoften.module.dish.service.DishStockService;
@@ -89,10 +89,10 @@ public class StockRebuildJob {
     private int rebuildCouponStock() {
         List<CouponTemplate> templates = couponTemplateMapper.selectList(
                 new LambdaQueryWrapper<CouponTemplate>()
-                        .eq(CouponTemplate::getStatus, CouponTemplateStatus.ISSUING.getCode()));
+                        .eq(CouponTemplate::getStatus, CouponTemplateStatusEnum.ISSUING.getCode()));
         for (CouponTemplate template : templates) {
             int remain = Objects.isNull(template.getRemain()) ? 0 : template.getRemain();
-            stockService.reset(StockKeys.coupon(template.getId()), remain);
+            stockService.reset(StockConstant.coupon(template.getId()), remain);
         }
         return templates.size();
     }

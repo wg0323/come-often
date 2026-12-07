@@ -6,7 +6,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.comeoften.common.PageResult;
 import com.comeoften.integration.notify.NotifyCommand;
 import com.comeoften.integration.notify.NotifySender;
-import com.comeoften.module.order.constant.OrderStatus;
+import com.comeoften.module.order.enums.OrderStatusEnum;
 import com.comeoften.mq.entity.MessageRecord;
 import com.comeoften.mq.mapper.MessageRecordMapper;
 import com.comeoften.mq.message.CouponExpireMessage;
@@ -54,7 +54,7 @@ public class NotifyRecordServiceImpl implements NotifyRecordService {
 
     @Override
     public void saveOrderStatusNotice(OrderEventMessage message) {
-        OrderStatus status = OrderStatus.of(message.getToStatus());
+        OrderStatusEnum status = OrderStatusEnum.of(message.getToStatus());
         String statusText = status == null ? message.getToStatus() : status.getDescription();
         notifySender.send(build(message.getMessageId(), TYPE_ORDER_STATUS, "订单状态更新",
                 "订单 " + message.getOrderNo() + " 已" + statusText,

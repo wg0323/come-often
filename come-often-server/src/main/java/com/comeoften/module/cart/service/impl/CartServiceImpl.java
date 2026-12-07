@@ -7,7 +7,7 @@ import com.comeoften.module.cart.dto.CartAddDTO;
 import com.comeoften.module.cart.entity.CartItem;
 import com.comeoften.module.cart.mapper.CartItemMapper;
 import com.comeoften.module.cart.service.CartService;
-import com.comeoften.module.cart.util.CartSkuKeys;
+import com.comeoften.module.cart.constant.CartSkuConstant;
 import com.comeoften.module.cart.vo.CartVO;
 import com.comeoften.module.dish.converter.DishConverter;
 import com.comeoften.module.dish.dto.DishQuoteDTO;
@@ -108,8 +108,8 @@ public class CartServiceImpl implements CartService {
         quoteDTO.setStoreId(storeId);
         dishOrderService.quote(quoteDTO);
         dishOrderService.assertOrderable(storeId, dto.getDishId(), quantity);
-        String specKey = CartSkuKeys.build(specIds);
-        String addonKeys = CartSkuKeys.build(addonIds);
+        String specKey = CartSkuConstant.build(specIds);
+        String addonKeys = CartSkuConstant.build(addonIds);
         CartItem existing = cartItemMapper.selectRawBySku(memberId, storeId, dto.getDishId(),
                 specKey, addonKeys);
         if (existing == null) {
@@ -159,8 +159,8 @@ public class CartServiceImpl implements CartService {
     }
 
     private CartVO.ItemVO toRow(CartItem item, Dish dish, Map<Long, String> imageMap, Long storeId) {
-        List<Long> specIds = CartSkuKeys.parse(item.getSpecKey());
-        List<Long> addonIds = CartSkuKeys.parse(item.getAddonKeys());
+        List<Long> specIds = CartSkuConstant.parse(item.getSpecKey());
+        List<Long> addonIds = CartSkuConstant.parse(item.getAddonKeys());
         CartVO.ItemVO row = new CartVO.ItemVO();
         row.setItemId(item.getId());
         row.setDishId(item.getDishId());

@@ -31,7 +31,7 @@ import com.comeoften.module.dish.mapper.DishTagRelMapper;
 import com.comeoften.module.dish.service.DishQueryService;
 import com.comeoften.module.dish.service.DishService;
 import com.comeoften.module.dish.service.DishStockService;
-import com.comeoften.module.dish.util.DishConstants;
+import com.comeoften.module.dish.constant.DishConstant;
 import com.comeoften.module.dish.vo.DishDetailVO;
 import com.comeoften.module.dish.vo.DishListVO;
 import lombok.RequiredArgsConstructor;
@@ -57,7 +57,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class DishServiceImpl implements DishService {
 
-    private static final int DEFAULT_STOCK_TOTAL = DishConstants.DEFAULT_STOCK_TOTAL;
+    private static final int DEFAULT_STOCK_TOTAL = DishConstant.DEFAULT_STOCK_TOTAL;
 
     private final DishMapper dishMapper;
 
@@ -122,11 +122,11 @@ public class DishServiceImpl implements DishService {
         BeanUtils.copyProperties(dto, dish);
         dish.setStoreId(storeId);
         dish.setIsPreorder(dto.getPreorder() == null
-                ? (current == null ? DishConstants.NO : current.getIsPreorder())
-                : (dto.getPreorder() ? DishConstants.YES : DishConstants.NO));
-        dish.setPreorderHours(DishConstants.PREORDER_HOURS);
+                ? (current == null ? DishConstant.NO : current.getIsPreorder())
+                : (dto.getPreorder() ? DishConstant.YES : DishConstant.NO));
+        dish.setPreorderHours(DishConstant.PREORDER_HOURS);
         dish.setStatus(dto.getStatus() == null
-                ? (current == null ? DishConstants.STATUS_OFF_SHELF : current.getStatus())
+                ? (current == null ? DishConstant.STATUS_OFF_SHELF : current.getStatus())
                 : dto.getStatus());
         dish.setSort(dto.getSort() == null ? (current == null ? 0 : current.getSort()) : dto.getSort());
         dish.setMonthlySales(dto.getMonthlySales() == null
@@ -135,8 +135,8 @@ public class DishServiceImpl implements DishService {
                 ? (current == null ? null : current.getOriginalPrice()) : dto.getOriginalPrice());
         dish.setMemberPrice(resolveMemberPrice(dto, current, dish.getPrice()));
         dish.setMemberOnly(dto.getMemberOnly() == null
-                ? (current == null ? DishConstants.NO : current.getMemberOnly())
-                : (dto.getMemberOnly() ? DishConstants.YES : DishConstants.NO));
+                ? (current == null ? DishConstant.NO : current.getMemberOnly())
+                : (dto.getMemberOnly() ? DishConstant.YES : DishConstant.NO));
         // 预售三列与 is_preorder 无关；编辑时未提交保持原值，避免静默清掉开售时间
         dish.setPresaleStartTime(dto.getPresaleStartTime() == null
                 ? (current == null ? null : current.getPresaleStartTime()) : dto.getPresaleStartTime());
@@ -219,8 +219,8 @@ public class DishServiceImpl implements DishService {
     @Override
     public void updateStatus(Long storeId, Long dishId, Integer status) {
         require(storeId, dishId);
-        if (!Objects.equals(status, DishConstants.STATUS_OFF_SHELF)
-                && !Objects.equals(status, DishConstants.STATUS_ON_SHELF)) {
+        if (!Objects.equals(status, DishConstant.STATUS_OFF_SHELF)
+                && !Objects.equals(status, DishConstant.STATUS_ON_SHELF)) {
             throw new BizException(ErrorCode.PARAM_INVALID, "状态只允许 0 或 1");
         }
         Dish patch = new Dish();
@@ -272,7 +272,7 @@ public class DishServiceImpl implements DishService {
             spec.setDishId(dishId);
             spec.setSpecName(group.getSpecName());
             spec.setIsRequired(Boolean.FALSE.equals(group.getRequired())
-                    ? DishConstants.NO : DishConstants.YES);
+                    ? DishConstant.NO : DishConstant.YES);
             spec.setSort(group.getSort() == null ? groupSort : group.getSort());
             dishSpecMapper.insert(spec);
             int optionSort = 0;

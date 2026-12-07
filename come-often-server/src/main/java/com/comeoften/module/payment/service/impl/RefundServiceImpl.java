@@ -11,12 +11,12 @@ import com.comeoften.integration.pay.PayGateway;
 import com.comeoften.module.balance.service.BalanceService;
 import com.comeoften.integration.pay.model.RefundOrder;
 import com.comeoften.integration.pay.model.RefundResult;
-import com.comeoften.module.order.constant.OperatorType;
-import com.comeoften.module.order.constant.OrderStatus;
+import com.comeoften.module.order.enums.OperatorTypeEnum;
+import com.comeoften.module.order.enums.OrderStatusEnum;
 import com.comeoften.module.order.constant.OrderStatusTransition;
-import com.comeoften.module.order.entity.PaymentRecord;
+import module.payment.entity.PaymentRecord;
 import com.comeoften.module.order.entity.TradeOrder;
-import com.comeoften.module.order.mapper.PaymentRecordMapper;
+import module.payment.mapper.PaymentRecordMapper;
 import com.comeoften.module.order.mapper.TradeOrderMapper;
 import com.comeoften.module.order.service.OrderService;
 import com.comeoften.module.payment.converter.RefundConverter;
@@ -87,14 +87,14 @@ public class RefundServiceImpl implements RefundService {
     @Transactional(rollbackFor = Exception.class)
     public RefundVO applyByMember(Long memberId, Long storeId, String orderNo, RefundApplyDTO dto) {
         TradeOrder order = requireOwned(memberId, storeId, orderNo);
-        return apply(order, dto, false, OperatorType.MEMBER, memberId);
+        return apply(order, dto, false, OperatorTypeEnum.MEMBER, memberId);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public RefundVO applyByAdmin(Long storeId, String orderNo, RefundApplyDTO dto, Long operatorId) {
         TradeOrder order = requireByStore(storeId, orderNo);
-        return apply(order, dto, true, OperatorType.ADMIN, operatorId);
+        return apply(order, dto, true, OperatorTypeEnum.ADMIN, operatorId);
     }
 
     @Override
@@ -105,7 +105,7 @@ public class RefundServiceImpl implements RefundService {
             throw new BizException(ErrorCode.REFUND_STATUS_INVALID, "仅待审核的退款单可审核");
         }
         TradeOrder order = requireByStore(storeId, requireOrder(record).getOrderNo());
-        if (!OrderStatus.REFUNDING.name().equals(order.getStatus())) {
+        if (!OrderStatusEnum.REFUNDING.name().equals(order.getStatus())) {
             throw new BizException(ErrorCode.REFUND_STATUS_INVALID, "订单当前不在退款审核态");
         }
         boolean approved = dto != null && Boolean.TRUE.equals(dto.getApproved());
@@ -124,12 +124,12 @@ public class RefundServiceImpl implements RefundService {
         if (refundRecordMapper.update(null, update) == 0) {
             throw new BizException(ErrorCode.REFUND_STATUS_INVALID, "退款单已被其他审核人处理");
         }
-        OrderStatus target = approved ? OrderStatus.REFUNDED : OrderStatus.ACCEPTED;
+        OrderStatusEnum target = approved ? OrderStatusEnum.REFUNDED : OrderStatusEnum.ACCEPTED;
         String remark = dto != null && StringUtils.hasText(dto.getRemark())
                 ? dto.getRemark() : (approved ? "退款审核通过" : "退款审核驳回");
         // 订单状态 CAS 成功之后才调渠道；渠道失败抛异常会连同状态与退款单一起回滚。
         orderService.transition(storeId, order.getOrderNo(), target.name(), trim(remark),
-                OperatorType.ADMIN, operatorId);
+                OperatorTypeEnum.ADMIN, operatorId);
         if (approved) {
             callGateway(order, requireSuccessPayment(order), record);
             // 余额抵扣部分不经支付渠道，退款通过时直接退回储值账户（幂等键 {orderNo}#REFUND）
@@ -169,11 +169,11 @@ public class RefundServiceImpl implements RefundService {
     }
 
     private RefundVO apply(TradeOrder order, RefundApplyDTO dto, boolean merchantInitiated,
-                           OperatorType operatorType, Long operatorId) {
-        OrderStatus from = OrderStatus.of(order.getStatus());
+                           OperatorTypeEnum operatorType, Long operatorId) {
+        OrderStatusEnum from = OrderStatusEnum.of(order.getStatus());
         // 迁移表里 PAID 只能进 REFUNDING；「制作前可退、无需人工等待」用同一事务内立即审核通过实现，
         // 不新增 PAID→REFUNDED 的旁路规则，状态机仍是唯一真相源。
-        if (!OrderStatusTransition.canTransition(from, OrderStatus.REFUNDING)) {
+        if (!OrderStatusTransition.canTransition(from, OrderStatusEnum.REFUNDING)) {
             throw new BizException(ErrorCode.REFUND_NOT_ALLOWED,
                     "当前状态不支持退款：" + (from == null ? order.getStatus() : from.getDescription()));
         }
@@ -199,11 +199,11 @@ public class RefundServiceImpl implements RefundService {
         record.setRefundAmount(refundAmount);
         record.setReason(reason);
         record.setStatus(STATUS_PENDING);
-        boolean direct = from == OrderStatus.PAID;
+        boolean direct = from == OrderStatusEnum.PAID;
         String remark = (merchantInitiated ? "商家主动发起退款" : "顾客申请退款")
                 + "，金额 " + refundAmount.toPlainString() + " 元；原因：" + reason;
         // 先用订单状态的 CAS 抢占退款资格：并发重复申请只有一个能成功，不依赖退款单查重读后判。
-        orderService.transition(order.getStoreId(), order.getOrderNo(), OrderStatus.REFUNDING.name(),
+        orderService.transition(order.getStoreId(), order.getOrderNo(), OrderStatusEnum.REFUNDING.name(),
                 trim(remark), operatorType, operatorId);
         try {
             refundRecordMapper.insert(record);
@@ -212,7 +212,7 @@ public class RefundServiceImpl implements RefundService {
         }
         if (direct) {
             // 两次状态迁移都完成、订单已确定为 REFUNDED，再调渠道退款；任一环节失败事务整体回滚。
-            orderService.transition(order.getStoreId(), order.getOrderNo(), OrderStatus.REFUNDED.name(),
+            orderService.transition(order.getStoreId(), order.getOrderNo(), OrderStatusEnum.REFUNDED.name(),
                     "制作前退款自动审核通过，金额 " + refundAmount.toPlainString() + " 元",
                     operatorType, operatorId);
             callGateway(order, payment, record);

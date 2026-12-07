@@ -6,7 +6,7 @@ import com.comeoften.common.ErrorCode;
 import com.comeoften.config.MerchantProperties;
 import com.comeoften.module.merchant.service.MerchantNotifyService;
 import com.comeoften.module.merchant.vo.MerchantNotifyVO;
-import com.comeoften.module.order.constant.OrderStatus;
+import com.comeoften.module.order.enums.OrderStatusEnum;
 import com.comeoften.module.order.entity.TradeOrder;
 import com.comeoften.module.order.mapper.TradeOrderMapper;
 import com.comeoften.mq.service.NotifyRecordService;
@@ -36,8 +36,8 @@ public class MerchantNotifyServiceImpl implements MerchantNotifyService {
     private static final String CHANNEL_LOG = "LOG";
 
     /** 只有「店里还没处理完」的订单才需要提醒，已取消 / 退款中 / 已完成都不提醒。 */
-    private static final Set<OrderStatus> NOTIFIABLE = Collections.unmodifiableSet(
-            EnumSet.of(OrderStatus.PAID, OrderStatus.ACCEPTED, OrderStatus.READY));
+    private static final Set<OrderStatusEnum> NOTIFIABLE = Collections.unmodifiableSet(
+            EnumSet.of(OrderStatusEnum.PAID, OrderStatusEnum.ACCEPTED, OrderStatusEnum.READY));
 
     private final TradeOrderMapper tradeOrderMapper;
 
@@ -52,7 +52,7 @@ public class MerchantNotifyServiceImpl implements MerchantNotifyService {
         if (order == null || !storeId.equals(order.getStoreId())) {
             throw new BizException(ErrorCode.ORDER_NOT_FOUND);
         }
-        OrderStatus status = OrderStatus.of(order.getStatus());
+        OrderStatusEnum status = OrderStatusEnum.of(order.getStatus());
         if (status == null || !NOTIFIABLE.contains(status)) {
             throw new BizException(ErrorCode.ORDER_STATUS_INVALID, "该订单当前状态不需要提醒");
         }

@@ -7,7 +7,7 @@ import com.comeoften.module.dish.entity.DishCategory;
 import com.comeoften.module.dish.mapper.DishCategoryMapper;
 import com.comeoften.module.dish.mapper.DishMapper;
 import com.comeoften.module.dish.service.DishStockService;
-import com.comeoften.module.dish.util.DishConstants;
+import com.comeoften.module.dish.constant.DishConstant;
 import com.comeoften.module.dish.vo.DishStockVO;
 import com.comeoften.module.merchant.service.MerchantSoldOutService;
 import com.comeoften.module.merchant.util.SoldOutStockResolver;
@@ -49,7 +49,7 @@ public class MerchantSoldOutServiceImpl implements MerchantSoldOutService {
                 .collect(Collectors.toMap(DishStockVO::getDishId, Function.identity(), (left, right) -> left));
         List<Dish> dishes = dishMapper.selectList(new LambdaQueryWrapper<Dish>()
                 .eq(Dish::getStoreId, storeId)
-                .eq(Dish::getStatus, DishConstants.STATUS_ON_SHELF)
+                .eq(Dish::getStatus, DishConstant.STATUS_ON_SHELF)
                 .orderByAsc(Dish::getSort));
         Map<Long, List<SoldOutDishVO>> grouped = new HashMap<>(8);
         for (Dish dish : dishes) {

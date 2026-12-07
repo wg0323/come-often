@@ -2,26 +2,26 @@ package com.comeoften.module.stats.service.impl;
 
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
-import com.comeoften.module.stats.constant.StatsGranularity;
+import com.comeoften.module.stats.enums.StatsGranularityEnum;
 import com.comeoften.module.stats.converter.StatsConverter;
 import com.comeoften.module.stats.mapper.StatsMapper;
 import com.comeoften.module.stats.service.StatsService;
 import com.comeoften.module.stats.util.StatsAmountUtils;
 import com.comeoften.module.stats.util.StatsRangeResolver;
 import com.comeoften.module.stats.util.StatsTrendAggregator;
-import com.comeoften.module.stats.vo.StatsDailyRefundRow;
-import com.comeoften.module.stats.vo.StatsDailyRevenueRow;
+import module.stats.dto.StatsDailyRefundDTO;
+import module.stats.dto.StatsDailyRevenueDTO;
 import com.comeoften.module.stats.vo.StatsDashboardVO;
-import com.comeoften.module.stats.vo.StatsDateRange;
-import com.comeoften.module.stats.vo.StatsMemberAggRow;
+import module.stats.dto.StatsDateRangeDTO;
+import module.stats.dto.StatsMemberAggDTO;
 import com.comeoften.module.stats.vo.StatsMemberVO;
 import com.comeoften.module.stats.vo.StatsRangeVO;
 import com.comeoften.module.stats.vo.StatsReportVO;
 import com.comeoften.module.stats.vo.StatsReservationDayVO;
-import com.comeoften.module.stats.vo.StatsReservationStatusRow;
-import com.comeoften.module.stats.vo.StatsRetentionRow;
+import module.stats.dto.StatsReservationStatusDTO;
+import module.stats.dto.StatsRetentionDTO;
 import com.comeoften.module.stats.vo.StatsSummaryVO;
-import com.comeoften.module.reservation.constant.ReservationStatus;
+import com.comeoften.module.reservation.enums.ReservationStatusEnum;
 import com.comeoften.module.store.entity.Store;
 import com.comeoften.module.store.mapper.StoreMapper;
 import lombok.RequiredArgsConstructor;
@@ -60,10 +60,10 @@ public class StatsServiceImpl implements StatsService {
     @Override
     public StatsDashboardVO dashboard(Long storeId) {
         LocalDate today = LocalDate.now();
-        StatsDateRange range = StatsRangeResolver.resolve(today, today);
-        List<StatsDailyRevenueRow> paidRows = statsMapper.dailyPaid(storeId,
+        StatsDateRangeDTO range = StatsRangeResolver.resolve(today, today);
+        List<StatsDailyRevenueDTO> paidRows = statsMapper.dailyPaid(storeId,
                 range.fromInclusive(), range.toExclusive());
-        List<StatsDailyRefundRow> refundRows = statsMapper.dailyRefund(storeId,
+        List<StatsDailyRefundDTO> refundRows = statsMapper.dailyRefund(storeId,
                 range.fromInclusive(), range.toExclusive());
 
         Store store = storeMapper.selectById(storeId);
@@ -83,17 +83,17 @@ public class StatsServiceImpl implements StatsService {
     @Override
     public StatsReportVO report(Long storeId, LocalDate startDate, LocalDate endDate, String granularity,
                                 Integer topN) {
-        StatsGranularity resolved = StatsGranularity.of(granularity);
+        StatsGranularityEnum resolved = StatsGranularityEnum.of(granularity);
         if (resolved == null) {
             throw new BizException(ErrorCode.PARAM_INVALID, "时间粒度只支持 DAY / WEEK / MONTH");
         }
         int limit = normalizeTopN(topN);
-        StatsDateRange range = StatsRangeResolver.resolve(startDate, endDate);
+        StatsDateRangeDTO range = StatsRangeResolver.resolve(startDate, endDate);
         LocalDateTime from = range.fromInclusive();
         LocalDateTime to = range.toExclusive();
 
-        List<StatsDailyRevenueRow> paidRows = statsMapper.dailyPaid(storeId, from, to);
-        List<StatsDailyRefundRow> refundRows = statsMapper.dailyRefund(storeId, from, to);
+        List<StatsDailyRevenueDTO> paidRows = statsMapper.dailyPaid(storeId, from, to);
+        List<StatsDailyRefundDTO> refundRows = statsMapper.dailyRefund(storeId, from, to);
 
         StatsReportVO vo = new StatsReportVO();
         vo.setRange(buildRangeVO(range, resolved, limit));
@@ -110,24 +110,24 @@ public class StatsServiceImpl implements StatsService {
     /**
      * 汇总与趋势同源：都基于同一份按日聚合结果，避免汇总走一条 SQL、趋势走另一条时对不上账。
      */
-    private StatsSummaryVO buildSummary(List<StatsDailyRevenueRow> paidRows,
-                                        List<StatsDailyRefundRow> refundRows) {
+    private StatsSummaryVO buildSummary(List<StatsDailyRevenueDTO> paidRows,
+                                        List<StatsDailyRefundDTO> refundRows) {
         BigDecimal paid = BigDecimal.ZERO;
         long orderCount = 0L;
-        for (StatsDailyRevenueRow row : paidRows) {
+        for (StatsDailyRevenueDTO row : paidRows) {
             paid = paid.add(StatsAmountUtils.zeroIfNull(row.getPaidAmount()));
             orderCount += row.getOrderCount() == null ? 0L : row.getOrderCount();
         }
         BigDecimal refund = BigDecimal.ZERO;
-        for (StatsDailyRefundRow row : refundRows) {
+        for (StatsDailyRefundDTO row : refundRows) {
             refund = refund.add(StatsAmountUtils.zeroIfNull(row.getRefundAmount()));
         }
         return StatsConverter.toSummary(paid, refund, orderCount);
     }
 
     private StatsMemberVO buildMember(Long storeId, LocalDateTime from, LocalDateTime to, int topN) {
-        StatsMemberAggRow agg = statsMapper.memberAgg(storeId, from, to);
-        StatsRetentionRow retention = statsMapper.retention(storeId, from, to);
+        StatsMemberAggDTO agg = statsMapper.memberAgg(storeId, from, to);
+        StatsRetentionDTO retention = statsMapper.retention(storeId, from, to);
         long paidMemberCount = agg == null ? 0L : defaultLong(agg.getPaidMemberCount());
         long repurchaseCount = agg == null ? 0L : defaultLong(agg.getRepurchaseMemberCount());
         long cohortSize = retention == null ? 0L : defaultLong(retention.getCohortSize());
@@ -154,21 +154,21 @@ public class StatsServiceImpl implements StatsService {
         vo.setNoShow(0L);
         vo.setCancelled(0L);
         long total = 0L;
-        for (StatsReservationStatusRow row : statsMapper.reservationCounts(storeId, date)) {
+        for (StatsReservationStatusDTO row : statsMapper.reservationCounts(storeId, date)) {
             long count = defaultLong(row.getCount());
             String status = row.getStatus();
-            if (ReservationStatus.PENDING.name().equals(status)) {
+            if (ReservationStatusEnum.PENDING.name().equals(status)) {
                 vo.setPending(count);
-            } else if (ReservationStatus.CONFIRMED.name().equals(status)) {
+            } else if (ReservationStatusEnum.CONFIRMED.name().equals(status)) {
                 vo.setConfirmed(count);
-            } else if (ReservationStatus.CHECKED_IN.name().equals(status)) {
+            } else if (ReservationStatusEnum.CHECKED_IN.name().equals(status)) {
                 vo.setCheckedIn(count);
-            } else if (ReservationStatus.NO_SHOW.name().equals(status)) {
+            } else if (ReservationStatusEnum.NO_SHOW.name().equals(status)) {
                 vo.setNoShow(count);
-            } else if (ReservationStatus.CANCELLED.name().equals(status)) {
+            } else if (ReservationStatusEnum.CANCELLED.name().equals(status)) {
                 vo.setCancelled(count);
             }
-            if (!ReservationStatus.CANCELLED.name().equals(status)) {
+            if (!ReservationStatusEnum.CANCELLED.name().equals(status)) {
                 total += count;
             }
         }
@@ -177,12 +177,12 @@ public class StatsServiceImpl implements StatsService {
         return vo;
     }
 
-    private StatsRangeVO buildRangeVO(StatsDateRange range, StatsGranularity granularity, int topN) {
+    private StatsRangeVO buildRangeVO(StatsDateRangeDTO range, StatsGranularityEnum granularity, int topN) {
         StatsRangeVO vo = new StatsRangeVO();
         vo.setStartDate(range.getStartDate().toString());
         vo.setEndDate(range.getEndDate().toString());
         vo.setGranularity(granularity.name());
-        vo.setGranularityText(StatsGranularity.describe(granularity));
+        vo.setGranularityText(StatsGranularityEnum.describe(granularity));
         vo.setTopN(topN);
         return vo;
     }

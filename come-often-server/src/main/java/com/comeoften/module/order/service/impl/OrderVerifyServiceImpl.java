@@ -3,8 +3,8 @@ package com.comeoften.module.order.service.impl;
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
 import com.comeoften.common.PageResult;
-import com.comeoften.module.order.constant.OperatorType;
-import com.comeoften.module.order.constant.VerifyChannel;
+import com.comeoften.module.order.enums.OperatorTypeEnum;
+import com.comeoften.common.enums.VerifyChannelEnum;
 import com.comeoften.module.order.entity.OrderVerifyRecord;
 import com.comeoften.module.order.entity.TradeOrder;
 import com.comeoften.module.order.mapper.OrderVerifyRecordMapper;
@@ -40,7 +40,7 @@ public class OrderVerifyServiceImpl implements OrderVerifyService {
     private final OrderVerifyRecordMapper orderVerifyRecordMapper;
 
     @Override
-    public void record(TradeOrder order, OperatorType operatorType, Long operatorId) {
+    public void record(TradeOrder order, OperatorTypeEnum operatorType, Long operatorId) {
         String code = order.getPickupCode();
         if (!StringUtils.hasText(code) || !PickupCodeGenerator.matches(code)) {
             // 审计不能反向阻断订单完成：历史 / 导入订单的 pickup_code 允许为 NULL 或不合法，
@@ -56,9 +56,9 @@ public class OrderVerifyServiceImpl implements OrderVerifyService {
         record.setOrderId(order.getId());
         record.setStoreId(order.getStoreId());
         record.setVerifyCode(code);
-        record.setVerifyChannel(VerifyChannel.of(operatorType));
-        record.setOperatorType(operatorType == null ? OperatorType.SYSTEM.name() : operatorType.name());
-        record.setOperatorId(operatorType == OperatorType.MEMBER ? null : operatorId);
+        record.setVerifyChannel(VerifyChannelEnum.of(operatorType == null ? null : operatorType.name()));
+        record.setOperatorType(operatorType == null ? OperatorTypeEnum.SYSTEM.name() : operatorType.name());
+        record.setOperatorId(operatorType == OperatorTypeEnum.MEMBER ? null : operatorId);
         record.setVerifyTime(LocalDateTime.now());
         record.setBizId(bizId);
         record.setRemark(order.getBundleId() == null ? "取餐码核销" : "团购套餐核销");
@@ -103,7 +103,7 @@ public class OrderVerifyServiceImpl implements OrderVerifyService {
 
     private static void decorate(List<OrderVerifyRecordVO> records) {
         for (OrderVerifyRecordVO vo : records) {
-            vo.setChannelText(VerifyChannel.describe(vo.getVerifyChannel()));
+            vo.setChannelText(VerifyChannelEnum.describe(vo.getVerifyChannel()));
         }
     }
 }

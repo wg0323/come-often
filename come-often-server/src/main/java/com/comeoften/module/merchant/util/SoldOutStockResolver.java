@@ -1,13 +1,13 @@
 package com.comeoften.module.merchant.util;
 
-import com.comeoften.module.dish.util.DishConstants;
+import com.comeoften.module.dish.constant.DishConstant;
 
 /**
  * 商家端售罄 / 开售的总量口径。
  *
  * <p>售罄只把余量置 0，总量保持不动；开售必须带回一个正的总量，否则
  * <code>DishStockService.apply</code> 会按「未配置 → total = 0」落库，页面点了开售仍然是售罄。
- * 未配置过当日库存的菜品沿用菜品域的默认备货（{@link DishConstants#DEFAULT_STOCK_TOTAL}）。</p>
+ * 未配置过当日库存的菜品沿用菜品域的默认备货（{@link DishConstant#DEFAULT_STOCK_TOTAL}）。</p>
  */
 public final class SoldOutStockResolver {
 
@@ -22,10 +22,10 @@ public final class SoldOutStockResolver {
             return null;
         }
         if (configured == null || !configured) {
-            return DishConstants.DEFAULT_STOCK_TOTAL;
+            return DishConstant.DEFAULT_STOCK_TOTAL;
         }
         if (currentTotal == null || currentTotal <= 0) {
-            return DishConstants.DEFAULT_STOCK_TOTAL;
+            return DishConstant.DEFAULT_STOCK_TOTAL;
         }
         return currentTotal;
     }

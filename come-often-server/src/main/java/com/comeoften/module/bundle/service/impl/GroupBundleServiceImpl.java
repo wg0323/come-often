@@ -6,7 +6,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
 import com.comeoften.common.PageResult;
-import com.comeoften.module.bundle.constant.BundleStatus;
+import com.comeoften.module.bundle.enums.BundleStatusEnum;
 import com.comeoften.module.bundle.converter.BundleConverter;
 import com.comeoften.module.bundle.dto.BundleSaveDTO;
 import com.comeoften.module.bundle.entity.GroupBundle;
@@ -60,7 +60,7 @@ public class GroupBundleServiceImpl implements GroupBundleService {
     public List<BundleVO> listOnShelf(Long storeId) {
         List<GroupBundle> bundles = groupBundleMapper.selectList(new LambdaQueryWrapper<GroupBundle>()
                 .eq(GroupBundle::getStoreId, storeId)
-                .eq(GroupBundle::getStatus, BundleStatus.ON_SHELF.getCode())
+                .eq(GroupBundle::getStatus, BundleStatusEnum.ON_SHELF.getCode())
                 .gt(GroupBundle::getRemainStock, 0)
                 .orderByDesc(GroupBundle::getCreateTime));
         if (bundles.isEmpty()) {
@@ -112,7 +112,7 @@ public class GroupBundleServiceImpl implements GroupBundleService {
         if (dto.getOriginalPrice() != null && dto.getOriginalPrice().compareTo(price) < 0) {
             throw new BizException(ErrorCode.PARAM_INVALID, "划线价不能低于套餐售价");
         }
-        BundleStatus status = dto.getStatus() == null ? null : BundleStatus.of(dto.getStatus());
+        BundleStatusEnum status = dto.getStatus() == null ? null : BundleStatusEnum.of(dto.getStatus());
         if (dto.getStatus() != null && status == null) {
             throw new BizException(ErrorCode.PARAM_INVALID, "套餐状态只允许 0 或 1");
         }
@@ -126,7 +126,7 @@ public class GroupBundleServiceImpl implements GroupBundleService {
         bundle.setTotalStock(dto.getTotalStock());
         // 编辑时未提交状态保持原值，与 DishServiceImpl.save 的口径一致，避免静默下架
         bundle.setStatus(status == null
-                ? (current == null ? BundleStatus.OFF_SHELF.getCode() : current.getStatus())
+                ? (current == null ? BundleStatusEnum.OFF_SHELF.getCode() : current.getStatus())
                 : status.getCode());
         if (current == null) {
             bundle.setRemainStock(dto.getTotalStock());
@@ -147,7 +147,7 @@ public class GroupBundleServiceImpl implements GroupBundleService {
     @Override
     public void updateStatus(Long storeId, Long bundleId, Integer status) {
         require(storeId, bundleId);
-        BundleStatus target = BundleStatus.of(status);
+        BundleStatusEnum target = BundleStatusEnum.of(status);
         if (target == null) {
             throw new BizException(ErrorCode.PARAM_INVALID, "套餐状态只允许 0 或 1");
         }
@@ -199,7 +199,7 @@ public class GroupBundleServiceImpl implements GroupBundleService {
     }
 
     private static void assertOnShelf(GroupBundle bundle) {
-        if (!BundleStatus.isOnShelf(bundle.getStatus())) {
+        if (!BundleStatusEnum.isOnShelf(bundle.getStatus())) {
             throw new BizException(ErrorCode.GROUP_BUNDLE_OFF_SHELF);
         }
         if (bundle.getRemainStock() == null || bundle.getRemainStock() <= 0) {

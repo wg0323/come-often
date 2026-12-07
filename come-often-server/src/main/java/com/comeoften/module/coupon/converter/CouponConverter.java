@@ -1,9 +1,9 @@
 package com.comeoften.module.coupon.converter;
 
-import com.comeoften.module.coupon.constant.CouponTemplateStatus;
-import com.comeoften.module.coupon.constant.CouponType;
-import com.comeoften.module.coupon.constant.UserCouponStatus;
-import com.comeoften.module.coupon.constant.VerifyChannel;
+import com.comeoften.module.coupon.enums.CouponTemplateStatusEnum;
+import com.comeoften.module.coupon.enums.CouponTypeEnum;
+import com.comeoften.module.coupon.enums.UserCouponStatusEnum;
+import com.comeoften.common.enums.VerifyChannelEnum;
 import com.comeoften.module.coupon.entity.CouponTemplate;
 import com.comeoften.module.coupon.entity.CouponUseRecord;
 import com.comeoften.module.coupon.entity.UserCoupon;
@@ -40,7 +40,7 @@ public final class CouponConverter {
         vo.setId(template.getId());
         vo.setTemplateName(template.getTemplateName());
         vo.setCouponType(template.getCouponType());
-        vo.setCouponTypeText(CouponType.describe(template.getCouponType()));
+        vo.setCouponTypeText(CouponTypeEnum.describe(template.getCouponType()));
         vo.setFaceValue(template.getFaceValue());
         vo.setDiscountRate(template.getDiscountRate());
         vo.setThresholdAmount(template.getThresholdAmount());
@@ -53,7 +53,7 @@ public final class CouponConverter {
         vo.setEndTime(template.getEndTime());
         vo.setStackable(template.getStackable());
         vo.setStatus(template.getStatus());
-        vo.setStatusText(CouponTemplateStatus.describe(template.getStatus()));
+        vo.setStatusText(CouponTemplateStatusEnum.describe(template.getStatus()));
         vo.setCreateTime(template.getCreateTime());
         return vo;
     }
@@ -63,7 +63,7 @@ public final class CouponConverter {
         vo.setTemplateId(template.getId());
         vo.setTemplateName(template.getTemplateName());
         vo.setCouponType(template.getCouponType());
-        vo.setCouponTypeText(CouponType.describe(template.getCouponType()));
+        vo.setCouponTypeText(CouponTypeEnum.describe(template.getCouponType()));
         vo.setFaceValue(template.getFaceValue());
         vo.setDiscountRate(template.getDiscountRate());
         vo.setThresholdAmount(template.getThresholdAmount());
@@ -86,7 +86,7 @@ public final class CouponConverter {
         vo.setUserCouponId(userCoupon.getId());
         vo.setTemplateId(userCoupon.getTemplateId());
         vo.setStatus(userCoupon.getStatus());
-        vo.setStatusText(UserCouponStatus.describe(userCoupon.getStatus()));
+        vo.setStatusText(UserCouponStatusEnum.describe(userCoupon.getStatus()));
         vo.setReceiveTime(userCoupon.getReceiveTime());
         vo.setExpireAt(userCoupon.getExpireAt());
         vo.setUseTime(userCoupon.getUseTime());
@@ -94,7 +94,7 @@ public final class CouponConverter {
         if (template != null) {
             vo.setTemplateName(template.getTemplateName());
             vo.setCouponType(template.getCouponType());
-            vo.setCouponTypeText(CouponType.describe(template.getCouponType()));
+            vo.setCouponTypeText(CouponTypeEnum.describe(template.getCouponType()));
             vo.setFaceValue(template.getFaceValue());
             vo.setDiscountRate(template.getDiscountRate());
             vo.setThresholdAmount(template.getThresholdAmount());
@@ -112,20 +112,20 @@ public final class CouponConverter {
         vo.setId(record.getId());
         vo.setUserCouponId(record.getUserCouponId());
         vo.setTemplateName(templateName == null ? "" : templateName);
-        vo.setCouponTypeText(CouponType.describe(couponType));
+        vo.setCouponTypeText(CouponTypeEnum.describe(couponType));
         vo.setMemberId(record.getMemberId());
         vo.setOrderId(record.getOrderId());
         vo.setDiscountAmount(record.getDiscountAmount());
         vo.setOperatorUserId(record.getOperatorUserId());
         vo.setOperatorName(operatorName == null ? "" : operatorName);
         vo.setVerifyChannel(record.getVerifyChannel());
-        vo.setVerifyChannelText(VerifyChannel.describe(record.getVerifyChannel()));
+        vo.setVerifyChannelText(VerifyChannelEnum.describe(record.getVerifyChannel()));
         vo.setVerifyTime(record.getVerifyTime());
         return vo;
     }
 
     public static CouponVerifyVO toVerifyVO(UserCoupon userCoupon, CouponTemplate template,
-                                            BigDecimal discountAmount, VerifyChannel channel) {
+                                            BigDecimal discountAmount, VerifyChannelEnum channel) {
         CouponVerifyVO vo = new CouponVerifyVO();
         vo.setUserCouponId(userCoupon.getId());
         vo.setTemplateId(userCoupon.getTemplateId());
@@ -138,7 +138,7 @@ public final class CouponConverter {
         if (template != null) {
             vo.setTemplateName(template.getTemplateName());
             vo.setCouponType(template.getCouponType());
-            vo.setCouponTypeText(CouponType.describe(template.getCouponType()));
+            vo.setCouponTypeText(CouponTypeEnum.describe(template.getCouponType()));
             vo.setFaceValue(template.getFaceValue());
             vo.setThresholdAmount(template.getThresholdAmount());
         }
@@ -154,7 +154,7 @@ public final class CouponConverter {
         if (template != null) {
             vo.setTemplateName(template.getTemplateName());
             vo.setCouponType(template.getCouponType());
-            vo.setCouponTypeText(CouponType.describe(template.getCouponType()));
+            vo.setCouponTypeText(CouponTypeEnum.describe(template.getCouponType()));
             vo.setStackable(template.getStackable());
         }
         return vo;
@@ -168,7 +168,7 @@ public final class CouponConverter {
         vo.setTemplateId(source.getTemplateId());
         vo.setTemplateName(source.getTemplateName());
         vo.setCouponType(source.getCouponType());
-        vo.setCouponTypeText(CouponType.describe(source.getCouponType()));
+        vo.setCouponTypeText(CouponTypeEnum.describe(source.getCouponType()));
         vo.setTotal(source.getTotal());
         vo.setRemain(source.getRemain());
         vo.setReceivedCount(source.getReceivedCount() == null ? 0L : source.getReceivedCount());

@@ -1,6 +1,6 @@
 package com.comeoften.module.queue.converter;
 
-import com.comeoften.module.queue.constant.QueueTicketStatus;
+import com.comeoften.module.queue.enums.QueueTicketStatusEnum;
 import com.comeoften.module.queue.entity.QueueTicket;
 import com.comeoften.module.queue.vo.QueueTicketVO;
 
@@ -17,7 +17,7 @@ public final class QueueTicketConverter {
         vo.setTicketNo(entity.getTicketNo());
         vo.setPartySize(entity.getPartySize());
         vo.setStatus(entity.getStatus());
-        vo.setStatusText(QueueTicketStatus.describe(entity.getStatus()));
+        vo.setStatusText(QueueTicketStatusEnum.describe(entity.getStatus()));
         vo.setWaitingCount(waitingCount == null ? 0L : waitingCount);
         vo.setCreateTime(entity.getCreateTime());
         vo.setCalledTime(entity.getCalledTime());

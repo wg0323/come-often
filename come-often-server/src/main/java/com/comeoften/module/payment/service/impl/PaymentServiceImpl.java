@@ -9,24 +9,24 @@ import com.comeoften.integration.pay.PayGateway;
 import com.comeoften.integration.pay.model.PayNotifyResult;
 import com.comeoften.integration.pay.model.PayOrder;
 import com.comeoften.integration.pay.model.PrepayResult;
-import com.comeoften.module.order.constant.OperatorType;
-import com.comeoften.module.order.constant.OrderStatus;
+import com.comeoften.module.order.enums.OperatorTypeEnum;
+import com.comeoften.module.order.enums.OrderStatusEnum;
 import com.comeoften.module.order.constant.OrderStatusTransition;
 import com.comeoften.module.order.converter.OrderConverter;
 import com.comeoften.module.order.dto.OrderPayDTO;
 import com.comeoften.module.order.entity.OrderItem;
 import com.comeoften.module.order.entity.OrderStatusLog;
-import com.comeoften.module.order.entity.PaymentRecord;
+import module.payment.entity.PaymentRecord;
 import com.comeoften.module.order.entity.TradeOrder;
 import com.comeoften.module.order.mapper.OrderItemMapper;
 import com.comeoften.module.order.mapper.OrderStatusLogMapper;
-import com.comeoften.module.order.mapper.PaymentRecordMapper;
+import module.payment.mapper.PaymentRecordMapper;
 import com.comeoften.module.order.mapper.TradeOrderMapper;
 import com.comeoften.module.order.util.OrderAmountCalculator;
 import com.comeoften.module.order.vo.OrderVO;
 import com.comeoften.module.payment.service.PaymentService;
 import com.comeoften.mq.MessageProducer;
-import com.comeoften.mq.RabbitConst;
+import com.comeoften.common.constant.RabbitConstant;
 import com.comeoften.mq.message.MqEnvelope;
 import com.comeoften.mq.message.OrderEventMessage;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -83,11 +83,11 @@ public class PaymentServiceImpl implements PaymentService {
     @Transactional(rollbackFor = Exception.class)
     public OrderVO prepay(Long memberId, Long storeId, String orderNo, OrderPayDTO dto) {
         TradeOrder order = requireOwned(memberId, storeId, orderNo);
-        OrderStatus current = OrderStatus.of(order.getStatus());
-        if (current == OrderStatus.PAID) {
+        OrderStatusEnum current = OrderStatusEnum.of(order.getStatus());
+        if (current == OrderStatusEnum.PAID) {
             return toVO(order);
         }
-        OrderStatusTransition.assertAllowed(current, OrderStatus.PAID);
+        OrderStatusTransition.assertAllowed(current, OrderStatusEnum.PAID);
         BigDecimal due = OrderAmountCalculator.firstPayment(order.getPayAmount(), order.getDepositAmount());
         if (dto != null && dto.getPayAmount() != null && dto.getPayAmount().compareTo(due) != 0) {
             throw new BizException(ErrorCode.ORDER_PAY_AMOUNT_INVALID,
@@ -148,11 +148,11 @@ public class PaymentServiceImpl implements PaymentService {
             // 撞 uk_out_trade_no：另一个支付回调已经入账，本事务未写任何数据，重查订单后返回
             return toVO(requireByOrderNo(notify.getOutTradeNo()));
         }
-        OrderStatus from = OrderStatus.of(order.getStatus());
-        if (from == OrderStatus.PAID) {
+        OrderStatusEnum from = OrderStatusEnum.of(order.getStatus());
+        if (from == OrderStatusEnum.PAID) {
             return toVO(order);
         }
-        OrderStatusTransition.assertAllowed(from, OrderStatus.PAID);
+        OrderStatusTransition.assertAllowed(from, OrderStatusEnum.PAID);
         LocalDateTime paidAt = notify.getPaidAt() == null ? LocalDateTime.now() : notify.getPaidAt();
         if (!compareAndSetPaid(order, from, paidAt)) {
             // 订单被取消 / 超时等非支付迁移抢走：必须回滚，否则留下 SUCCESS 流水 + CANCELLED 订单，
@@ -196,42 +196,42 @@ public class PaymentServiceImpl implements PaymentService {
         }
     }
 
-    private boolean compareAndSetPaid(TradeOrder order, OrderStatus from, LocalDateTime paidAt) {
+    private boolean compareAndSetPaid(TradeOrder order, OrderStatusEnum from, LocalDateTime paidAt) {
         LambdaUpdateWrapper<TradeOrder> update = new LambdaUpdateWrapper<TradeOrder>()
                 .eq(TradeOrder::getId, order.getId())
                 .eq(TradeOrder::getStatus, from.name())
-                .set(TradeOrder::getStatus, OrderStatus.PAID.name())
+                .set(TradeOrder::getStatus, OrderStatusEnum.PAID.name())
                 .set(TradeOrder::getPaidTime, paidAt);
         if (tradeOrderMapper.update(null, update) == 0) {
             return false;
         }
-        order.setStatus(OrderStatus.PAID.name());
+        order.setStatus(OrderStatusEnum.PAID.name());
         order.setPaidTime(paidAt);
         return true;
     }
 
-    private void writeLog(TradeOrder order, OrderStatus from, BigDecimal due, String channel) {
+    private void writeLog(TradeOrder order, OrderStatusEnum from, BigDecimal due, String channel) {
         OrderStatusLog record = new OrderStatusLog();
         record.setOrderId(order.getId());
         record.setFromStatus(from == null ? "" : from.name());
-        record.setToStatus(OrderStatus.PAID.name());
-        record.setOperatorType(OperatorType.SYSTEM.name());
+        record.setToStatus(OrderStatusEnum.PAID.name());
+        record.setOperatorType(OperatorTypeEnum.SYSTEM.name());
         record.setRemark("支付回调成功，渠道=" + channel + "，本次收款 " + due.toPlainString() + " 元");
         orderStatusLogMapper.insert(record);
     }
 
-    private void publishStatusChanged(TradeOrder order, OrderStatus from) {
+    private void publishStatusChanged(TradeOrder order, OrderStatusEnum from) {
         OrderEventMessage message = baseMessage(order, OrderEventMessage.TYPE_STATUS_CHANGED);
         message.setFromStatus(from == null ? "" : from.name());
-        message.setToStatus(OrderStatus.PAID.name());
-        publish(message, RabbitConst.ORDER_EXCHANGE, RabbitConst.RK_ORDER_NOTIFY);
+        message.setToStatus(OrderStatusEnum.PAID.name());
+        publish(message, RabbitConstant.ORDER_EXCHANGE, RabbitConstant.RK_ORDER_NOTIFY);
     }
 
     private void publishPaySucceeded(TradeOrder order) {
         OrderEventMessage message = baseMessage(order, OrderEventMessage.TYPE_PAY_SUCCEEDED);
         message.setFromStatus("");
-        message.setToStatus(OrderStatus.PAID.name());
-        publish(message, RabbitConst.ORDER_EXCHANGE, RabbitConst.RK_ORDER_PAID);
+        message.setToStatus(OrderStatusEnum.PAID.name());
+        publish(message, RabbitConstant.ORDER_EXCHANGE, RabbitConstant.RK_ORDER_PAID);
     }
 
     private static OrderEventMessage baseMessage(TradeOrder order, String eventType) {

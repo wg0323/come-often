@@ -3,7 +3,7 @@ package com.comeoften.module.reservation.service.impl;
 import com.baomidou.mybatisplus.core.incrementer.IdentifierGenerator;
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
-import com.comeoften.common.ReservationKeys;
+import com.comeoften.common.constant.ReservationKeyConstant;
 import com.comeoften.config.ReservationProperties;
 import com.comeoften.module.reservation.entity.ReservationSlot;
 import com.comeoften.module.reservation.mapper.ReservationSlotMapper;
@@ -76,7 +76,7 @@ public class ReservationSlotServiceImpl implements ReservationSlotService {
         List<ReservationSlot> slots = slotMapper.selectBetween(storeId, start,
                 start.plusDays(Math.min(reservationProperties.getDaysAhead(), MAX_GENERATE_DAYS)));
         for (ReservationSlot slot : slots) {
-            stockService.reset(ReservationKeys.slotCapacity(slot.getId()),
+            stockService.reset(ReservationKeyConstant.slotCapacity(slot.getId()),
                     slot.getBooked() == null ? 0L : slot.getBooked());
         }
         log.info("预约容量键已按 DB 重建: storeId={}, keys={}", storeId, slots.size());
@@ -109,7 +109,7 @@ public class ReservationSlotServiceImpl implements ReservationSlotService {
 
     @Override
     public boolean occupy(ReservationSlot slot) {
-        String key = ReservationKeys.slotCapacity(slot.getId());
+        String key = ReservationKeyConstant.slotCapacity(slot.getId());
         ensureRedisKey(slot, key);
         List<String> occupiedKeys = new ArrayList<>();
         registerRollbackCompensation(occupiedKeys);
@@ -132,7 +132,7 @@ public class ReservationSlotServiceImpl implements ReservationSlotService {
             log.warn("预约时段释放未命中，DB booked 已为 0: slotId={}", slotId);
             return false;
         }
-        String key = ReservationKeys.slotCapacity(slotId);
+        String key = ReservationKeyConstant.slotCapacity(slotId);
         if (!TransactionSynchronizationManager.isSynchronizationActive()) {
             safeRollbackRedis(key);
             return true;

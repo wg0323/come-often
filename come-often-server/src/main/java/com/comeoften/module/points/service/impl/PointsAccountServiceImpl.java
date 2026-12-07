@@ -7,13 +7,13 @@ import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
 import com.comeoften.common.PageResult;
 import com.comeoften.config.PointsProperties;
-import com.comeoften.module.auth.entity.Member;
-import com.comeoften.module.auth.mapper.MemberMapper;
-import com.comeoften.module.order.constant.OrderStatus;
+import module.member.entity.Member;
+import module.member.mapper.MemberMapper;
+import com.comeoften.module.order.enums.OrderStatusEnum;
 import com.comeoften.module.order.entity.TradeOrder;
 import com.comeoften.module.order.mapper.TradeOrderMapper;
 import com.comeoften.module.points.constant.PointsBizType;
-import com.comeoften.module.points.constant.PointsChangeType;
+import com.comeoften.module.points.enums.PointsChangeTypeEnum;
 import com.comeoften.module.points.converter.PointsConverter;
 import com.comeoften.module.points.dto.PointsProfileDTO;
 import com.comeoften.module.points.entity.MemberLevel;
@@ -24,7 +24,7 @@ import com.comeoften.module.points.mapper.PointsAccountMapper;
 import com.comeoften.module.points.mapper.PointsRecordMapper;
 import com.comeoften.module.points.service.PointsAccountService;
 import com.comeoften.module.points.util.PointsAmountCalculator;
-import com.comeoften.module.points.util.PointsBizKeys;
+import com.comeoften.module.points.constant.PointsBizConstant;
 import com.comeoften.module.points.vo.PointsAccountVO;
 import com.comeoften.module.points.vo.PointsRecordVO;
 import com.comeoften.module.points.vo.PointsRuleVO;
@@ -71,7 +71,7 @@ public class PointsAccountServiceImpl implements PointsAccountService {
     public PointsAccountVO account(Long memberId) {
         PointsAccount account = pointsAccountMapper.selectByMemberId(memberId);
         PointsAccountVO vo = PointsConverter.toAccountVO(account, levelOf(memberId));
-        String today = PointsBizKeys.byDay(LocalDate.now());
+        String today = PointsBizConstant.byDay(LocalDate.now());
         vo.setSignedToday(pointsRecordMapper.countByBiz(memberId, PointsBizType.SIGN_IN, today) > 0);
         vo.setSharedToday(pointsRecordMapper.countByBiz(memberId, PointsBizType.SHARE, today) > 0);
         return vo;
@@ -93,7 +93,7 @@ public class PointsAccountServiceImpl implements PointsAccountService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public PointsAccountVO signIn(Long memberId) {
-        boolean granted = grantOnce(memberId, PointsBizType.SIGN_IN, PointsBizKeys.byDay(LocalDate.now()),
+        boolean granted = grantOnce(memberId, PointsBizType.SIGN_IN, PointsBizConstant.byDay(LocalDate.now()),
                 pointsProperties.getSignInPoints(), "每日签到");
         if (!granted) {
             throw new BizException(ErrorCode.POINTS_SIGN_IN_DUPLICATE);
@@ -104,7 +104,7 @@ public class PointsAccountServiceImpl implements PointsAccountService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public PointsAccountVO share(Long memberId) {
-        boolean granted = grantOnce(memberId, PointsBizType.SHARE, PointsBizKeys.byDay(LocalDate.now()),
+        boolean granted = grantOnce(memberId, PointsBizType.SHARE, PointsBizConstant.byDay(LocalDate.now()),
                 pointsProperties.getSharePoints(), "每日分享");
         if (!granted) {
             throw new BizException(ErrorCode.POINTS_SHARE_DUPLICATE);
@@ -126,7 +126,7 @@ public class PointsAccountServiceImpl implements PointsAccountService {
         }
         if (!changed) {
             // 资料没有变化时不做无意义的更新；积分已领过则按「已领取」提示，避免重复提交刷分
-            boolean granted = grantOnce(memberId, PointsBizType.PROFILE, PointsBizKeys.profile(),
+            boolean granted = grantOnce(memberId, PointsBizType.PROFILE, PointsBizConstant.profile(),
                     pointsProperties.getProfilePoints(), "完善资料");
             if (!granted) {
                 throw new BizException(ErrorCode.POINTS_PROFILE_COMPLETED);
@@ -136,7 +136,7 @@ public class PointsAccountServiceImpl implements PointsAccountService {
         // 资料有变化：先落库再发分。积分已领过只表示本次不再发放，
         // 绝不能因此回滚用户的资料更新（否则第二次改昵称永远失败）。
         memberMapper.updateById(member);
-        boolean granted = grantOnce(memberId, PointsBizType.PROFILE, PointsBizKeys.profile(),
+        boolean granted = grantOnce(memberId, PointsBizType.PROFILE, PointsBizConstant.profile(),
                 pointsProperties.getProfilePoints(), "完善资料");
         return accountWithEarned(memberId, granted ? pointsProperties.getProfilePoints() : 0);
     }
@@ -179,7 +179,7 @@ public class PointsAccountServiceImpl implements PointsAccountService {
         if (memberId == null || !StringUtils.hasText(orderNo) || points == null || points <= 0) {
             return 0;
         }
-        String bizId = PointsBizKeys.orderRedeem(orderNo);
+        String bizId = PointsBizConstant.orderRedeem(orderNo);
         if (pointsRecordMapper.countByBiz(memberId, PointsBizType.ORDER, bizId) > 0) {
             log.info("积分冻结已存在，跳过重复冻结: orderNo={}", orderNo);
             return 0;
@@ -193,7 +193,7 @@ public class PointsAccountServiceImpl implements PointsAccountService {
         PointsAccount account = pointsAccountMapper.selectByMemberId(memberId);
         PointsRecord record = new PointsRecord();
         record.setMemberId(memberId);
-        record.setChangeType(PointsChangeType.FREEZE.getCode());
+        record.setChangeType(PointsChangeTypeEnum.FREEZE.getCode());
         record.setChangeAmount(-points);
         record.setBizType(PointsBizType.ORDER);
         record.setBizId(bizId);
@@ -211,20 +211,20 @@ public class PointsAccountServiceImpl implements PointsAccountService {
         if (memberId == null || !StringUtils.hasText(orderNo)) {
             return;
         }
-        String bizId = PointsBizKeys.orderRedeem(orderNo);
+        String bizId = PointsBizConstant.orderRedeem(orderNo);
         if (pointsRecordMapper.countByBiz(memberId, PointsBizType.ORDER,
-                PointsBizKeys.orderRollback(orderNo)) > 0) {
+                PointsBizConstant.orderRollback(orderNo)) > 0) {
             // 已写过回滚流水：冻结与实扣互斥，这里不能再把冻结改成实扣
             log.info("订单积分已回滚，跳过冻结转实扣: orderNo={}", orderNo);
             return;
         }
         PointsRecord record = pointsRecordMapper.selectByBiz(memberId, PointsBizType.ORDER, bizId);
-        if (record == null || !PointsChangeType.FREEZE.getCode().equals(record.getChangeType())) {
+        if (record == null || !PointsChangeTypeEnum.FREEZE.getCode().equals(record.getChangeType())) {
             return;
         }
         // 带旧状态条件的 UPDATE：并发或重复消费时只有一次能把 FREEZE 改成 USE
         if (pointsRecordMapper.changeStatus(memberId, PointsBizType.ORDER, bizId,
-                PointsChangeType.FREEZE.getCode(), PointsChangeType.USE.getCode()) == 0) {
+                PointsChangeTypeEnum.FREEZE.getCode(), PointsChangeTypeEnum.USE.getCode()) == 0) {
             return;
         }
         pointsAccountMapper.addUsed(memberId, Math.abs(record.getChangeAmount()));
@@ -238,19 +238,19 @@ public class PointsAccountServiceImpl implements PointsAccountService {
             return;
         }
         PointsRecord freeze = pointsRecordMapper.selectByBiz(memberId, PointsBizType.ORDER,
-                PointsBizKeys.orderRedeem(orderNo));
-        if (freeze == null || !PointsChangeType.FREEZE.getCode().equals(freeze.getChangeType())) {
+                PointsBizConstant.orderRedeem(orderNo));
+        if (freeze == null || !PointsChangeTypeEnum.FREEZE.getCode().equals(freeze.getChangeType())) {
             // 未冻结或已转实扣（已支付订单不可取消），无需回滚
             return;
         }
-        String rollbackBizId = PointsBizKeys.orderRollback(orderNo);
+        String rollbackBizId = PointsBizConstant.orderRollback(orderNo);
         if (pointsRecordMapper.countByBiz(memberId, PointsBizType.ORDER, rollbackBizId) > 0) {
             return;
         }
         int points = Math.abs(freeze.getChangeAmount());
         PointsRecord rollback = new PointsRecord();
         rollback.setMemberId(memberId);
-        rollback.setChangeType(PointsChangeType.ROLLBACK.getCode());
+        rollback.setChangeType(PointsChangeTypeEnum.ROLLBACK.getCode());
         rollback.setChangeAmount(points);
         rollback.setBizType(PointsBizType.ORDER);
         rollback.setBizId(rollbackBizId);
@@ -274,7 +274,7 @@ public class PointsAccountServiceImpl implements PointsAccountService {
         if (memberId == null || !StringUtils.hasText(orderNo) || points <= 0) {
             return 0;
         }
-        String bizId = PointsBizKeys.exchange(orderNo);
+        String bizId = PointsBizConstant.exchange(orderNo);
         if (pointsRecordMapper.countByBiz(memberId, PointsBizType.EXCHANGE, bizId) > 0) {
             log.info("积分兑换流水已存在，跳过重复扣减: orderNo={}", orderNo);
             return 0;
@@ -288,7 +288,7 @@ public class PointsAccountServiceImpl implements PointsAccountService {
         pointsAccountMapper.addUsed(memberId, points);
         PointsRecord record = new PointsRecord();
         record.setMemberId(memberId);
-        record.setChangeType(PointsChangeType.USE.getCode());
+        record.setChangeType(PointsChangeTypeEnum.USE.getCode());
         record.setChangeAmount(-points);
         record.setBizType(PointsBizType.EXCHANGE);
         record.setBizId(bizId);
@@ -306,18 +306,18 @@ public class PointsAccountServiceImpl implements PointsAccountService {
             return;
         }
         PointsRecord exchange = pointsRecordMapper.selectByBiz(memberId, PointsBizType.EXCHANGE,
-                PointsBizKeys.exchange(orderNo));
+                PointsBizConstant.exchange(orderNo));
         if (exchange == null) {
             return;
         }
-        String rollbackBizId = PointsBizKeys.exchangeRollback(orderNo);
+        String rollbackBizId = PointsBizConstant.exchangeRollback(orderNo);
         if (pointsRecordMapper.countByBiz(memberId, PointsBizType.EXCHANGE, rollbackBizId) > 0) {
             return;
         }
         int points = Math.abs(exchange.getChangeAmount());
         PointsRecord rollback = new PointsRecord();
         rollback.setMemberId(memberId);
-        rollback.setChangeType(PointsChangeType.ROLLBACK.getCode());
+        rollback.setChangeType(PointsChangeTypeEnum.ROLLBACK.getCode());
         rollback.setChangeAmount(points);
         rollback.setBizType(PointsBizType.EXCHANGE);
         rollback.setBizId(rollbackBizId);
@@ -340,7 +340,7 @@ public class PointsAccountServiceImpl implements PointsAccountService {
             log.warn("订单完成积分入账跳过，订单不存在: orderNo={}", orderNo);
             return 0;
         }
-        if (!OrderStatus.COMPLETED.name().equals(order.getStatus())) {
+        if (!OrderStatusEnum.COMPLETED.name().equals(order.getStatus())) {
             log.info("订单未完成，跳过积分入账: orderNo={}, status={}", orderNo, order.getStatus());
             return 0;
         }
@@ -350,7 +350,7 @@ public class PointsAccountServiceImpl implements PointsAccountService {
             return 0;
         }
         boolean granted = grantOnce(order.getMemberId(), PointsBizType.ORDER,
-                PointsBizKeys.orderEarn(orderNo), points, "订单完成发放，订单号 " + orderNo);
+                PointsBizConstant.orderEarn(orderNo), points, "订单完成发放，订单号 " + orderNo);
         if (!granted) {
             log.info("订单积分已发放过，忽略重复消息: orderNo={}", orderNo);
             return 0;
@@ -368,7 +368,7 @@ public class PointsAccountServiceImpl implements PointsAccountService {
                 pointsProperties.getExpireBatchSize());
         int expiredTotal = 0;
         for (PointsRecord source : due) {
-            String bizId = PointsBizKeys.expire(source.getId());
+            String bizId = PointsBizConstant.expire(source.getId());
             if (pointsRecordMapper.countByBiz(source.getMemberId(), source.getBizType(), bizId) > 0) {
                 continue;
             }
@@ -377,7 +377,7 @@ public class PointsAccountServiceImpl implements PointsAccountService {
             // 扫描 SQL 用 NOT EXISTS 依赖它把源行排除掉，否则批处理会永远重扫同一批
             PointsRecord expire = new PointsRecord();
             expire.setMemberId(source.getMemberId());
-            expire.setChangeType(PointsChangeType.EXPIRE.getCode());
+            expire.setChangeType(PointsChangeTypeEnum.EXPIRE.getCode());
             expire.setChangeAmount(-deducted);
             expire.setBizType(source.getBizType());
             expire.setBizId(bizId);
@@ -453,7 +453,7 @@ public class PointsAccountServiceImpl implements PointsAccountService {
         }
         PointsRecord record = new PointsRecord();
         record.setMemberId(memberId);
-        record.setChangeType(PointsChangeType.EARN.getCode());
+        record.setChangeType(PointsChangeTypeEnum.EARN.getCode());
         record.setChangeAmount(points);
         record.setBizType(bizType);
         record.setBizId(bizId);

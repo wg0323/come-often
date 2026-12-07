@@ -1,5 +1,7 @@
 package com.comeoften.mq;
 
+import com.comeoften.common.constant.RabbitConstant;
+
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.core.ReturnedMessage;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -29,7 +31,7 @@ public class RabbitReturnsCallback implements RabbitTemplate.ReturnsCallback {
     public void returnedMessage(ReturnedMessage returned) {
         byte[] body = returned.getMessage().getBody();
         int bodyLength = body == null ? 0 : body.length;
-        if (RabbitConst.DELAY_EXCHANGE.equals(returned.getExchange())
+        if (RabbitConstant.DELAY_EXCHANGE.equals(returned.getExchange())
                 && returned.getReplyCode() == REPLY_CODE_NO_ROUTE) {
             // 用 warn 而不是 debug：延迟交换机上的 5 个路由键全部有绑定，这里如果持续出现
             // 说明绑定被删或路由键写错，broker 仍会 ack 并把状态置 SENT，只能在日志里看出来。

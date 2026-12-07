@@ -1,17 +1,17 @@
 package com.comeoften.module.merchant.service.impl;
 
 import com.comeoften.common.BizException;
-import com.comeoften.module.coupon.constant.VerifyChannel;
+import com.comeoften.common.enums.VerifyChannelEnum;
 import com.comeoften.module.coupon.dto.CouponVerifyDTO;
 import com.comeoften.module.coupon.service.CouponVerifyService;
 import com.comeoften.module.coupon.vo.CouponVerifyVO;
-import com.comeoften.module.merchant.constant.ScanCodeType;
-import com.comeoften.module.merchant.constant.ScanFailReason;
+import com.comeoften.module.merchant.enums.ScanCodeTypeEnum;
+import com.comeoften.module.merchant.enums.ScanFailReasonEnum;
 import com.comeoften.module.merchant.service.MerchantScanService;
 import com.comeoften.module.merchant.vo.ScanResolveVO;
-import com.comeoften.module.order.constant.OperatorType;
-import com.comeoften.module.order.constant.OrderStatus;
-import com.comeoften.module.order.constant.OrderType;
+import com.comeoften.module.order.enums.OperatorTypeEnum;
+import com.comeoften.module.order.enums.OrderStatusEnum;
+import com.comeoften.module.order.enums.OrderTypeEnum;
 import com.comeoften.module.order.entity.TradeOrder;
 import com.comeoften.module.order.mapper.TradeOrderMapper;
 import com.comeoften.module.order.service.OrderService;
@@ -30,7 +30,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
 /**
- * 统一扫码实现。分流判据见 {@link ScanCodeType}：券 C + 16 位、预约 R + 单号 + 10 位签名、
+ * 统一扫码实现。分流判据见 {@link ScanCodeTypeEnum}：券 C + 16 位、预约 R + 单号 + 10 位签名、
  * 取餐 A001~G999（自提 A 段、到店核销 D 段起，字母区间由 {@code PickupCodeGenerator} 给出）。
  * 计划 3.12 写的「P → 取餐核销」在 M3 已按 3.3 落地为 A###/D###，不为了对齐文档再引入一个不存在的 P 前缀。
  *
@@ -58,7 +58,7 @@ public class MerchantScanServiceImpl implements MerchantScanService {
     @Override
     public ScanResolveVO resolve(Long storeId, Long operatorUserId, String rawCode) {
         String code = normalize(rawCode);
-        ScanCodeType codeType = ScanCodeType.detect(code);
+        ScanCodeTypeEnum codeType = ScanCodeTypeEnum.detect(code);
         log.info("商家端扫码: storeId={}, operatorUserId={}, codeType={}", storeId, operatorUserId, codeType);
         try {
             switch (codeType) {
@@ -69,10 +69,10 @@ public class MerchantScanServiceImpl implements MerchantScanService {
                 case PICKUP:
                     return completePickup(storeId, operatorUserId, code);
                 default:
-                    return fail(codeType, ScanFailReason.CODE_UNRECOGNIZED, null);
+                    return fail(codeType, ScanFailReasonEnum.CODE_UNRECOGNIZED, null);
             }
         } catch (BizException e) {
-            ScanFailReason reason = ScanFailReason.of(e.getErrorCode());
+            ScanFailReasonEnum reason = ScanFailReasonEnum.of(e.getErrorCode());
             ScanResolveVO vo = fail(codeType, reason, e.getMessage());
             log.info("商家端扫码失败: storeId={}, codeType={}, reason={}, message={}",
                     storeId, codeType, reason, e.getMessage());
@@ -80,15 +80,15 @@ public class MerchantScanServiceImpl implements MerchantScanService {
         } catch (RuntimeException e) {
             // 非业务异常也回统一结构，否则前端要处理两种响应体
             log.error("商家端扫码异常: storeId={}, codeType={}", storeId, codeType, e);
-            return fail(codeType, ScanFailReason.SYSTEM_ERROR, null);
+            return fail(codeType, ScanFailReasonEnum.SYSTEM_ERROR, null);
         }
     }
 
     private ScanResolveVO verifyCoupon(Long storeId, Long operatorUserId, String code) {
         CouponVerifyDTO dto = new CouponVerifyDTO();
         dto.setCode(code);
-        CouponVerifyVO verify = couponVerifyService.verify(storeId, operatorUserId, dto, VerifyChannel.MERCHANT_SCAN);
-        ScanResolveVO vo = success(ScanCodeType.COUPON, "券核销成功",
+        CouponVerifyVO verify = couponVerifyService.verify(storeId, operatorUserId, dto, VerifyChannelEnum.MERCHANT_SCAN);
+        ScanResolveVO vo = success(ScanCodeTypeEnum.COUPON, "券核销成功",
                 String.format(Locale.ROOT, "「%s」已核销，抵扣 %s 元",
                         verify.getTemplateName(), plain(verify.getDiscountAmount())));
         vo.setBizNo(verify.getUserCouponId() == null ? null : String.valueOf(verify.getUserCouponId()));
@@ -104,7 +104,7 @@ public class MerchantScanServiceImpl implements MerchantScanService {
         ReservationCheckinDTO dto = new ReservationCheckinDTO();
         dto.setCode(code);
         ReservationVO checkin = reservationService.checkinByCode(storeId, operatorUserId, dto);
-        ScanResolveVO vo = success(ScanCodeType.RESERVATION, "签到成功",
+        ScanResolveVO vo = success(ScanCodeTypeEnum.RESERVATION, "签到成功",
                 String.format(Locale.ROOT, "%s %s · %s · %s 位",
                         checkin.getReserveDate(), checkin.getTimeSlot(),
                         checkin.getTableTypeText(), checkin.getPeopleCount()));
@@ -124,32 +124,32 @@ public class MerchantScanServiceImpl implements MerchantScanService {
     private ScanResolveVO completePickup(Long storeId, Long operatorUserId, String code) {
         TradeOrder order = findPickupOrder(storeId, code);
         if (order == null) {
-            return fail(ScanCodeType.PICKUP, ScanFailReason.ORDER_NOT_FOUND, "取餐码不存在或不属于今日");
+            return fail(ScanCodeTypeEnum.PICKUP, ScanFailReasonEnum.ORDER_NOT_FOUND, "取餐码不存在或不属于今日");
         }
-        OrderStatus status = OrderStatus.of(order.getStatus());
-        ScanFailReason notReady = notReadyReason(status);
+        OrderStatusEnum status = OrderStatusEnum.of(order.getStatus());
+        ScanFailReasonEnum notReady = notReadyReason(status);
         if (notReady != null) {
-            return fail(ScanCodeType.PICKUP, notReady, null);
+            return fail(ScanCodeTypeEnum.PICKUP, notReady, null);
         }
         try {
-            orderService.transition(storeId, order.getOrderNo(), OrderStatus.COMPLETED.name(),
-                    "商家端扫码确认取餐", OperatorType.MERCHANT, operatorUserId);
+            orderService.transition(storeId, order.getOrderNo(), OrderStatusEnum.COMPLETED.name(),
+                    "商家端扫码确认取餐", OperatorTypeEnum.MERCHANT, operatorUserId);
         } catch (BizException e) {
             // 并发下第二个人扫码时状态已被改走，按最新状态给出可读原因
             TradeOrder latest = findPickupOrder(storeId, code);
-            if (latest != null && OrderStatus.COMPLETED.name().equals(latest.getStatus())) {
-                return fail(ScanCodeType.PICKUP, ScanFailReason.ORDER_COMPLETED, null);
+            if (latest != null && OrderStatusEnum.COMPLETED.name().equals(latest.getStatus())) {
+                return fail(ScanCodeTypeEnum.PICKUP, ScanFailReasonEnum.ORDER_COMPLETED, null);
             }
-            return fail(ScanCodeType.PICKUP, ScanFailReason.ORDER_STATUS_INVALID, e.getMessage());
+            return fail(ScanCodeTypeEnum.PICKUP, ScanFailReasonEnum.ORDER_STATUS_INVALID, e.getMessage());
         }
-        ScanResolveVO vo = success(ScanCodeType.PICKUP, "取餐完成",
+        ScanResolveVO vo = success(ScanCodeTypeEnum.PICKUP, "取餐完成",
                 String.format(Locale.ROOT, "订单 %s（%s）已确认取餐", order.getOrderNo(), code));
         vo.setBizNo(order.getOrderNo());
         vo.setOrderNo(order.getOrderNo());
         vo.setPickupCode(code);
-        OrderType type = OrderType.of(order.getOrderType());
+        OrderTypeEnum type = OrderTypeEnum.of(order.getOrderType());
         vo.setOrderTypeText(type == null ? "" : type.getDescription());
-        vo.setOrderStatusText(OrderStatus.COMPLETED.getDescription());
+        vo.setOrderStatusText(OrderStatusEnum.COMPLETED.getDescription());
         return vo;
     }
 
@@ -168,20 +168,20 @@ public class MerchantScanServiceImpl implements MerchantScanService {
     /**
      * 取餐码前置状态判定：只有 READY 可直接核销，其余状态给出可读原因。
      */
-    private ScanFailReason notReadyReason(OrderStatus status) {
-        if (status == OrderStatus.READY) {
+    private ScanFailReasonEnum notReadyReason(OrderStatusEnum status) {
+        if (status == OrderStatusEnum.READY) {
             return null;
         }
-        if (status == OrderStatus.COMPLETED) {
-            return ScanFailReason.ORDER_COMPLETED;
+        if (status == OrderStatusEnum.COMPLETED) {
+            return ScanFailReasonEnum.ORDER_COMPLETED;
         }
-        if (status == OrderStatus.ACCEPTED || status == OrderStatus.PAID || status == OrderStatus.CREATED) {
-            return ScanFailReason.ORDER_NOT_READY;
+        if (status == OrderStatusEnum.ACCEPTED || status == OrderStatusEnum.PAID || status == OrderStatusEnum.CREATED) {
+            return ScanFailReasonEnum.ORDER_NOT_READY;
         }
-        return ScanFailReason.ORDER_STATUS_INVALID;
+        return ScanFailReasonEnum.ORDER_STATUS_INVALID;
     }
 
-    private ScanResolveVO success(ScanCodeType codeType, String title, String message) {
+    private ScanResolveVO success(ScanCodeTypeEnum codeType, String title, String message) {
         ScanResolveVO vo = base(codeType);
         vo.setSuccess(Boolean.TRUE);
         vo.setResultTitle(title);
@@ -189,7 +189,7 @@ public class MerchantScanServiceImpl implements MerchantScanService {
         return vo;
     }
 
-    private ScanResolveVO fail(ScanCodeType codeType, ScanFailReason reason, String message) {
+    private ScanResolveVO fail(ScanCodeTypeEnum codeType, ScanFailReasonEnum reason, String message) {
         ScanResolveVO vo = base(codeType);
         vo.setSuccess(Boolean.FALSE);
         vo.setResultTitle("核销失败");
@@ -200,7 +200,7 @@ public class MerchantScanServiceImpl implements MerchantScanService {
         return vo;
     }
 
-    private ScanResolveVO base(ScanCodeType codeType) {
+    private ScanResolveVO base(ScanCodeTypeEnum codeType) {
         ScanResolveVO vo = new ScanResolveVO();
         vo.setCodeType(codeType.name());
         vo.setCodeTypeText(codeType.getDescription());

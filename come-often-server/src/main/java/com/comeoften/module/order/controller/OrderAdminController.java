@@ -2,7 +2,7 @@ package com.comeoften.module.order.controller;
 
 import com.comeoften.common.PageResult;
 import com.comeoften.common.Result;
-import com.comeoften.module.order.constant.OperatorType;
+import com.comeoften.module.order.enums.OperatorTypeEnum;
 import com.comeoften.module.order.dto.OrderTransitionDTO;
 import com.comeoften.module.order.service.OrderService;
 import com.comeoften.module.order.vo.OrderSummaryVO;
@@ -65,7 +65,7 @@ public class OrderAdminController {
             @Parameter(description = "订单号", required = true) @PathVariable String orderNo,
             @Valid @RequestBody OrderTransitionDTO dto) {
         return Result.ok(orderService.transition(LoginUserHolder.getRequired().getStoreId(), orderNo,
-                dto.getToStatus(), dto.getRemark(), OperatorType.ADMIN,
+                dto.getToStatus(), dto.getRemark(), OperatorTypeEnum.ADMIN,
                 LoginUserHolder.getRequired().getUserId()));
     }
 

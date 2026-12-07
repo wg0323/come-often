@@ -3,7 +3,7 @@ package com.comeoften.module.stats.service.impl;
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
 import com.comeoften.module.stats.service.StatsService;
-import com.comeoften.module.stats.vo.StatsExportFile;
+import module.stats.vo.StatsExportFileVO;
 import com.comeoften.module.stats.vo.StatsMemberVO;
 import com.comeoften.module.stats.vo.StatsRangeVO;
 import com.comeoften.module.stats.vo.StatsReportVO;
@@ -57,7 +57,7 @@ class StatsExportServiceImplTest {
         when(statsService.report(any(), any(), any(), anyString(), anyInt()))
                 .thenReturn(reportWithTrendRows(MAX_ROWS));
 
-        StatsExportFile file = exportService.export(1L, "trend", LocalDate.of(2020, 3, 2),
+        StatsExportFileVO file = exportService.export(1L, "trend", LocalDate.of(2020, 3, 2),
                 LocalDate.of(2020, 3, 8), "DAY", 10);
 
         assertThat(file.getFileName()).contains("2020-03-02_2020-03-08").endsWith(".xlsx");
@@ -93,7 +93,7 @@ class StatsExportServiceImplTest {
         when(statsService.report(any(), any(), any(), anyString(), anyInt()))
                 .thenReturn(reportWithTrendRows(0));
 
-        StatsExportFile file = exportService.export(1L, "hot-dish", null, null, "DAY", 10);
+        StatsExportFileVO file = exportService.export(1L, "hot-dish", null, null, "DAY", 10);
 
         assertThat(file.getContent()).isNotEmpty();
         assertThat(file.getContent()[0]).isEqualTo((byte) 0x50);

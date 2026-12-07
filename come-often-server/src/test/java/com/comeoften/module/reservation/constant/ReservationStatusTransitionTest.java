@@ -1,5 +1,7 @@
 package com.comeoften.module.reservation.constant;
 
+import com.comeoften.module.reservation.enums.ReservationStatusEnum;
+
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -37,10 +39,10 @@ class ReservationStatusTransitionTest {
 
     @Test
     void should_only_treat_pending_and_confirmed_as_active() {
-        assertThat(ReservationStatus.active("PENDING")).isTrue();
-        assertThat(ReservationStatus.active("CONFIRMED")).isTrue();
-        assertThat(ReservationStatus.active("CHECKED_IN")).isFalse();
-        assertThat(ReservationStatus.active("NO_SHOW")).isFalse();
-        assertThat(ReservationStatus.active("CANCELLED")).isFalse();
+        assertThat(ReservationStatusEnum.active("PENDING")).isTrue();
+        assertThat(ReservationStatusEnum.active("CONFIRMED")).isTrue();
+        assertThat(ReservationStatusEnum.active("CHECKED_IN")).isFalse();
+        assertThat(ReservationStatusEnum.active("NO_SHOW")).isFalse();
+        assertThat(ReservationStatusEnum.active("CANCELLED")).isFalse();
     }
 }

@@ -2,7 +2,7 @@ package com.comeoften.module.order.util;
 
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
-import com.comeoften.module.dish.util.DishConstants;
+import com.comeoften.module.dish.constant.DishConstant;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -26,7 +26,7 @@ public final class OrderAmountCalculator {
         if (!containsPreorder) {
             return scale(BigDecimal.ZERO);
         }
-        return scale(DishConstants.PREORDER_DEPOSIT.min(totalAmount));
+        return scale(DishConstant.PREORDER_DEPOSIT.min(totalAmount));
     }
 
     /**

@@ -1,7 +1,7 @@
 package com.comeoften.module.order.service;
 
 import com.comeoften.common.PageResult;
-import com.comeoften.module.order.constant.OperatorType;
+import com.comeoften.module.order.enums.OperatorTypeEnum;
 import com.comeoften.module.order.entity.TradeOrder;
 import com.comeoften.module.order.vo.OrderVerifyRecordVO;
 
@@ -13,7 +13,7 @@ public interface OrderVerifyService {
     /**
      * 记录一次核销。幂等键为 {orderNo}#PICKUP，套餐单用 {orderNo}#BUNDLE。
      */
-    void record(TradeOrder order, OperatorType operatorType, Long operatorId);
+    void record(TradeOrder order, OperatorTypeEnum operatorType, Long operatorId);
 
     PageResult<OrderVerifyRecordVO> pageForMember(Long memberId, Long storeId, Long current, Long size);
 

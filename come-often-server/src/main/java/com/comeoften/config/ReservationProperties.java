@@ -1,5 +1,7 @@
 package com.comeoften.config;
 
+import com.comeoften.module.reservation.enums.ReservationTableTypeEnum;
+
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
@@ -25,7 +27,7 @@ public class ReservationProperties {
             "11:00", "11:30", "12:00", "12:30", "13:00", "13:30",
             "17:00", "17:30", "18:00", "18:30", "19:00", "19:30", "20:00"));
 
-    /** 开放预约的桌型，必须是 ReservationTableType 中的编码。 */
+    /** 开放预约的桌型，必须是 ReservationTableTypeEnum 中的编码。 */
     private List<String> tableTypes = new ArrayList<>(Arrays.asList(
             "HALL_CARD", "PRIVATE_SMALL", "PRIVATE_LARGE"));
 

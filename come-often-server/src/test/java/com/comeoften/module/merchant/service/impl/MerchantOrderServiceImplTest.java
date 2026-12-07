@@ -3,7 +3,7 @@ package com.comeoften.module.merchant.service.impl;
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
 import com.comeoften.module.auth.service.PermissionService;
-import com.comeoften.module.order.constant.OperatorType;
+import com.comeoften.module.order.enums.OperatorTypeEnum;
 import com.comeoften.module.order.service.OrderService;
 import com.comeoften.module.order.vo.OrderVO;
 import com.comeoften.module.payment.service.RefundService;
@@ -58,10 +58,10 @@ class MerchantOrderServiceImplTest {
     @Test
     void should_accept_lowercase_target_when_merchant_advances_order() {
         when(orderService.transition(eq(STORE_ID), eq(ORDER_NO), eq("ACCEPTED"), anyString(),
-                eq(OperatorType.MERCHANT), eq(OPERATOR_ID))).thenReturn(new OrderVO());
+                eq(OperatorTypeEnum.MERCHANT), eq(OPERATOR_ID))).thenReturn(new OrderVO());
         OrderVO result = merchantOrderService.advance(STORE_ID, ORDER_NO, " accepted ", "remark", OPERATOR_ID);
         assertThat(result).isNotNull();
-        verify(orderService).transition(STORE_ID, ORDER_NO, "ACCEPTED", "remark", OperatorType.MERCHANT,
+        verify(orderService).transition(STORE_ID, ORDER_NO, "ACCEPTED", "remark", OperatorTypeEnum.MERCHANT,
                 OPERATOR_ID);
     }
 

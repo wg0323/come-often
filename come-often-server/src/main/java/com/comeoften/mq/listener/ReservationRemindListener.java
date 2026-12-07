@@ -1,8 +1,8 @@
 package com.comeoften.mq.listener;
 
-import com.comeoften.common.OrderKeys;
+import com.comeoften.common.constant.OrderConstant;
 import com.comeoften.module.reservation.service.ReservationService;
-import com.comeoften.mq.RabbitConst;
+import com.comeoften.common.constant.RabbitConstant;
 import com.comeoften.mq.message.ReservationMessage;
 import com.comeoften.mq.service.NotifyRecordService;
 import lombok.RequiredArgsConstructor;
@@ -31,14 +31,14 @@ public class ReservationRemindListener {
 
     private final StringRedisTemplate stringRedisTemplate;
 
-    @RabbitListener(queues = RabbitConst.RESERVATION_REMIND_QUEUE)
+    @RabbitListener(queues = RabbitConstant.RESERVATION_REMIND_QUEUE)
     public void handleRemind(ReservationMessage message) {
         if (message == null || message.getReserveNo() == null) {
             log.warn("预约提醒消息缺少预约单号，已忽略");
             return;
         }
         // 幂等键带预约时刻：改期后新提醒不能被旧提醒写下的键吞掉
-        String idemKey = OrderKeys.consumeIdempotent(
+        String idemKey = OrderConstant.consumeIdempotent(
                 message.getReserveNo() + ":reservation-remind:" + message.getReserveAtMillis());
         Boolean first = stringRedisTemplate.opsForValue()
                 .setIfAbsent(idemKey, "1", IDEMPOTENT_TTL_HOURS, TimeUnit.HOURS);

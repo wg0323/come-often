@@ -1,8 +1,8 @@
 package com.comeoften.mq.listener;
 
-import com.comeoften.common.OrderKeys;
+import com.comeoften.common.constant.OrderConstant;
 import com.comeoften.module.reservation.service.ReservationService;
-import com.comeoften.mq.RabbitConst;
+import com.comeoften.common.constant.RabbitConstant;
 import com.comeoften.mq.message.ReservationMessage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,7 +30,7 @@ public class ReservationTimeoutListener {
 
     private final StringRedisTemplate stringRedisTemplate;
 
-    @RabbitListener(queues = RabbitConst.RESERVATION_TIMEOUT_QUEUE)
+    @RabbitListener(queues = RabbitConstant.RESERVATION_TIMEOUT_QUEUE)
     public void handleTimeout(ReservationMessage message) {
         if (message == null || message.getReserveNo() == null) {
             log.warn("预约超时消息缺少预约单号，已忽略");
@@ -38,7 +38,7 @@ public class ReservationTimeoutListener {
         }
         // 幂等键带预约时刻：改期后会为同一单号投递新的超时消息，若只按单号去重，
         // 旧消息先在旧时刻写下的键会把新消息吞掉，导致 NO_SHOW 永不落库、容量永不释放。
-        String idemKey = OrderKeys.consumeIdempotent(
+        String idemKey = OrderConstant.consumeIdempotent(
                 message.getReserveNo() + ":reservation-timeout:" + message.getReserveAtMillis());
         Boolean first = stringRedisTemplate.opsForValue()
                 .setIfAbsent(idemKey, "1", IDEMPOTENT_TTL_HOURS, TimeUnit.HOURS);

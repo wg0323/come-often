@@ -4,9 +4,9 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
 import com.comeoften.config.CouponProperties;
-import com.comeoften.module.coupon.constant.CouponConstants;
-import com.comeoften.module.coupon.constant.UserCouponStatus;
-import com.comeoften.module.coupon.constant.VerifyChannel;
+import com.comeoften.module.coupon.constant.CouponConstant;
+import com.comeoften.module.coupon.enums.UserCouponStatusEnum;
+import com.comeoften.common.enums.VerifyChannelEnum;
 import com.comeoften.module.coupon.converter.CouponConverter;
 import com.comeoften.module.coupon.dto.CouponVerifyDTO;
 import com.comeoften.module.coupon.entity.CouponTemplate;
@@ -65,10 +65,10 @@ public class CouponVerifyServiceImpl implements CouponVerifyService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public CouponVerifyVO verify(Long storeId, Long operatorUserId, CouponVerifyDTO dto,
-                                 VerifyChannel channel) {
+                                 VerifyChannelEnum channel) {
         String code = normalize(dto.getCode());
-        String codeSeq = code.substring(0, CouponConstants.CODE_SEQ_LENGTH);
-        String sign = code.substring(CouponConstants.CODE_SEQ_LENGTH);
+        String codeSeq = code.substring(0, CouponConstant.CODE_SEQ_LENGTH);
+        String sign = code.substring(CouponConstant.CODE_SEQ_LENGTH);
         UserCoupon userCoupon = userCouponMapper.selectOne(new LambdaQueryWrapper<UserCoupon>()
                 .eq(UserCoupon::getCodeSeq, codeSeq));
         if (userCoupon == null) {
@@ -77,11 +77,11 @@ public class CouponVerifyServiceImpl implements CouponVerifyService {
         if (!storeId.equals(userCoupon.getStoreId())) {
             throw new BizException(ErrorCode.COUPON_STORE_MISMATCH);
         }
-        if (Integer.valueOf(UserCouponStatus.USED.getCode()).equals(userCoupon.getStatus())) {
+        if (Integer.valueOf(UserCouponStatusEnum.USED.getCode()).equals(userCoupon.getStatus())) {
             throw new BizException(ErrorCode.COUPON_ALREADY_USED);
         }
         LocalDateTime now = LocalDateTime.now();
-        if (Integer.valueOf(UserCouponStatus.EXPIRED.getCode()).equals(userCoupon.getStatus())
+        if (Integer.valueOf(UserCouponStatusEnum.EXPIRED.getCode()).equals(userCoupon.getStatus())
                 || (userCoupon.getExpireAt() != null && !userCoupon.getExpireAt().isAfter(now))) {
             userCouponMapper.markExpired(userCoupon.getId());
             throw new BizException(ErrorCode.COUPON_EXPIRED);
@@ -115,7 +115,7 @@ public class CouponVerifyServiceImpl implements CouponVerifyService {
             // uk_user_coupon 兜住并发：另一笔核销已经写入记录，整体回滚
             throw new BizException(ErrorCode.COUPON_ALREADY_USED, "券已被核销", e);
         }
-        userCoupon.setStatus(UserCouponStatus.USED.getCode());
+        userCoupon.setStatus(UserCouponStatusEnum.USED.getCode());
         userCoupon.setUseTime(now);
         log.info("券核销成功: userCouponId={}, templateId={}, storeId={}, operatorUserId={}, "
                         + "channel={}, discountAmount={}", userCoupon.getId(), template.getId(), storeId,
@@ -172,9 +172,9 @@ public class CouponVerifyServiceImpl implements CouponVerifyService {
      */
     private static String normalize(String raw) {
         String value = raw == null ? "" : raw.replace(" ", "").toUpperCase(Locale.ROOT);
-        int expectLength = CouponConstants.CODE_SEQ_LENGTH + CouponConstants.SIGN_LENGTH;
-        if (value.startsWith(CouponConstants.CODE_PREFIX) && value.length() == expectLength + 1) {
-            value = value.substring(CouponConstants.CODE_PREFIX.length());
+        int expectLength = CouponConstant.CODE_SEQ_LENGTH + CouponConstant.SIGN_LENGTH;
+        if (value.startsWith(CouponConstant.CODE_PREFIX) && value.length() == expectLength + 1) {
+            value = value.substring(CouponConstant.CODE_PREFIX.length());
         }
         if (value.length() != expectLength) {
             throw new BizException(ErrorCode.COUPON_CODE_INVALID, "券码长度不合法");

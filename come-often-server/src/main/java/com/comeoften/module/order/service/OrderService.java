@@ -2,7 +2,7 @@ package com.comeoften.module.order.service;
 
 import com.comeoften.common.PageResult;
 import com.comeoften.module.bundle.dto.BundlePurchaseDTO;
-import com.comeoften.module.order.constant.OperatorType;
+import com.comeoften.module.order.enums.OperatorTypeEnum;
 import com.comeoften.module.order.dto.OrderCreateDTO;
 import com.comeoften.module.order.dto.OrderPayDTO;
 import com.comeoften.module.order.vo.OrderPreviewVO;
@@ -62,7 +62,7 @@ public interface OrderService {
      * 后台 / 商家端状态推进。非法迁移由 OrderStatusTransition 抛 30002。
      */
     OrderVO transition(Long storeId, String orderNo, String toStatus,
-                       String remark, OperatorType operatorType, Long operatorId);
+                       String remark, OperatorTypeEnum operatorType, Long operatorId);
 
     /**
      * 延迟消息到点触发的待支付超时取消。返回 false 表示订单不存在或已非 CREATED，属正常重复投递。

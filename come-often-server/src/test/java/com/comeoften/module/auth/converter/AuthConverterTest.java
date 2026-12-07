@@ -1,6 +1,6 @@
 package com.comeoften.module.auth.converter;
 
-import com.comeoften.module.auth.entity.Member;
+import module.member.entity.Member;
 import com.comeoften.module.auth.entity.SysMenu;
 import com.comeoften.module.auth.entity.SysUser;
 import com.comeoften.module.auth.vo.MemberInfoVO;

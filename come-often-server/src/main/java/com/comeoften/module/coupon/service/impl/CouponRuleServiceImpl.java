@@ -4,8 +4,8 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
 import com.comeoften.config.MemberProperties;
-import com.comeoften.module.coupon.constant.CouponRuleType;
-import com.comeoften.module.coupon.constant.CouponTemplateStatus;
+import com.comeoften.module.coupon.enums.CouponRuleTypeEnum;
+import com.comeoften.module.coupon.enums.CouponTemplateStatusEnum;
 import com.comeoften.module.coupon.dto.CouponGrantRuleSaveDTO;
 import com.comeoften.module.coupon.entity.CouponGrantRule;
 import com.comeoften.module.coupon.entity.CouponTemplate;
@@ -82,7 +82,7 @@ public class CouponRuleServiceImpl implements CouponRuleService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public CouponGrantRuleVO save(Long storeId, CouponGrantRuleSaveDTO dto) {
-        CouponRuleType type = CouponRuleType.of(dto.getRuleType());
+        CouponRuleTypeEnum type = CouponRuleTypeEnum.of(dto.getRuleType());
         if (type == null) {
             throw new BizException(ErrorCode.PARAM_INVALID, "触发类型不合法：" + dto.getRuleType());
         }
@@ -135,7 +135,7 @@ public class CouponRuleServiceImpl implements CouponRuleService {
 
     @Override
     public int run(Long storeId, String ruleType) {
-        CouponRuleType type = CouponRuleType.of(ruleType);
+        CouponRuleTypeEnum type = CouponRuleTypeEnum.of(ruleType);
         if (type == null) {
             throw new BizException(ErrorCode.PARAM_INVALID, "触发类型不合法：" + ruleType);
         }
@@ -160,7 +160,7 @@ public class CouponRuleServiceImpl implements CouponRuleService {
 
     @Override
     public void onFirstPaidOrder(Long memberId, Long storeId, Long orderId) {
-        List<CouponGrantRule> rules = enabledRules(storeId, CouponRuleType.NEW_MEMBER);
+        List<CouponGrantRule> rules = enabledRules(storeId, CouponRuleTypeEnum.NEW_MEMBER);
         for (CouponGrantRule rule : rules) {
             if (!isIssuing(rule)) {
                 continue;
@@ -169,14 +169,14 @@ public class CouponRuleServiceImpl implements CouponRuleService {
             if (paidOrders == null || paidOrders > 1L) {
                 continue;
             }
-            grantOnce(rule, memberId, bizId(CouponRuleType.NEW_MEMBER, memberId, null),
+            grantOnce(rule, memberId, bizId(CouponRuleTypeEnum.NEW_MEMBER, memberId, null),
                     "RULE:NEW_MEMBER:" + orderId);
         }
     }
 
     @Override
     public void onOrderCompleted(Long memberId, Long storeId, String orderNo) {
-        List<CouponGrantRule> rules = enabledRules(storeId, CouponRuleType.REPEAT_PURCHASE);
+        List<CouponGrantRule> rules = enabledRules(storeId, CouponRuleTypeEnum.REPEAT_PURCHASE);
         if (rules.isEmpty()) {
             return;
         }
@@ -189,27 +189,27 @@ public class CouponRuleServiceImpl implements CouponRuleService {
             if (paidOrders == null || paidOrders < threshold) {
                 continue;
             }
-            grantOnce(rule, memberId, bizId(CouponRuleType.REPEAT_PURCHASE, memberId, orderNo),
+            grantOnce(rule, memberId, bizId(CouponRuleTypeEnum.REPEAT_PURCHASE, memberId, orderNo),
                     "RULE:REPEAT:" + orderNo);
         }
     }
 
     // ------------------------------------------------------------------ 私有逻辑
 
-    private List<CouponGrantRule> enabledRules(Long storeId, CouponRuleType type) {
+    private List<CouponGrantRule> enabledRules(Long storeId, CouponRuleTypeEnum type) {
         return couponGrantRuleMapper.selectList(new LambdaQueryWrapper<CouponGrantRule>()
                 .eq(CouponGrantRule::getStoreId, storeId)
                 .eq(CouponGrantRule::getRuleType, type.name())
                 .eq(CouponGrantRule::getIsEnabled, 1));
     }
 
-    private List<Long> targetMembers(CouponRuleType type, CouponGrantRule rule) {
-        if (type == CouponRuleType.BIRTHDAY) {
+    private List<Long> targetMembers(CouponRuleTypeEnum type, CouponGrantRule rule) {
+        if (type == CouponRuleTypeEnum.BIRTHDAY) {
             LocalDate today = LocalDate.now();
             return couponGrantRuleMapper.selectBirthdayMemberIds(today.getMonthValue(),
                     today.getDayOfMonth(), RULE_BATCH_SIZE);
         }
-        if (type == CouponRuleType.SLEEPING) {
+        if (type == CouponRuleTypeEnum.SLEEPING) {
             return memberTagService.memberIdsByTag(MemberTagCode.SLEEPING, RULE_BATCH_SIZE);
         }
         // 新客与复购由事件驱动，定时任务不产生目标名单
@@ -232,7 +232,7 @@ public class CouponRuleServiceImpl implements CouponRuleService {
     private boolean isIssuing(CouponGrantRule rule) {
         CouponTemplate template = couponTemplateMapper.selectById(rule.getCouponTemplateId());
         if (template == null
-                || !Integer.valueOf(CouponTemplateStatus.ISSUING.getCode()).equals(template.getStatus())) {
+                || !Integer.valueOf(CouponTemplateStatusEnum.ISSUING.getCode()).equals(template.getStatus())) {
             log.warn("规则关联的券模板不是发放中，跳过本条规则: ruleCode={}, templateId={}",
                     rule.getRuleCode(), rule.getCouponTemplateId());
             return false;
@@ -240,7 +240,7 @@ public class CouponRuleServiceImpl implements CouponRuleService {
         return true;
     }
 
-    private static String bizId(CouponRuleType type, Long memberId, String orderNo) {
+    private static String bizId(CouponRuleTypeEnum type, Long memberId, String orderNo) {
         String prefix = memberId + "#RULE#" + type.name();
         switch (type) {
             case BIRTHDAY:
@@ -256,15 +256,15 @@ public class CouponRuleServiceImpl implements CouponRuleService {
         }
     }
 
-    private int resolveTriggerValue(CouponRuleType type, Integer triggerValue) {
-        if (type == CouponRuleType.REPEAT_PURCHASE) {
+    private int resolveTriggerValue(CouponRuleTypeEnum type, Integer triggerValue) {
+        if (type == CouponRuleTypeEnum.REPEAT_PURCHASE) {
             int value = triggerValue == null ? 2 : triggerValue;
             if (value < 2) {
                 throw new BizException(ErrorCode.PARAM_INVALID, "复购券的订单数阈值至少为 2");
             }
             return value;
         }
-        if (type == CouponRuleType.SLEEPING) {
+        if (type == CouponRuleTypeEnum.SLEEPING) {
             int value = triggerValue == null || triggerValue <= 0
                     ? memberProperties.getSleepingDays() : triggerValue;
             return value;
@@ -294,7 +294,7 @@ public class CouponRuleServiceImpl implements CouponRuleService {
         vo.setRuleCode(rule.getRuleCode());
         vo.setRuleName(rule.getRuleName());
         vo.setRuleType(rule.getRuleType());
-        CouponRuleType type = CouponRuleType.of(rule.getRuleType());
+        CouponRuleTypeEnum type = CouponRuleTypeEnum.of(rule.getRuleType());
         vo.setRuleTypeText(type == null ? "" : type.getDescription());
         vo.setCouponTemplateId(rule.getCouponTemplateId());
         vo.setTemplateName(templateName == null ? "" : templateName);
@@ -307,7 +307,7 @@ public class CouponRuleServiceImpl implements CouponRuleService {
         return vo;
     }
 
-    private static String periodText(CouponRuleType type, CouponGrantRule rule) {
+    private static String periodText(CouponRuleTypeEnum type, CouponGrantRule rule) {
         if (type == null) {
             return "";
         }

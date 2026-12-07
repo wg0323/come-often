@@ -1,12 +1,12 @@
 package com.comeoften.job;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.comeoften.common.JobKeys;
+import com.comeoften.common.constant.JobConstant;
 import com.comeoften.common.job.JobLock;
 import com.comeoften.common.job.JobResult;
 import com.comeoften.config.CouponProperties;
-import com.comeoften.module.coupon.constant.CouponTemplateStatus;
-import com.comeoften.module.coupon.constant.UserCouponStatus;
+import com.comeoften.module.coupon.enums.CouponTemplateStatusEnum;
+import com.comeoften.module.coupon.enums.UserCouponStatusEnum;
 import com.comeoften.module.coupon.entity.CouponTemplate;
 import com.comeoften.module.coupon.entity.UserCoupon;
 import com.comeoften.module.coupon.mapper.CouponTemplateMapper;
@@ -111,7 +111,7 @@ public class CouponExpireFallbackJob {
                 advanced = true;
                 CouponTemplate template = templates.get(coupon.getTemplateId());
                 if (template == null
-                        || !Integer.valueOf(CouponTemplateStatus.ISSUING.getCode()).equals(template.getStatus())) {
+                        || !Integer.valueOf(CouponTemplateStatusEnum.ISSUING.getCode()).equals(template.getStatus())) {
                     continue;
                 }
                 if (remind(coupon, template, now)) {
@@ -129,7 +129,7 @@ public class CouponExpireFallbackJob {
 
     private List<UserCoupon> selectBatch(LocalDateTime cursor, LocalDateTime deadline) {
         return userCouponMapper.selectList(new LambdaQueryWrapper<UserCoupon>()
-                .eq(UserCoupon::getStatus, UserCouponStatus.AVAILABLE.getCode())
+                .eq(UserCoupon::getStatus, UserCouponStatusEnum.AVAILABLE.getCode())
                 .ge(UserCoupon::getExpireAt, cursor)
                 .le(UserCoupon::getExpireAt, deadline)
                 .orderByAsc(UserCoupon::getExpireAt)
@@ -137,7 +137,7 @@ public class CouponExpireFallbackJob {
     }
 
     private boolean remind(UserCoupon coupon, CouponTemplate template, LocalDateTime now) {
-        String key = JobKeys.couponExpireReminded(coupon.getId());
+        String key = JobConstant.couponExpireReminded(coupon.getId());
         long ttlSeconds = Duration.between(now, coupon.getExpireAt()).getSeconds() + EXTRA_TTL_SECONDS;
         Boolean first = stringRedisTemplate.opsForValue()
                 .setIfAbsent(key, "1", ttlSeconds, TimeUnit.SECONDS);

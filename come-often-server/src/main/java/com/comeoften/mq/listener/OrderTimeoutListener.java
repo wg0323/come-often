@@ -1,8 +1,8 @@
 package com.comeoften.mq.listener;
 
-import com.comeoften.common.OrderKeys;
+import com.comeoften.common.constant.OrderConstant;
 import com.comeoften.module.order.service.OrderService;
-import com.comeoften.mq.RabbitConst;
+import com.comeoften.common.constant.RabbitConstant;
 import com.comeoften.mq.message.OrderEventMessage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -27,7 +27,7 @@ public class OrderTimeoutListener {
 
     private final StringRedisTemplate stringRedisTemplate;
 
-    @RabbitListener(queues = RabbitConst.ORDER_TIMEOUT_QUEUE)
+    @RabbitListener(queues = RabbitConstant.ORDER_TIMEOUT_QUEUE)
     public void handleOrderTimeout(OrderEventMessage message) {
         if (message == null || message.getMessageId() == null || message.getOrderNo() == null) {
             log.warn("订单超时消息缺少必要字段，已忽略");
@@ -35,7 +35,7 @@ public class OrderTimeoutListener {
         }
         // 幂等键按订单而非 messageId：下单自动消息与运维补发消息 messageId 不同，
         // 但同一订单只允许一次超时取消，状态条件更新再兜一层
-        String idemKey = OrderKeys.consumeIdempotent(message.getOrderNo() + ":timeout-cancel");
+        String idemKey = OrderConstant.consumeIdempotent(message.getOrderNo() + ":timeout-cancel");
         Boolean first = stringRedisTemplate.opsForValue()
                 .setIfAbsent(idemKey, "1", IDEMPOTENT_TTL_HOURS, TimeUnit.HOURS);
         if (!Boolean.TRUE.equals(first)) {

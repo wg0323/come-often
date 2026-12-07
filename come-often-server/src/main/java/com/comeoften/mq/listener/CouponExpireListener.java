@@ -1,8 +1,8 @@
 package com.comeoften.mq.listener;
 
-import com.comeoften.common.JobKeys;
-import com.comeoften.common.OrderKeys;
-import com.comeoften.mq.RabbitConst;
+import com.comeoften.common.constant.JobConstant;
+import com.comeoften.common.constant.OrderConstant;
+import com.comeoften.common.constant.RabbitConstant;
 import com.comeoften.mq.message.CouponExpireMessage;
 import com.comeoften.mq.service.NotifyRecordService;
 import lombok.RequiredArgsConstructor;
@@ -19,7 +19,7 @@ import java.util.concurrent.TimeUnit;
  * 与订单通知同一套可靠性三件套：本地消息表登记、confirm 确认、Redis SETNX 幂等。
  *
  * <p><b>去重分两层</b>：按 messageId 去重挡住同一条消息的重投；按 {@code userCouponId} 去重
- * （{@code JobKeys.couponExpireReminded}）挡住「延迟消息 + 每小时兜底任务」两条链路对同一张券各提醒一次
+ * （{@code JobConstant.couponExpireReminded}）挡住「延迟消息 + 每小时兜底任务」两条链路对同一张券各提醒一次
  * ——两条链路写的是同一个 {@code message_record}，各用一套键就等于给顾客发两条一样的提醒。</p>
  */
 @Slf4j
@@ -37,13 +37,13 @@ public class CouponExpireListener {
 
     private final StringRedisTemplate stringRedisTemplate;
 
-    @RabbitListener(queues = RabbitConst.COUPON_EXPIRE_QUEUE)
+    @RabbitListener(queues = RabbitConstant.COUPON_EXPIRE_QUEUE)
     public void handleCouponExpire(CouponExpireMessage message) {
         if (message == null || message.getMessageId() == null) {
             log.warn("券过期提醒缺少 messageId，已忽略");
             return;
         }
-        String idemKey = OrderKeys.consumeIdempotent(message.getMessageId() + ":coupon-expire");
+        String idemKey = OrderConstant.consumeIdempotent(message.getMessageId() + ":coupon-expire");
         Boolean first = stringRedisTemplate.opsForValue()
                 .setIfAbsent(idemKey, "1", IDEMPOTENT_TTL_HOURS, TimeUnit.HOURS);
         if (!Boolean.TRUE.equals(first)) {
@@ -74,7 +74,7 @@ public class CouponExpireListener {
         if (message.getUserCouponId() == null) {
             return true;
         }
-        String reminderKey = JobKeys.couponExpireReminded(message.getUserCouponId());
+        String reminderKey = JobConstant.couponExpireReminded(message.getUserCouponId());
         Boolean claimed = stringRedisTemplate.opsForValue()
                 .setIfAbsent(reminderKey, "1", reminderTtlSeconds(message), TimeUnit.SECONDS);
         if (!Boolean.TRUE.equals(claimed)) {
@@ -87,7 +87,7 @@ public class CouponExpireListener {
 
     private void releaseReminder(CouponExpireMessage message) {
         if (message.getUserCouponId() != null) {
-            stringRedisTemplate.delete(JobKeys.couponExpireReminded(message.getUserCouponId()));
+            stringRedisTemplate.delete(JobConstant.couponExpireReminded(message.getUserCouponId()));
         }
     }
 

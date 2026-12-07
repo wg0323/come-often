@@ -5,8 +5,8 @@ import com.comeoften.common.ErrorCode;
 import com.comeoften.common.PageResult;
 import com.comeoften.module.auth.service.PermissionService;
 import com.comeoften.module.merchant.service.MerchantOrderService;
-import com.comeoften.module.order.constant.OperatorType;
-import com.comeoften.module.order.constant.OrderStatus;
+import com.comeoften.module.order.enums.OperatorTypeEnum;
+import com.comeoften.module.order.enums.OrderStatusEnum;
 import com.comeoften.module.order.service.OrderService;
 import com.comeoften.module.order.vo.OrderSummaryVO;
 import com.comeoften.module.order.vo.OrderVO;
@@ -35,8 +35,8 @@ import java.util.Set;
 public class MerchantOrderServiceImpl implements MerchantOrderService {
 
     /** 商家端可推进的目标状态，取消与退款审核不在看板放开。 */
-    private static final Set<OrderStatus> ALLOWED_TARGETS = Collections.unmodifiableSet(
-            EnumSet.of(OrderStatus.ACCEPTED, OrderStatus.READY, OrderStatus.COMPLETED));
+    private static final Set<OrderStatusEnum> ALLOWED_TARGETS = Collections.unmodifiableSet(
+            EnumSet.of(OrderStatusEnum.ACCEPTED, OrderStatusEnum.READY, OrderStatusEnum.COMPLETED));
 
     /**
      * 可发起退单的角色。M1 给服务员授予了 order:accept（接单），但退款在制作前会自动审核通过且不可逆，
@@ -70,13 +70,13 @@ public class MerchantOrderServiceImpl implements MerchantOrderService {
 
     @Override
     public OrderVO advance(Long storeId, String orderNo, String toStatus, String remark, Long operatorId) {
-        OrderStatus target = OrderStatus.of(normalizeStatus(toStatus));
+        OrderStatusEnum target = OrderStatusEnum.of(normalizeStatus(toStatus));
         if (target == null || !ALLOWED_TARGETS.contains(target)) {
             throw new BizException(ErrorCode.ORDER_STATUS_INVALID,
                     "商家端只支持接单、出餐与确认取餐：" + toStatus);
         }
         return orderService.transition(storeId, orderNo, target.name(), remark,
-                OperatorType.MERCHANT, operatorId);
+                OperatorTypeEnum.MERCHANT, operatorId);
     }
 
     @Override

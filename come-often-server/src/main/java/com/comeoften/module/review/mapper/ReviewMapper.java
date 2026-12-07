@@ -1,5 +1,7 @@
 package com.comeoften.module.review.mapper;
 
+import module.review.vo.ReviewRatingAggregateVO;
+
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.comeoften.module.review.entity.Review;
 import org.apache.ibatis.annotations.Param;
@@ -16,7 +18,7 @@ public interface ReviewMapper extends BaseMapper<Review> {
      */
     @Select("SELECT COUNT(*) AS review_count, AVG(rating) AS average_rating "
             + "FROM review WHERE dish_id = #{dishId} AND is_deleted = 0 AND status = 'APPROVED'")
-    ReviewRatingAggregate ratingOf(@Param("dishId") Long dishId);
+    ReviewRatingAggregateVO ratingOf(@Param("dishId") Long dishId);
 
     /**
      * 审核状态推进：带旧状态条件的 CAS，防并发重复审核。

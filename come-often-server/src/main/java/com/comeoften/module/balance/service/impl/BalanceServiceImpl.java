@@ -16,7 +16,7 @@ import com.comeoften.module.balance.entity.MemberBalance;
 import com.comeoften.module.balance.mapper.BalanceRecordMapper;
 import com.comeoften.module.balance.mapper.MemberBalanceMapper;
 import com.comeoften.module.balance.service.BalanceService;
-import com.comeoften.module.balance.util.BalanceBizKeys;
+import com.comeoften.module.balance.constant.BalanceBizConstant;
 import com.comeoften.module.balance.util.BalanceGiftCalculator;
 import com.comeoften.module.balance.vo.BalanceAccountVO;
 import com.comeoften.module.balance.vo.BalanceRechargeVO;
@@ -87,7 +87,7 @@ public class BalanceServiceImpl implements BalanceService {
             }
             BigDecimal afterPrincipal = balanceOf(memberId);
             insertRecord(memberId, BalanceChangeType.RECHARGE, amount, afterPrincipal,
-                    BalanceBizType.RECHARGE, BalanceBizKeys.recharge(rechargeNo),
+                    BalanceBizType.RECHARGE, BalanceBizConstant.recharge(rechargeNo),
                     "储值充值，单号 " + rechargeNo);
             BigDecimal balanceAfter = afterPrincipal;
             if (gift.signum() > 0) {
@@ -96,7 +96,7 @@ public class BalanceServiceImpl implements BalanceService {
                 }
                 balanceAfter = balanceOf(memberId);
                 insertRecord(memberId, BalanceChangeType.GIFT, gift, balanceAfter,
-                        BalanceBizType.RECHARGE, BalanceBizKeys.rechargeGift(rechargeNo),
+                        BalanceBizType.RECHARGE, BalanceBizConstant.rechargeGift(rechargeNo),
                         "充值赠送，单号 " + rechargeNo);
             }
             BalanceRechargeVO vo = new BalanceRechargeVO();
@@ -140,7 +140,7 @@ public class BalanceServiceImpl implements BalanceService {
             return zero();
         }
         BigDecimal value = BalanceConverter.amount(amount);
-        String bizId = BalanceBizKeys.orderDeduct(orderNo);
+        String bizId = BalanceBizConstant.orderDeduct(orderNo);
         if (balanceRecordMapper.countByBiz(memberId, BalanceBizType.ORDER, bizId) > 0) {
             log.info("订单余额抵扣已存在，跳过重复扣减: orderNo={}", orderNo);
             return zero();
@@ -165,11 +165,11 @@ public class BalanceServiceImpl implements BalanceService {
             return;
         }
         BalanceRecord deduct = balanceRecordMapper.selectByBiz(memberId, BalanceBizType.ORDER,
-                BalanceBizKeys.orderDeduct(orderNo));
+                BalanceBizConstant.orderDeduct(orderNo));
         if (deduct == null) {
             return;
         }
-        String rollbackBizId = BalanceBizKeys.orderRollback(orderNo);
+        String rollbackBizId = BalanceBizConstant.orderRollback(orderNo);
         if (balanceRecordMapper.countByBiz(memberId, BalanceBizType.ORDER, rollbackBizId) > 0) {
             return;
         }
@@ -192,7 +192,7 @@ public class BalanceServiceImpl implements BalanceService {
                 || orderBalanceAmount.signum() <= 0) {
             return;
         }
-        String bizId = BalanceBizKeys.orderRefund(orderNo);
+        String bizId = BalanceBizConstant.orderRefund(orderNo);
         if (balanceRecordMapper.countByBiz(memberId, BalanceBizType.REFUND, bizId) > 0) {
             log.info("订单余额退款已存在，跳过重复退回: orderNo={}", orderNo);
             return;
