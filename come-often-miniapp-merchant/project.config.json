@@ -1,10 +1,10 @@
 {
   "appid": "wxa4bcf3ff846e14d3",
   "libVersion": "2.32.3",
-  "projectname": "come-often-miniapp",
+  "projectname": "come-often-miniapp-merchant",
   "miniprogramRoot": "./",
   "compileType": "miniprogram",
-  "description": "顾客端小程序，导入后替换为已有测试 AppID",
+  "description": "商家端小程序，开发期与顾客端共用测试 AppID，上线需独立 AppID",
   "setting": {
     "es6": true,
     "enhance": true,

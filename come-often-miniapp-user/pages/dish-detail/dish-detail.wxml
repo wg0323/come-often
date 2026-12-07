@@ -170,7 +170,7 @@
   </view>
 
   <view class="cart-fab" bindtap="onOpenCart" hover-class="cart-fab--hover">
-    <image class="cart-fab-icon" src="/assets/tabbar/cart.png" mode="aspectFit" />
+    <image class="cart-fab-icon" src="/static/tabbar/cart.png" mode="aspectFit" />
   </view>
   <cart-panel visible="{{cartVisible}}" bind:close="onCloseCart" />
 </block>

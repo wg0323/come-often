@@ -54,26 +54,26 @@
       {
         "pagePath": "pages/index/index",
         "text": "首页",
-        "iconPath": "assets/tabbar/home.png",
-        "selectedIconPath": "assets/tabbar/home-active.png"
+        "iconPath": "static/tabbar/home.png",
+        "selectedIconPath": "static/tabbar/home-active.png"
       },
       {
         "pagePath": "pages/dish-list/dish-list",
         "text": "点餐",
-        "iconPath": "assets/tabbar/menu.png",
-        "selectedIconPath": "assets/tabbar/menu-active.png"
+        "iconPath": "static/tabbar/menu.png",
+        "selectedIconPath": "static/tabbar/menu-active.png"
       },
       {
         "pagePath": "pages/coupon-center/coupon-center",
         "text": "领券",
-        "iconPath": "assets/tabbar/coupon.png",
-        "selectedIconPath": "assets/tabbar/coupon-active.png"
+        "iconPath": "static/tabbar/coupon.png",
+        "selectedIconPath": "static/tabbar/coupon-active.png"
       },
       {
         "pagePath": "pages/mine/mine",
         "text": "我的",
-        "iconPath": "assets/tabbar/mine.png",
-        "selectedIconPath": "assets/tabbar/mine-active.png"
+        "iconPath": "static/tabbar/mine.png",
+        "selectedIconPath": "static/tabbar/mine-active.png"
       }
     ]
   },

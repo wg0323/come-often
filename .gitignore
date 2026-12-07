@@ -10,15 +10,15 @@
 !/README.md
 !/assets/
 !/come-often-admin/
-!/come-often-merchant/
-!/come-often-miniapp/
+!/come-often-miniapp-merchant/
+!/come-often-miniapp-user/
 !/come-often-server/
 
 # 2) 放行上述目录中的内容（目录本身已在第 1 步重新包含）
 !/assets/**
 !/come-often-admin/**
-!/come-often-merchant/**
-!/come-often-miniapp/**
+!/come-often-miniapp-merchant/**
+!/come-often-miniapp-user/**
 !/come-often-server/**
 
 # 3) 即使位于白名单目录内，以下内容也不跟踪

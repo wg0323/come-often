@@ -65,7 +65,7 @@
 
   <view class="cart-bar">
     <view class="cart-bubble" bindtap="onOpenCart" hover-class="cart-bubble--hover">
-      <image class="cart-icon" src="/assets/tabbar/cart.png" mode="aspectFit" />
+      <image class="cart-icon" src="/static/tabbar/cart.png" mode="aspectFit" />
       <text wx:if="{{cartCount > 0}}" class="cart-badge">{{cartCount}}</text>
     </view>
     <view class="cart-summary" bindtap="onOpenCart">

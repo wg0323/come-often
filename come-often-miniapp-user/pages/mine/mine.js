@@ -11,29 +11,29 @@ import { clearToken, getToken, redirectToLogin } from '../../utils/request';
 
 /** tab 与 order-list 的 Tab key 一一对应，逗号需编码后再拼进 query */
 const ORDER_ENTRIES = [
-  { key: 'all', icon: '/assets/icons/order-all.png', label: '全部订单', url: '/pages/order-list/order-list' },
-  { key: 'created', icon: '/assets/icons/order-pay.png', label: '待支付', url: '/pages/order-list/order-list?tab=CREATED' },
-  { key: 'review', icon: '/assets/icons/order-review.png', label: '待评价', url: '/pages/order-list/order-list?tab=COMPLETED' },
+  { key: 'all', icon: '/static/icons/order-all.png', label: '全部订单', url: '/pages/order-list/order-list' },
+  { key: 'created', icon: '/static/icons/order-pay.png', label: '待支付', url: '/pages/order-list/order-list?tab=CREATED' },
+  { key: 'review', icon: '/static/icons/order-review.png', label: '待评价', url: '/pages/order-list/order-list?tab=COMPLETED' },
   {
     key: 'refund',
-    icon: '/assets/icons/order-refund.png',
+    icon: '/static/icons/order-refund.png',
     label: '退款售后',
     url: '/pages/order-list/order-list?tab=REFUNDING%2CREFUNDED',
   },
 ];
 
 const SERVICE_ENTRIES = [
-  { key: 'queue', icon: '/assets/icons/queue.png', label: '排队号', url: '/pages/queue/queue' },
-  { key: 'reserve', icon: '/assets/icons/reserve-table.png', label: '预约订座', url: '/packageOther/pages/table-reserve/table-reserve' },
-  { key: 'reservation', icon: '/assets/icons/reservation.png', label: '我的预约', url: '/packageMember/pages/reservation-list/reservation-list' },
-  { key: 'store', icon: '/assets/icons/store.png', label: '门店信息', url: '/packageOther/pages/store-list/store-list' },
+  { key: 'queue', icon: '/static/icons/queue.png', label: '排队号', url: '/pages/queue/queue' },
+  { key: 'reserve', icon: '/static/icons/reserve-table.png', label: '预约订座', url: '/packageOther/pages/table-reserve/table-reserve' },
+  { key: 'reservation', icon: '/static/icons/reservation.png', label: '我的预约', url: '/packageMember/pages/reservation-list/reservation-list' },
+  { key: 'store', icon: '/static/icons/store.png', label: '门店信息', url: '/packageOther/pages/store-list/store-list' },
 ];
 
 const BENEFIT_ENTRIES = [
-  { key: 'bundle', icon: '/assets/icons/bundle.png', label: '团购套餐', url: '/pages/bundle-list/bundle-list' },
-  { key: 'verify', icon: '/assets/icons/verify.png', label: '核销记录', url: '/packageMember/pages/verify-record/verify-record' },
-  { key: 'exchange', icon: '/assets/icons/points-exchange.png', label: '积分兑菜', url: '/packageMember/pages/points-exchange/points-exchange' },
-  { key: 'balance', icon: '/assets/icons/balance.png', label: '我的储值', url: '/packageMember/pages/balance/balance' },
+  { key: 'bundle', icon: '/static/icons/bundle.png', label: '团购套餐', url: '/pages/bundle-list/bundle-list' },
+  { key: 'verify', icon: '/static/icons/verify.png', label: '核销记录', url: '/packageMember/pages/verify-record/verify-record' },
+  { key: 'exchange', icon: '/static/icons/points-exchange.png', label: '积分兑菜', url: '/packageMember/pages/points-exchange/points-exchange' },
+  { key: 'balance', icon: '/static/icons/balance.png', label: '我的储值', url: '/packageMember/pages/balance/balance' },
 ];
 
 Page({

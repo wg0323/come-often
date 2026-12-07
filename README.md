@@ -160,8 +160,8 @@ d:\MyProducts\come-often\
 │       ├── main/resources/   # application*.yml、logback-spring.xml、lua/
 │       └── test/             # 库存并发集成测试，状态机/金额/取餐码/SKU/券码/积分换算与等级判定纯逻辑测试
 ├── come-often-admin/         # Vue3 + Element Plus 商家 PC 后台
-├── come-often-miniapp/       # 微信原生小程序（顾客端）
-└── come-often-merchant/      # 微信原生小程序（商家端：工作台、订单看板、扫码核销、预约 / 桌台 / 售罄）
+├── come-often-miniapp-user/       # 微信原生小程序（顾客端）
+└── come-often-miniapp-merchant/      # 微信原生小程序（商家端：工作台、订单看板、扫码核销、预约 / 桌台 / 售罄）
 ```
 
 ## 环境要求
@@ -313,7 +313,7 @@ A: dev 默认 `comeoften.wx.mock-enabled=true`，走 `MockMiniAppClient`：小�
 A: `MerchantAuthInterceptor` 每次请求都复核 `sys_user` 的状态与微信绑定，不依赖 JWT 自然过期；`TokenStoreService` 另用 Redis 存当前有效 jti，退出登录或后台删 key 也能立即踢登。
 
 **Q: 小程序里菜品图为什么不显示？**
-A: 图片走 `GET /api/public/file?objectKey=...` 匿名只读通道。`/api/public/**` 不在三端鉴权拦截器的注册范围内，但服务端只放行 `dish/`、`banner/`、`review/` 前缀并拒绝路径穿越。先执行 `python deploy\image-pipeline\upload_images.py` 把产物传进 MinIO 桶；换域名时改 `come-often-miniapp/config/env.js` 的 `fileBaseUrl`，DB 里的 objectKey 不用动。
+A: 图片走 `GET /api/public/file?objectKey=...` 匿名只读通道。`/api/public/**` 不在三端鉴权拦截器的注册范围内，但服务端只放行 `dish/`、`banner/`、`review/` 前缀并拒绝路径穿越。先执行 `python deploy\image-pipeline\upload_images.py` 把产物传进 MinIO 桶；换域名时改 `come-often-miniapp-user/config/env.js` 的 `fileBaseUrl`，DB 里的 objectKey 不用动。
 
 **Q: 后台改了库存，顾客端多久生效？**
 A: 立即。设置备货或一键售罄在 DB 事务提交后重置 `comeoften:dish:stock:{storeId}:{dishId}:{yyyyMMdd}`，key 带 48 小时 TTL；DB 的 `remain` 是最终事实源，下单前校验直接读 DB。每日 00:10 由 `stock-rebuild` 任务按 DB 把三类库存键（菜品余量 / 券模板余量 / 时段占用）全量拉回，Redis 重启或漂移最多影响一天；要立刻纠正可调 `POST /api/admin/job/stock-rebuild/run`。
