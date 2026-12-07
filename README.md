@@ -146,22 +146,23 @@ d:\MyProducts\come-often\
 │   │   ├── migration-m13.sql # M13 增量迁移（排队号表 + 团餐券种子）
 │   │   └── migration-m14.sql # M14 增量迁移（B1 的 6 张新表 + 加列 + 菜单权限点，末尾追加 B4 的 trade_order.bundle_id）
 │   └── 菜品/                 # 菜品主数据 Excel 与图片素材
-├── come-often-server/        # Spring Boot 后端（单 Maven 模块）
-│   └── src/
-│       ├── main/java/com/comeoften/
-│       │   ├── common/       # 统一响应、错误码、全局异常；common/job 下是 @JobLock / JobResult / 切面
-│       │   ├── config/       # MyBatis-Plus / Redis / RabbitMQ / MinIO / 通知通道 / Knife4j / 拦截器注册
-│       │   ├── integration/  # 支付网关、微信 code2session、文件存储、通知通道（LOG + 订阅消息骨架）
-│       │   ├── mq/           # 拓扑常量、生产者、发布确认、监听器、本地消息表、死信与告警
-│       │   ├── job/          # 11 个兜底任务（MQ 重发 / 积分过期 / 预约未到店 / 时段滚动生成 / 库存重建 / 订单自动完成 / 券过期兜底 / 排队过号 / 沉睡打标 / 券发放规则 / 预售上下架）+ cron 接线 + 统一触发入口
-│       │   ├── security/     # 三端 JWT、认证/权限拦截器、登录上下文
-│       │   ├── module/       # auth / system / store / dish / home / cart / order / payment / coupon / points / reservation / review / stats / merchant / ops / balance / member / queue / bundle，域内按端拆 Controller
-│       │   └── service/      # 跨域公共服务（库存等）
-│       ├── main/resources/   # application*.yml、logback-spring.xml、lua/
-│       └── test/             # 库存并发集成测试，状态机/金额/取餐码/SKU/券码/积分换算与等级判定纯逻辑测试
+├── come-often-parent/        # 后端 Maven 聚合根，mvn 在此目录执行
+│   ├── pom.xml               # 父 pom：版本、依赖与注解处理器统一管理
+│   ├── come-often-common/    # 统一响应、异常、常量、枚举、工具类
+│   │   └── src/main/java/com/comeoften/common/{response,exception,constant,enums,util}
+│   ├── come-often-framework/ # 配置、安全、缓存、异常处理、任务切面与三方集成
+│   │   └── src/main/java/com/comeoften/framework/{config,security,cache,handler,job,integration,util}
+│   └── come-often-server/    # 业务模块与启动类
+│       └── src/main/java/com/comeoften/
+│           ├── ComeOftenApplication.java
+│           ├── auth / balance / bundle / cart / coupon / dish / home / member / merchant /
+│           │   order / payment / points / queue / reservation / review / stats / store / file
+│           │   # 每个业务模块内再分 controller / service / service.impl / mapper / entity / dto / vo
+│           ├── message/      # MQ 拓扑、生产者、监听器、本地消息表与死信告警
+│           └── ops/          # 定时任务（job）、任务触发（service）与运维接口（controller）
 ├── come-often-admin/         # Vue3 + Element Plus 商家 PC 后台
-├── come-often-miniapp-user/       # 微信原生小程序（顾客端）
-└── come-often-miniapp-merchant/      # 微信原生小程序（商家端：工作台、订单看板、扫码核销、预约 / 桌台 / 售罄）
+├── come-often-miniapp-user/  # 微信原生小程序（顾客端）
+└── come-often-miniapp-merchant/ # 微信原生小程序（商家端：工作台、订单看板、扫码核销、预约 / 桌台 / 售罄）
 ```
 
 ## 环境要求
@@ -283,12 +284,12 @@ python deploy\image-pipeline\process_images.py
 ## 部署指南
 
 ```powershell
-cd come-often-server
+cd come-often-parent
 mvn clean package -Dfile.encoding=UTF-8
-java -Dfile.encoding=UTF-8 -jar target/come-often-server-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod
+java -Dfile.encoding=UTF-8 -jar come-often-server/target/come-often-server-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod
 ```
 
-运行日志在 `come-often-server/logs/app.log`，按时间与大小滚动。生产环境还需 HTTPS 与已备案域名、独立部署的中间件、微信支付 V3 证书与每日对账、短信与订阅消息资质，详见开发计划第十章。
+运行日志在仓库根 `logs/app.log`（从仓库根启动）或 `come-often-parent/logs/app.log`（从父工程目录启动），按时间与大小滚动。生产环境还需 HTTPS 与已备案域名、独立部署的中间件、微信支付 V3 证书与每日对账、短信与订阅消息资质，详见开发计划第十章。
 
 中间件准备、环境变量清单、启动自检、日常运维（消息面板 / 兜底任务补跑 / 库存重建）、升级回滚与故障排查见 [docs/deployment.md](docs/deployment.md)。接口清单见 [docs/api-list.md](docs/api-list.md)，Mock 能力替换清单见 [docs/mock-replacement.md](docs/mock-replacement.md)；启动后可访问 `http://localhost:8080/doc.html` 查看 Knife4j 在线文档。
 
@@ -373,3 +374,19 @@ A: 三套口径是刻意分开的。报表现行口径是**净额**（已支付 
 
 **Q: 为什么报表按 `paid_time` 的自然日分桶，而不是取餐码用的 `biz_date`？**
 A: 取餐码的 `biz_date` 是**营业日**，用来保证「同店同营业日取餐码不重复」，跨零点仍算前一天的生意；报表是**资金口径**，一笔 23:59 支付的单应该记在支付当天，否则跨零点当天的营收会忽然变负。两者服务不同目的，刻意不统一，差异见 `deploy/init.md` 第 138 条。
+
+## 附：规范化偏差台账
+
+本轮按 `springboot-spec`、`backend-stack`、`doc-writing`、`wx-miniapp-spec` 整改后仍存在的已知偏差，均为有意保留或待单独立项，不是遗漏：
+
+| 项 | 现状 | 原因与后续 |
+| --- | --- | --- |
+| 数据库脚本位置 | 仍在 `docs/db/`，未迁到仓库根 `db/` | 本轮明确不做；`docs/` 也不在 `.gitignore` 白名单，脚本暂未纳入版本库 |
+| `docs/`、`deploy/` 未被版本控制 | `.gitignore` 白名单式忽略根目录，只放行四个代码模块 | 需补 `!/db/`、`!/docs/`、`!/deploy/` 三条后才可提交，本轮未做 |
+| `deploy/` 含运行产物 | `*.out`、`*.err`、`*.tmp.json` 与验收脚本混放 | 运行产物应移入 `logs/` 或删除，本轮未做 |
+| `docs/菜品/` | 中文目录，存菜品 Excel 与图片 | 图片素材应归 `assets/`，目录名应英文，本轮未做 |
+| `ErrorCode`、`ClientType` | 未按 `*Enum` 后缀改名 | 分别被 64 / 14 处引用，且语义为错误码与客户端类型，保留原名 |
+| `ops/job`、`message/listener` 子包 | 规范固定子包清单里没有 `job`、`listener` | 定时任务依赖各业务 Service、监听器跨域编排，均无法下沉 framework，保留为模块子包 |
+| 认证体系 | 自研三端 JWT + 三个拦截器，未引入 Spring Security | 替换涉及登录态、角色与资源归属的整体改造，需单独立项 |
+| 日志目录 | `logback-spring.xml` 用相对路径 `logs/` | 从仓库根启动落 `logs/`，从 `come-often-parent/` 启动落 `come-often-parent/logs/`，未固定路径 |
+| 核销渠道文案 | 券与订单两份 `VerifyChannel` 合并后，`ADMIN_INPUT` 文案统一为「PC 后台确认」 | 展示文案统一，落库编码未变；原券侧为「PC 后台输码」 |
