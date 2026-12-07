@@ -1,0 +1,64 @@
+package com.comeoften.points.utils;
+
+import com.comeoften.common.MaskUtils;
+import com.comeoften.common.util.BeanUtils;
+import com.comeoften.member.entity.Member;
+import com.comeoften.points.entity.MemberLevel;
+import com.comeoften.points.entity.PointsAccount;
+import com.comeoften.points.entity.PointsRecord;
+import com.comeoften.points.enums.PointsChangeTypeEnum;
+import com.comeoften.points.vo.PointsAccountVO;
+import com.comeoften.points.vo.PointsMemberVO;
+import com.comeoften.points.vo.PointsRecordVO;
+
+/**
+ * 积分域非等价映射：账户零值兜底、等级多源合并、码值翻译与手机号脱敏。
+ */
+public final class PointsAssembler {
+
+    private PointsAssembler() {
+    }
+
+    public static PointsAccountVO toAccountVO(PointsAccount account, MemberLevel level) {
+        PointsAccountVO vo = BeanUtils.toBean(account, PointsAccountVO.class);
+        if (vo == null) {
+            // 从未产生过积分流水的会员没有账户行，接口仍返回零值而非报错
+            vo = new PointsAccountVO();
+            vo.setBalance(0);
+            vo.setTotalEarned(0);
+            vo.setTotalUsed(0);
+        }
+        vo.setLevelId(level == null ? null : level.getId());
+        vo.setLevelCode(level == null ? "" : level.getLevelCode());
+        vo.setLevelName(level == null ? "" : level.getLevelName());
+        vo.setDiscountRate(level == null ? null : level.getDiscountRate());
+        return vo;
+    }
+
+    public static PointsRecordVO toRecordVO(PointsRecord record) {
+        PointsRecordVO vo = BeanUtils.toBean(record, PointsRecordVO.class);
+        PointsChangeTypeEnum type = PointsChangeTypeEnum.of(record.getChangeType());
+        vo.setChangeTypeText(type == null ? record.getChangeType() : type.getDescription());
+        return vo;
+    }
+
+    public static PointsMemberVO toMemberVO(Member member, PointsAccount account, MemberLevel level) {
+        PointsMemberVO vo = BeanUtils.toBean(account, PointsMemberVO.class);
+        if (vo == null) {
+            vo = new PointsMemberVO();
+            vo.setBalance(0);
+            vo.setTotalEarned(0);
+            vo.setTotalUsed(0);
+        }
+        if (member != null) {
+            vo.setMemberId(member.getId());
+            vo.setNickname(member.getNickname());
+            vo.setPhoneMasked(MaskUtils.maskPhone(member.getPhone()));
+        }
+        vo.setLevelId(level == null ? null : level.getId());
+        vo.setLevelCode(level == null ? "" : level.getLevelCode());
+        vo.setLevelName(level == null ? "" : level.getLevelName());
+        vo.setDiscountRate(level == null ? null : level.getDiscountRate());
+        return vo;
+    }
+}

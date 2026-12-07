@@ -1,0 +1,107 @@
+package com.comeoften.dish.utils;
+
+import com.comeoften.common.util.BeanUtils;
+import com.comeoften.dish.constant.DishConstant;
+import com.comeoften.dish.converter.DishConverter;
+import com.comeoften.dish.entity.Dish;
+import com.comeoften.dish.entity.DishCategory;
+import com.comeoften.dish.entity.DishSpec;
+import com.comeoften.dish.entity.DishSpecOption;
+import com.comeoften.dish.util.PresaleStatusResolver;
+import com.comeoften.dish.vo.DishCategoryVO;
+import com.comeoften.dish.vo.DishDetailVO;
+import com.comeoften.dish.vo.DishListVO;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
+
+/**
+ * 菜品展示对象组装。预定菜展示名、角标、定金说明与预售文案集中在此，避免散落在各 Service。
+ */
+public final class DishAssembler {
+
+    private DishAssembler() {
+    }
+
+    /**
+     * 组装列表项。同名同类型字段一行拷贝，其余为非等价映射单独赋值。
+     */
+    public static DishListVO toListVO(Dish dish, String categoryName, String listImage,
+                                      List<String> tags, boolean soldOut) {
+        DishListVO vo = BeanUtils.toBean(dish, DishListVO.class);
+        vo.setCategoryName(categoryName);
+        vo.setListImage(listImage);
+        vo.setTags(tags);
+        vo.setSoldOut(soldOut);
+        vo.setPreorder(isPreorder(dish));
+        String presaleStatus = presaleStatusOf(dish);
+        vo.setPresale(dish.getPresaleStartTime() != null);
+        vo.setPresaleStatus(presaleStatus);
+        vo.setPresaleText(PresaleStatusResolver.text(presaleStatus, dish.getPresaleStartTime()));
+        return vo;
+    }
+
+    /**
+     * 组装详情基础字段；图片、规格、加料、标签等聚合列表由调用方补齐。
+     */
+    public static DishDetailVO toDetailBase(Dish dish, String categoryName) {
+        DishDetailVO vo = BeanUtils.toBean(dish, DishDetailVO.class);
+        vo.setCategoryName(categoryName);
+        boolean preorder = isPreorder(dish);
+        vo.setPreorder(preorder);
+        vo.setPreorderHours(preorder ? DishConstant.PREORDER_HOURS : 0);
+        vo.setPreorderBadge(preorder ? DishConstant.PREORDER_BADGE : "");
+        vo.setPreorderNote(preorder ? DishConstant.PREORDER_NOTE : "");
+        vo.setDepositAmount(preorder ? DishConstant.PREORDER_DEPOSIT : BigDecimal.ZERO);
+        vo.setOnlyDineIn(preorder);
+        String presaleStatus = presaleStatusOf(dish);
+        vo.setPresale(dish.getPresaleStartTime() != null);
+        vo.setPresaleStatus(presaleStatus);
+        vo.setPresaleText(PresaleStatusResolver.text(presaleStatus, dish.getPresaleStartTime()));
+        return vo;
+    }
+
+    /**
+     * 分类 VO。顾客端把「预定」显示为「需提前预定」。
+     */
+    public static DishCategoryVO toCategoryVO(DishCategory category, long dishCount, boolean forApp) {
+        DishCategoryVO vo = new DishCategoryVO();
+        vo.setId(category.getId());
+        vo.setStorageName(category.getCategoryName());
+        boolean preorder = DishConstant.PREORDER_CATEGORY_STORAGE.equals(category.getCategoryName());
+        vo.setPreorder(preorder);
+        vo.setCategoryName(forApp && preorder
+                ? DishConstant.PREORDER_CATEGORY_DISPLAY : category.getCategoryName());
+        vo.setSort(category.getSort());
+        vo.setDishCount(dishCount);
+        return vo;
+    }
+
+    public static String displayCategoryName(String storageName) {
+        return DishConstant.PREORDER_CATEGORY_STORAGE.equals(storageName)
+                ? DishConstant.PREORDER_CATEGORY_DISPLAY : storageName;
+    }
+
+    public static DishDetailVO.SpecGroupVO toSpecGroupVO(DishSpec spec, List<DishSpecOption> options) {
+        DishDetailVO.SpecGroupVO vo = BeanUtils.toBean(spec, DishDetailVO.SpecGroupVO.class);
+        vo.setRequired(Objects.equals(spec.getIsRequired(), DishConstant.YES));
+        vo.setOptions(options.stream().map(DishConverter.INSTANCE::toSpecOptionVO).collect(Collectors.toList()));
+        return vo;
+    }
+
+    public static boolean isPreorder(Dish dish) {
+        return Objects.equals(dish.getIsPreorder(), DishConstant.YES);
+    }
+
+    public static boolean isOnShelf(Dish dish) {
+        return Objects.equals(dish.getStatus(), DishConstant.STATUS_ON_SHELF);
+    }
+
+    private static String presaleStatusOf(Dish dish) {
+        return PresaleStatusResolver.resolve(dish.getPresaleStartTime(),
+                dish.getPresaleEndTime(), LocalDateTime.now());
+    }
+}

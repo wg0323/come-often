@@ -1,0 +1,76 @@
+package com.comeoften.dish.utils;
+
+import com.comeoften.dish.entity.Dish;
+import com.comeoften.dish.entity.DishCategory;
+import com.comeoften.dish.constant.DishConstant;
+import com.comeoften.dish.vo.DishCategoryVO;
+import com.comeoften.dish.vo.DishDetailVO;
+import org.junit.jupiter.api.Test;
+
+import java.math.BigDecimal;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * 预定菜展示规则与上下架判定的纯逻辑测试。
+ */
+class DishAssemblerTest {
+
+    @Test
+    void should_fill_badge_and_deposit_when_dish_is_preorder() {
+        Dish dish = buildDish();
+        dish.setIsPreorder(DishConstant.YES);
+        DishDetailVO vo = DishAssembler.toDetailBase(dish, DishConstant.PREORDER_CATEGORY_DISPLAY);
+        assertThat(vo.getPreorder()).isTrue();
+        assertThat(vo.getPreorderBadge()).isEqualTo("需提前 1 天预定");
+        assertThat(vo.getPreorderNote()).contains("200 元定金").contains("定金不退").contains("仅限到店用餐");
+        assertThat(vo.getDepositAmount()).isEqualByComparingTo("200.00");
+        assertThat(vo.getPreorderHours()).isEqualTo(DishConstant.PREORDER_HOURS);
+        assertThat(vo.getOnlyDineIn()).isTrue();
+    }
+
+    @Test
+    void should_hide_preorder_marks_when_dish_is_normal() {
+        Dish dish = buildDish();
+        DishDetailVO vo = DishAssembler.toDetailBase(dish, "家常");
+        assertThat(vo.getPreorder()).isFalse();
+        assertThat(vo.getPreorderBadge()).isEmpty();
+        assertThat(vo.getDepositAmount()).isEqualByComparingTo("0");
+        assertThat(vo.getOnlyDineIn()).isFalse();
+    }
+
+    @Test
+    void should_map_preorder_category_to_customer_display_name() {
+        DishCategory category = new DishCategory();
+        category.setId(103L);
+        category.setCategoryName(DishConstant.PREORDER_CATEGORY_STORAGE);
+        category.setSort(3);
+        DishCategoryVO app = DishAssembler.toCategoryVO(category, 3L, true);
+        DishCategoryVO admin = DishAssembler.toCategoryVO(category, 3L, false);
+        assertThat(app.getCategoryName()).isEqualTo("需提前预定");
+        assertThat(app.getStorageName()).isEqualTo("预定");
+        assertThat(app.getPreorder()).isTrue();
+        assertThat(admin.getCategoryName()).isEqualTo("预定");
+    }
+
+    @Test
+    void should_tell_on_shelf_only_when_status_is_one() {
+        Dish dish = buildDish();
+        dish.setStatus(DishConstant.STATUS_OFF_SHELF);
+        assertThat(DishAssembler.isOnShelf(dish)).isFalse();
+        dish.setStatus(DishConstant.STATUS_ON_SHELF);
+        assertThat(DishAssembler.isOnShelf(dish)).isTrue();
+    }
+
+    private Dish buildDish() {
+        Dish dish = new Dish();
+        dish.setId(1003L);
+        dish.setStoreId(1L);
+        dish.setCategoryId(103L);
+        dish.setDishName("油爆双脆");
+        dish.setPrice(new BigDecimal("238.00"));
+        dish.setStatus(DishConstant.STATUS_ON_SHELF);
+        dish.setIsPreorder(DishConstant.NO);
+        return dish;
+    }
+}
