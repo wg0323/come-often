@@ -19,7 +19,7 @@ import com.comeoften.module.order.entity.TradeOrder;
 import com.comeoften.module.payment.mapper.PaymentRecordMapper;
 import com.comeoften.module.order.mapper.TradeOrderMapper;
 import com.comeoften.module.order.service.OrderService;
-import com.comeoften.module.payment.converter.RefundConverter;
+import com.comeoften.module.payment.utils.RefundAssembler;
 import com.comeoften.module.payment.dto.RefundApplyDTO;
 import com.comeoften.module.payment.dto.RefundAuditDTO;
 import com.comeoften.module.payment.entity.RefundRecord;
@@ -150,7 +150,7 @@ public class RefundServiceImpl implements RefundService {
         if (record == null) {
             throw new BizException(ErrorCode.REFUND_RECORD_NOT_FOUND);
         }
-        return RefundConverter.toVO(record, order);
+        return RefundAssembler.toVO(record, order);
     }
 
     @Override
@@ -163,7 +163,7 @@ public class RefundServiceImpl implements RefundService {
                 .collect(Collectors.toMap(TradeOrder::getId, Function.identity(), (left, right) -> left));
         Map<Long, TradeOrder> finalOrders = orders;
         List<RefundVO> records = page.getRecords().stream()
-                .map(record -> RefundConverter.toVO(record, finalOrders.get(record.getOrderId())))
+                .map(record -> RefundAssembler.toVO(record, finalOrders.get(record.getOrderId())))
                 .collect(Collectors.toList());
         return PageResult.of(page.getTotal(), page.getCurrent(), page.getSize(), records);
     }
@@ -310,7 +310,7 @@ public class RefundServiceImpl implements RefundService {
     }
 
     private RefundVO toVO(RefundRecord record) {
-        return RefundConverter.toVO(record, tradeOrderMapper.selectById(record.getOrderId()));
+        return RefundAssembler.toVO(record, tradeOrderMapper.selectById(record.getOrderId()));
     }
 
     private static boolean hasDeposit(TradeOrder order) {

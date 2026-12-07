@@ -12,7 +12,7 @@ import com.comeoften.integration.pay.model.PrepayResult;
 import com.comeoften.module.order.enums.OperatorTypeEnum;
 import com.comeoften.module.order.enums.OrderStatusEnum;
 import com.comeoften.module.order.constant.OrderStatusTransition;
-import com.comeoften.module.order.converter.OrderConverter;
+import com.comeoften.module.order.utils.OrderAssembler;
 import com.comeoften.module.order.dto.OrderPayDTO;
 import com.comeoften.module.order.entity.OrderItem;
 import com.comeoften.module.order.entity.OrderStatusLog;
@@ -291,7 +291,7 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     private OrderVO toVO(TradeOrder order) {
-        return OrderConverter.toVO(order,
+        return OrderAssembler.toVO(order,
                 orderItemMapper.selectList(new LambdaQueryWrapper<OrderItem>()
                         .eq(OrderItem::getOrderId, order.getId())
                         .orderByAsc(OrderItem::getCreateTime)),

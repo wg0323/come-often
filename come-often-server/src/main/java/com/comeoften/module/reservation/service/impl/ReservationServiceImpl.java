@@ -16,7 +16,7 @@ import com.comeoften.module.reservation.enums.ReservationRoomTypeEnum;
 import com.comeoften.module.reservation.enums.ReservationStatusEnum;
 import com.comeoften.module.reservation.constant.ReservationStatusTransition;
 import com.comeoften.module.reservation.enums.ReservationTableTypeEnum;
-import com.comeoften.module.reservation.converter.ReservationConverter;
+import com.comeoften.module.reservation.utils.ReservationAssembler;
 import com.comeoften.module.reservation.dto.ReservationCheckinDTO;
 import com.comeoften.module.reservation.dto.ReservationCreateDTO;
 import com.comeoften.module.reservation.dto.ReservationRescheduleDTO;
@@ -176,7 +176,7 @@ public class ReservationServiceImpl implements ReservationService {
         return reservationSlotService.listByDate(storeId, date).stream()
                 .filter(slot -> includePast || !today
                         || LocalTime.parse(slot.getTimeSlot(), TIME_FORMATTER).isAfter(nowTime))
-                .map(ReservationConverter::toSlotVO)
+                .map(ReservationAssembler::toSlotVO)
                 .collect(Collectors.toList());
     }
 
@@ -200,7 +200,7 @@ public class ReservationServiceImpl implements ReservationService {
                 .stream()
                 .filter(table -> !occupiedIds.contains(table.getId()))
                 .filter(table -> peopleCount == null || table.getCapacity() >= peopleCount)
-                .map(ReservationConverter::toRoomVO)
+                .map(ReservationAssembler::toRoomVO)
                 .collect(Collectors.toList());
     }
 
@@ -304,7 +304,7 @@ public class ReservationServiceImpl implements ReservationService {
         if (!ReservationStatusEnum.active(entity.getStatus())) {
             throw new BizException(ErrorCode.RESERVATION_STATUS_INVALID);
         }
-        LocalDateTime reserveAt = ReservationConverter.reserveAt(entity);
+        LocalDateTime reserveAt = ReservationAssembler.reserveAt(entity);
         LocalDateTime now = LocalDateTime.now();
         long cancelLimitHours = reservationProperties.getCancelLimitHours();
         if (reserveAt == null || !now.isBefore(reserveAt.minusHours(cancelLimitHours))) {
@@ -371,7 +371,7 @@ public class ReservationServiceImpl implements ReservationService {
         vo.setCodeContent(ReservationConstant.CODE_PREFIX + code);
         vo.setSecondsRemaining(DynamicCodeSigner.secondsRemaining(epochSecond,
                 ReservationConstant.TIME_WINDOW_SECONDS));
-        vo.setReserveAt(ReservationConverter.reserveAt(entity));
+        vo.setReserveAt(ReservationAssembler.reserveAt(entity));
         vo.setStatusText(ReservationStatusEnum.describe(entity.getStatus()));
         return vo;
     }
@@ -591,7 +591,7 @@ public class ReservationServiceImpl implements ReservationService {
         vo.setDate(date.format(DATE_FORMATTER));
         vo.setTables(items);
         vo.setSlots(reservationSlotService.listByDate(storeId, date).stream()
-                .map(ReservationConverter::toSlotVO).collect(Collectors.toList()));
+                .map(ReservationAssembler::toSlotVO).collect(Collectors.toList()));
         Map<Long, Member> members = loadMembers(reservations);
         String storeName = storeName(reservations);
         vo.setReservations(reservations.stream()
@@ -609,7 +609,7 @@ public class ReservationServiceImpl implements ReservationService {
             log.info("超时消息对应的预约不存在，已忽略: reserveNo={}", reserveNo);
             return false;
         }
-        LocalDateTime reserveAt = ReservationConverter.reserveAt(entity);
+        LocalDateTime reserveAt = ReservationAssembler.reserveAt(entity);
         if (reserveAt == null || toMillis(reserveAt) != expectedReserveAtMillis) {
             // 改期后旧延迟消息必然到点，按预约时刻不一致直接丢弃
             log.info("预约已改期，旧超时消息丢弃: reserveNo={}", reserveNo);
@@ -639,7 +639,7 @@ public class ReservationServiceImpl implements ReservationService {
         if (entity == null || !ReservationStatusEnum.active(entity.getStatus())) {
             return false;
         }
-        LocalDateTime reserveAt = ReservationConverter.reserveAt(entity);
+        LocalDateTime reserveAt = ReservationAssembler.reserveAt(entity);
         return reserveAt != null && toMillis(reserveAt) == expectedReserveAtMillis;
     }
 
@@ -647,7 +647,7 @@ public class ReservationServiceImpl implements ReservationService {
     public void sendProbe(Long storeId, String reserveNo, String kind, long delaySeconds) {
         Reservation entity = requireStore(storeId, reserveNo);
         long bounded = Math.max(1L, Math.min(delaySeconds, PROBE_MAX_DELAY_SECONDS));
-        LocalDateTime reserveAt = ReservationConverter.reserveAt(entity);
+        LocalDateTime reserveAt = ReservationAssembler.reserveAt(entity);
         if (reserveAt == null) {
             throw new BizException(ErrorCode.RESERVATION_TIME_INVALID);
         }
@@ -760,7 +760,7 @@ public class ReservationServiceImpl implements ReservationService {
         return reservationStatusLogMapper.selectList(new LambdaQueryWrapper<ReservationStatusLog>()
                         .eq(ReservationStatusLog::getReservationId, reservationId)
                         .orderByAsc(ReservationStatusLog::getCreateTime))
-                .stream().map(ReservationConverter::toLogVO).collect(Collectors.toList());
+                .stream().map(ReservationAssembler::toLogVO).collect(Collectors.toList());
     }
 
     private Reservation requireOwned(Long memberId, String reserveNo) {
@@ -876,7 +876,7 @@ public class ReservationServiceImpl implements ReservationService {
     }
 
     private ReservationVO toVO(Reservation entity, Member member, LocalDateTime now, String storeName) {
-        return ReservationConverter.toVO(entity, storeName, member,
+        return ReservationAssembler.toVO(entity, storeName, member,
                 reservationProperties.getCancelLimitHours(), now);
     }
 

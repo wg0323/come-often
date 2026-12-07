@@ -3,7 +3,7 @@ package com.comeoften.module.stats.service.impl;
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
 import com.comeoften.module.stats.enums.StatsGranularityEnum;
-import com.comeoften.module.stats.converter.StatsConverter;
+import com.comeoften.module.stats.utils.StatsAssembler;
 import com.comeoften.module.stats.mapper.StatsMapper;
 import com.comeoften.module.stats.service.StatsService;
 import com.comeoften.module.stats.util.StatsAmountUtils;
@@ -73,7 +73,7 @@ public class StatsServiceImpl implements StatsService {
         vo.setUpdatedAt(LocalDateTime.now().format(TIMESTAMP_FORMATTER));
         vo.setSummary(buildSummary(paidRows, refundRows));
         vo.setReservations(buildReservationDay(storeId, today));
-        vo.setHotDishes(StatsConverter.toHotDishVOs(statsMapper.hotDish(storeId,
+        vo.setHotDishes(StatsAssembler.toHotDishVOs(statsMapper.hotDish(storeId,
                 range.fromInclusive(), range.toExclusive(), DASHBOARD_HOT_DISH_TOP_N)));
         log.debug("经营看板查询完成: storeId={}, statDate={}, orderCount={}",
                 storeId, today, vo.getSummary().getOrderCount());
@@ -99,8 +99,8 @@ public class StatsServiceImpl implements StatsService {
         vo.setRange(buildRangeVO(range, resolved, limit));
         vo.setSummary(buildSummary(paidRows, refundRows));
         vo.setTrend(StatsTrendAggregator.aggregate(paidRows, refundRows, range, resolved));
-        vo.setHotDishes(StatsConverter.toHotDishVOs(statsMapper.hotDish(storeId, from, to, limit)));
-        vo.setCouponRoi(StatsConverter.toCouponRoiVOs(statsMapper.couponRoi(storeId, from, to)));
+        vo.setHotDishes(StatsAssembler.toHotDishVOs(statsMapper.hotDish(storeId, from, to, limit)));
+        vo.setCouponRoi(StatsAssembler.toCouponRoiVOs(statsMapper.couponRoi(storeId, from, to)));
         vo.setMember(buildMember(storeId, from, to, limit));
         log.debug("数据报表查询完成: storeId={}, range={}~{}", storeId, range.getStartDate(),
                 range.getEndDate());
@@ -122,7 +122,7 @@ public class StatsServiceImpl implements StatsService {
         for (StatsDailyRefundDTO row : refundRows) {
             refund = refund.add(StatsAmountUtils.zeroIfNull(row.getRefundAmount()));
         }
-        return StatsConverter.toSummary(paid, refund, orderCount);
+        return StatsAssembler.toSummary(paid, refund, orderCount);
     }
 
     private StatsMemberVO buildMember(Long storeId, LocalDateTime from, LocalDateTime to, int topN) {
@@ -140,7 +140,7 @@ public class StatsServiceImpl implements StatsService {
         vo.setRetentionCohortSize(cohortSize);
         vo.setRetentionCount(retainedCount);
         vo.setRetentionRate(StatsAmountUtils.percent(retainedCount, cohortSize));
-        vo.setHighValueUsers(StatsConverter.toHighValueMemberVOs(
+        vo.setHighValueUsers(StatsAssembler.toHighValueMemberVOs(
                 statsMapper.highValueMember(storeId, from, to, topN)));
         return vo;
     }

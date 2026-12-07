@@ -1,5 +1,7 @@
 package com.comeoften.module.points.service.impl;
 
+import com.comeoften.module.points.utils.PointsAssembler;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -84,7 +86,7 @@ public class PointsAdminServiceImpl implements PointsAdminService {
         Map<Long, List<String>> tagMap = memberTagService.tagNamesOf(memberIds);
         List<PointsMemberVO> records = members.stream()
                 .map(member -> {
-                    PointsMemberVO vo = PointsConverter.toMemberVO(member,
+                    PointsMemberVO vo = PointsAssembler.toMemberVO(member,
                             accountMap.get(member.getId()), levelMap.get(member.getLevelId()));
                     vo.setTags(tagMap.getOrDefault(member.getId(), Collections.emptyList()));
                     return vo;
@@ -100,7 +102,7 @@ public class PointsAdminServiceImpl implements PointsAdminService {
                         .eq(memberId != null, PointsRecord::getMemberId, memberId)
                         .orderByDesc(PointsRecord::getCreateTime));
         List<PointsRecordVO> records = page.getRecords().stream()
-                .map(PointsConverter::toRecordVO).collect(Collectors.toList());
+                .map(PointsAssembler::toRecordVO).collect(Collectors.toList());
         return PageResult.of(page.getTotal(), page.getCurrent(), page.getSize(), records);
     }
 

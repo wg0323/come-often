@@ -1,4 +1,4 @@
-package com.comeoften.module.bundle.converter;
+package com.comeoften.module.bundle.utils;
 
 import com.comeoften.module.bundle.enums.BundleStatusEnum;
 import com.comeoften.module.bundle.entity.GroupBundle;
@@ -13,9 +13,9 @@ import java.util.stream.Collectors;
 /**
  * 套餐实体转展示对象。列表与详情共用，避免两端各拼一份字段。
  */
-public final class BundleConverter {
+public final class BundleAssembler {
 
-    private BundleConverter() {
+    private BundleAssembler() {
     }
 
     public static BundleVO toVO(GroupBundle bundle, List<GroupBundleItem> items) {
@@ -32,7 +32,7 @@ public final class BundleConverter {
         vo.setStatusText(status == null ? "" : status.getDescription());
         vo.setCreateTime(bundle.getCreateTime());
         vo.setItems(items == null || items.isEmpty() ? Collections.emptyList()
-                : items.stream().map(BundleConverter::toItemVO).collect(Collectors.toList()));
+                : items.stream().map(BundleAssembler::toItemVO).collect(Collectors.toList()));
         return vo;
     }
 

@@ -1,4 +1,4 @@
-package com.comeoften.module.stats.converter;
+package com.comeoften.module.stats.utils;
 
 import com.comeoften.common.MaskUtils;
 import com.comeoften.module.coupon.enums.CouponTypeEnum;
@@ -25,12 +25,12 @@ import java.util.List;
  * 报表聚合行 → VO。存在非等价映射（排名、脱敏、净额、比率），统一收在这里，
  * 页面与服务都不重复算。
  */
-public final class StatsConverter {
+public final class StatsAssembler {
 
     private static final DateTimeFormatter EXPORT_TIMESTAMP_FORMATTER =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-    private StatsConverter() {
+    private StatsAssembler() {
     }
 
     public static StatsSummaryVO toSummary(BigDecimal paidAmount, BigDecimal refundAmount, long orderCount) {

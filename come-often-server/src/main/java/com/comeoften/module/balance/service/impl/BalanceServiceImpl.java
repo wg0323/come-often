@@ -9,7 +9,7 @@ import com.comeoften.common.PageResult;
 import com.comeoften.config.BalanceProperties;
 import com.comeoften.module.balance.constant.BalanceBizType;
 import com.comeoften.module.balance.constant.BalanceChangeType;
-import com.comeoften.module.balance.converter.BalanceConverter;
+import com.comeoften.module.balance.utils.BalanceAssembler;
 import com.comeoften.module.balance.dto.BalanceRechargeDTO;
 import com.comeoften.module.balance.entity.BalanceRecord;
 import com.comeoften.module.balance.entity.MemberBalance;
@@ -70,7 +70,7 @@ public class BalanceServiceImpl implements BalanceService {
 
     @Override
     public BalanceAccountVO account(Long memberId) {
-        return BalanceConverter.toAccountVO(memberBalanceMapper.selectByMemberId(memberId),
+        return BalanceAssembler.toAccountVO(memberBalanceMapper.selectByMemberId(memberId),
                 balanceProperties);
     }
 
@@ -123,14 +123,14 @@ public class BalanceServiceImpl implements BalanceService {
                         .eq(BalanceRecord::getMemberId, memberId)
                         .orderByDesc(BalanceRecord::getCreateTime));
         List<BalanceRecordVO> records = result.getRecords().stream()
-                .map(BalanceConverter::toRecordVO).collect(Collectors.toList());
+                .map(BalanceAssembler::toRecordVO).collect(Collectors.toList());
         return PageResult.of(result.getTotal(), result.getCurrent(), result.getSize(), records);
     }
 
     @Override
     public BigDecimal availableOf(Long memberId) {
         MemberBalance account = memberBalanceMapper.selectByMemberId(memberId);
-        return account == null ? zero() : BalanceConverter.amount(account.getBalance());
+        return account == null ? zero() : BalanceAssembler.amount(account.getBalance());
     }
 
     @Override
@@ -139,7 +139,7 @@ public class BalanceServiceImpl implements BalanceService {
         if (memberId == null || orderNo == null || amount == null || amount.signum() <= 0) {
             return zero();
         }
-        BigDecimal value = BalanceConverter.amount(amount);
+        BigDecimal value = BalanceAssembler.amount(amount);
         String bizId = BalanceBizConstant.orderDeduct(orderNo);
         if (balanceRecordMapper.countByBiz(memberId, BalanceBizType.ORDER, bizId) > 0) {
             log.info("订单余额抵扣已存在，跳过重复扣减: orderNo={}", orderNo);
@@ -173,7 +173,7 @@ public class BalanceServiceImpl implements BalanceService {
         if (balanceRecordMapper.countByBiz(memberId, BalanceBizType.ORDER, rollbackBizId) > 0) {
             return;
         }
-        BigDecimal amount = BalanceConverter.amount(deduct.getChangeAmount()).abs();
+        BigDecimal amount = BalanceAssembler.amount(deduct.getChangeAmount()).abs();
         if (amount.signum() <= 0) {
             return;
         }
@@ -197,7 +197,7 @@ public class BalanceServiceImpl implements BalanceService {
             log.info("订单余额退款已存在，跳过重复退回: orderNo={}", orderNo);
             return;
         }
-        BigDecimal amount = BalanceConverter.amount(orderBalanceAmount);
+        BigDecimal amount = BalanceAssembler.amount(orderBalanceAmount);
         ensureAccount(memberId);
         if (memberBalanceMapper.restore(memberId, amount) == 0) {
             throw new BizException(ErrorCode.BALANCE_ACCOUNT_NOT_FOUND);
@@ -248,7 +248,7 @@ public class BalanceServiceImpl implements BalanceService {
 
     private BigDecimal balanceOf(Long memberId) {
         MemberBalance account = memberBalanceMapper.selectByMemberId(memberId);
-        return account == null ? zero() : BalanceConverter.amount(account.getBalance());
+        return account == null ? zero() : BalanceAssembler.amount(account.getBalance());
     }
 
     private void insertRecord(Long memberId, String changeType, BigDecimal changeAmount,
@@ -256,8 +256,8 @@ public class BalanceServiceImpl implements BalanceService {
         BalanceRecord record = new BalanceRecord();
         record.setMemberId(memberId);
         record.setChangeType(changeType);
-        record.setChangeAmount(BalanceConverter.amount(changeAmount));
-        record.setBalanceAfter(BalanceConverter.amount(balanceAfter));
+        record.setChangeAmount(BalanceAssembler.amount(changeAmount));
+        record.setBalanceAfter(BalanceAssembler.amount(balanceAfter));
         record.setBizType(bizType);
         record.setBizId(bizId);
         record.setRemark(remark);

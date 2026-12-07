@@ -11,7 +11,7 @@ import com.comeoften.common.PageResult;
 import com.comeoften.module.member.entity.Member;
 import com.comeoften.module.member.mapper.MemberMapper;
 import com.comeoften.module.queue.enums.QueueTicketStatusEnum;
-import com.comeoften.module.queue.converter.QueueTicketConverter;
+import com.comeoften.module.queue.utils.QueueTicketAssembler;
 import com.comeoften.module.queue.entity.QueueTicket;
 import com.comeoften.module.queue.mapper.QueueTicketMapper;
 import com.comeoften.module.queue.service.QueueTicketService;
@@ -114,7 +114,7 @@ public class QueueTicketServiceImpl implements QueueTicketService {
                 queueTicketMapper.insert(ticket);
                 log.info("顾客取号成功: storeId={}, memberId={}, ticketNo={}, partySize={}",
                         storeId, memberId, ticket.getTicketNo(), partySize);
-                return QueueTicketConverter.toVO(ticket, waitingCount(ticket), "");
+                return QueueTicketAssembler.toVO(ticket, waitingCount(ticket), "");
             } catch (DuplicateKeyException exception) {
                 log.warn("排队号冲突，重新生成: storeId={}, ticketNo={}", storeId, ticket.getTicketNo(), exception);
             }
@@ -131,7 +131,7 @@ public class QueueTicketServiceImpl implements QueueTicketService {
                 .in(QueueTicket::getStatus, ACTIVE_STATUS)
                 .orderByDesc(QueueTicket::getId)
                 .last("LIMIT 1"));
-        return ticket == null ? null : QueueTicketConverter.toVO(ticket, waitingCount(ticket), "");
+        return ticket == null ? null : QueueTicketAssembler.toVO(ticket, waitingCount(ticket), "");
     }
 
     @Override
@@ -149,7 +149,7 @@ public class QueueTicketServiceImpl implements QueueTicketService {
             throw new BizException(ErrorCode.QUEUE_TICKET_STATUS_INVALID);
         }
         ticket.setStatus(STATUS_CANCELLED);
-        return QueueTicketConverter.toVO(ticket, 0L, "");
+        return QueueTicketAssembler.toVO(ticket, 0L, "");
     }
 
     @Override
@@ -165,7 +165,7 @@ public class QueueTicketServiceImpl implements QueueTicketService {
                         .orderByAsc(QueueTicket::getId));
         Map<Long, String> phones = loadPhones(result.getRecords());
         List<QueueTicketVO> records = result.getRecords().stream()
-                .map(ticket -> QueueTicketConverter.toVO(ticket, waitingCount(ticket),
+                .map(ticket -> QueueTicketAssembler.toVO(ticket, waitingCount(ticket),
                         phones.get(ticket.getMemberId())))
                 .collect(Collectors.toList());
         return PageResult.of(result.getTotal(), result.getCurrent(), result.getSize(), records);
@@ -233,7 +233,7 @@ public class QueueTicketServiceImpl implements QueueTicketService {
 
     private QueueTicketVO reload(Long storeId, String ticketNo) {
         QueueTicket ticket = requireTicket(storeId, ticketNo);
-        return QueueTicketConverter.toVO(ticket, waitingCount(ticket), "");
+        return QueueTicketAssembler.toVO(ticket, waitingCount(ticket), "");
     }
 
     private String nextTicketNo(Long storeId, LocalDate date, int offset) {

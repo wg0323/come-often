@@ -58,7 +58,7 @@ public class PermissionServiceImpl implements PermissionService {
                 .filter(menu -> menu.getMenuType() != MENU_TYPE_BUTTON)
                 .filter(menu -> StringUtils.hasText(menu.getPath()))
                 .sorted(Comparator.comparing(SysMenu::getSort))
-                .map(AuthConverter::toMenuVO)
+                .map(AuthConverter.INSTANCE::toMenuVO)
                 .collect(Collectors.toList());
     }
 

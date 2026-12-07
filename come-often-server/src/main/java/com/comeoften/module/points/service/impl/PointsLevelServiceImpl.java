@@ -73,11 +73,11 @@ public class PointsLevelServiceImpl implements PointsLevelService {
         MemberLevel next = resolveNext(current, levels);
 
         MemberLevelOverviewVO vo = new MemberLevelOverviewVO();
-        vo.setLevels(levels.stream().map(PointsConverter::toLevelVO).collect(Collectors.toList()));
-        vo.setCurrentLevel(current == null ? null : PointsConverter.toLevelVO(current));
+        vo.setLevels(levels.stream().map(PointsConverter.INSTANCE::toLevelVO).collect(Collectors.toList()));
+        vo.setCurrentLevel(current == null ? null : PointsConverter.INSTANCE.toLevelVO(current));
         vo.setAnnualAmount(annualAmount);
         vo.setTotalEarned(totalEarned);
-        vo.setNextLevel(next == null ? null : PointsConverter.toLevelVO(next));
+        vo.setNextLevel(next == null ? null : PointsConverter.INSTANCE.toLevelVO(next));
         vo.setGapAmount(next == null ? ZERO_AMOUNT : gapAmount(next, annualAmount));
         vo.setGapPoints(next == null ? 0 : Math.max(0, next.getMinPoints() - totalEarned));
         return vo;
@@ -112,12 +112,12 @@ public class PointsLevelServiceImpl implements PointsLevelService {
         }
         log.info("会员等级已升级: memberId={}, from={}, to={}", memberId,
                 current == null ? "NONE" : current.getLevelCode(), target.getLevelCode());
-        return PointsConverter.toLevelVO(target);
+        return PointsConverter.INSTANCE.toLevelVO(target);
     }
 
     @Override
     public List<MemberLevelVO> listLevels() {
-        return loadLevels().stream().map(PointsConverter::toLevelVO).collect(Collectors.toList());
+        return loadLevels().stream().map(PointsConverter.INSTANCE::toLevelVO).collect(Collectors.toList());
     }
 
     @Override
@@ -140,7 +140,7 @@ public class PointsLevelServiceImpl implements PointsLevelService {
         memberLevelMapper.updateById(level);
         log.info("会员等级配置已更新: levelCode={}, minAmount={}, minPoints={}, discountRate={}",
                 level.getLevelCode(), level.getMinAmount(), level.getMinPoints(), level.getDiscountRate());
-        return PointsConverter.toLevelVO(level);
+        return PointsConverter.INSTANCE.toLevelVO(level);
     }
 
     // ------------------------------------------------------------------ 私有逻辑

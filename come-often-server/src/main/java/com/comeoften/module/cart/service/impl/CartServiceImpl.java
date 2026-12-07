@@ -1,5 +1,7 @@
 package com.comeoften.module.cart.service.impl;
 
+import com.comeoften.module.dish.utils.DishAssembler;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
@@ -171,7 +173,7 @@ public class CartServiceImpl implements CartService {
         row.setSpecDesc(describeOptions(specIds));
         row.setAddonDesc(describeAddons(addonIds));
         row.setQuantity(item.getQuantity());
-        row.setPreorder(dish != null && DishConverter.isPreorder(dish));
+        row.setPreorder(dish != null && DishAssembler.isPreorder(dish));
         row.setInvalid(Boolean.FALSE);
         row.setInvalidReason("");
         row.setUnitPrice(BigDecimal.ZERO);

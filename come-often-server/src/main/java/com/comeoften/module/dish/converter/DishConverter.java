@@ -1,123 +1,23 @@
 package com.comeoften.module.dish.converter;
 
-import com.comeoften.common.util.BeanUtils;
-import com.comeoften.module.dish.entity.Dish;
 import com.comeoften.module.dish.entity.DishAddon;
-import com.comeoften.module.dish.entity.DishCategory;
 import com.comeoften.module.dish.entity.DishImage;
-import com.comeoften.module.dish.entity.DishSpec;
 import com.comeoften.module.dish.entity.DishSpecOption;
-import com.comeoften.module.dish.constant.DishConstant;
-import com.comeoften.module.dish.util.PresaleStatusResolver;
-import com.comeoften.module.dish.vo.DishCategoryVO;
 import com.comeoften.module.dish.vo.DishDetailVO;
-import com.comeoften.module.dish.vo.DishListVO;
-
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Objects;
-import java.util.stream.Collectors;
+import org.mapstruct.Mapper;
+import org.mapstruct.factory.Mappers;
 
 /**
- * 菜品对象转换。预定菜的展示名映射、角标与定金说明集中在此，避免散落在各 Service。
+ * 菜品同名字段的等价映射。派生字段与规则判断见 DishAssembler。
  */
-public final class DishConverter {
+@Mapper
+public interface DishConverter {
 
-    private DishConverter() {
-    }
+    DishConverter INSTANCE = Mappers.getMapper(DishConverter.class);
 
-    /**
-     * 组装列表项。同名同类型字段一行拷贝，其余为非等价映射单独赋值。
-     */
-    public static DishListVO toListVO(Dish dish, String categoryName, String listImage,
-                                      List<String> tags, boolean soldOut) {
-        DishListVO vo = BeanUtils.toBean(dish, DishListVO.class);
-        vo.setCategoryName(categoryName);
-        vo.setListImage(listImage);
-        vo.setTags(tags);
-        vo.setSoldOut(soldOut);
-        vo.setPreorder(isPreorder(dish));
-        String presaleStatus = presaleStatusOf(dish);
-        vo.setPresale(dish.getPresaleStartTime() != null);
-        vo.setPresaleStatus(presaleStatus);
-        vo.setPresaleText(PresaleStatusResolver.text(presaleStatus, dish.getPresaleStartTime()));
-        return vo;
-    }
+    DishDetailVO.ImageVO toImageVO(DishImage image);
 
-    /**
-     * 组装详情基础字段；图片、规格、加料、标签等聚合列表由调用方补齐。
-     */
-    public static DishDetailVO toDetailBase(Dish dish, String categoryName) {
-        DishDetailVO vo = BeanUtils.toBean(dish, DishDetailVO.class);
-        vo.setCategoryName(categoryName);
-        boolean preorder = isPreorder(dish);
-        vo.setPreorder(preorder);
-        vo.setPreorderHours(preorder ? DishConstant.PREORDER_HOURS : 0);
-        vo.setPreorderBadge(preorder ? DishConstant.PREORDER_BADGE : "");
-        vo.setPreorderNote(preorder ? DishConstant.PREORDER_NOTE : "");
-        vo.setDepositAmount(preorder ? DishConstant.PREORDER_DEPOSIT : BigDecimal.ZERO);
-        vo.setOnlyDineIn(preorder);
-        String presaleStatus = presaleStatusOf(dish);
-        vo.setPresale(dish.getPresaleStartTime() != null);
-        vo.setPresaleStatus(presaleStatus);
-        vo.setPresaleText(PresaleStatusResolver.text(presaleStatus, dish.getPresaleStartTime()));
-        return vo;
-    }
+    DishDetailVO.SpecOptionVO toSpecOptionVO(DishSpecOption option);
 
-    private static String presaleStatusOf(Dish dish) {
-        return PresaleStatusResolver.resolve(dish.getPresaleStartTime(),
-                dish.getPresaleEndTime(), LocalDateTime.now());
-    }
-
-    /**
-     * 分类 VO。顾客端把「预定」显示为「需提前预定」。
-     */
-    public static DishCategoryVO toCategoryVO(DishCategory category, long dishCount, boolean forApp) {
-        DishCategoryVO vo = new DishCategoryVO();
-        vo.setId(category.getId());
-        vo.setStorageName(category.getCategoryName());
-        boolean preorder = DishConstant.PREORDER_CATEGORY_STORAGE.equals(category.getCategoryName());
-        vo.setPreorder(preorder);
-        vo.setCategoryName(forApp && preorder
-                ? DishConstant.PREORDER_CATEGORY_DISPLAY : category.getCategoryName());
-        vo.setSort(category.getSort());
-        vo.setDishCount(dishCount);
-        return vo;
-    }
-
-    public static String displayCategoryName(String storageName) {
-        return DishConstant.PREORDER_CATEGORY_STORAGE.equals(storageName)
-                ? DishConstant.PREORDER_CATEGORY_DISPLAY : storageName;
-    }
-
-    public static DishDetailVO.ImageVO toImageVO(DishImage image) {
-        DishDetailVO.ImageVO vo = BeanUtils.toBean(image, DishDetailVO.ImageVO.class);
-        return vo;
-    }
-
-    public static DishDetailVO.SpecOptionVO toSpecOptionVO(DishSpecOption option) {
-        DishDetailVO.SpecOptionVO vo = BeanUtils.toBean(option, DishDetailVO.SpecOptionVO.class);
-        return vo;
-    }
-
-    public static DishDetailVO.AddonVO toAddonVO(DishAddon addon) {
-        DishDetailVO.AddonVO vo = BeanUtils.toBean(addon, DishDetailVO.AddonVO.class);
-        return vo;
-    }
-
-    public static DishDetailVO.SpecGroupVO toSpecGroupVO(DishSpec spec, List<DishSpecOption> options) {
-        DishDetailVO.SpecGroupVO vo = BeanUtils.toBean(spec, DishDetailVO.SpecGroupVO.class);
-        vo.setRequired(Objects.equals(spec.getIsRequired(), DishConstant.YES));
-        vo.setOptions(options.stream().map(DishConverter::toSpecOptionVO).collect(Collectors.toList()));
-        return vo;
-    }
-
-    public static boolean isPreorder(Dish dish) {
-        return Objects.equals(dish.getIsPreorder(), DishConstant.YES);
-    }
-
-    public static boolean isOnShelf(Dish dish) {
-        return Objects.equals(dish.getStatus(), DishConstant.STATUS_ON_SHELF);
-    }
+    DishDetailVO.AddonVO toAddonVO(DishAddon addon);
 }

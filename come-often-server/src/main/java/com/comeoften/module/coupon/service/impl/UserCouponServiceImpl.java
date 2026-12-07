@@ -12,7 +12,7 @@ import com.comeoften.module.coupon.constant.CouponConstant;
 import com.comeoften.module.coupon.enums.CouponTemplateStatusEnum;
 import com.comeoften.module.coupon.enums.CouponTypeEnum;
 import com.comeoften.module.coupon.enums.UserCouponStatusEnum;
-import com.comeoften.module.coupon.converter.CouponConverter;
+import com.comeoften.module.coupon.utils.CouponAssembler;
 import com.comeoften.module.coupon.entity.CouponTemplate;
 import com.comeoften.module.coupon.entity.CouponTemplateDish;
 import com.comeoften.module.coupon.entity.UserCoupon;
@@ -104,7 +104,7 @@ public class UserCouponServiceImpl implements UserCouponService {
                 .in(UserCoupon::getTemplateId, templateIds))
                 .stream().map(UserCoupon::getTemplateId).collect(Collectors.toSet());
         return templates.stream()
-                .map(template -> CouponConverter.toCenterItemVO(template,
+                .map(template -> CouponAssembler.toCenterItemVO(template,
                         receivedIds.contains(template.getId())))
                 .collect(Collectors.toList());
     }
@@ -129,7 +129,7 @@ public class UserCouponServiceImpl implements UserCouponService {
         }
         log.info("会员领券成功: memberId={}, templateId={}, userCouponId={}",
                 memberId, templateId, latest.getId());
-        return CouponConverter.toUserCouponVO(latest, template);
+        return CouponAssembler.toUserCouponVO(latest, template);
     }
 
     @Override
@@ -156,7 +156,7 @@ public class UserCouponServiceImpl implements UserCouponService {
                 .map(UserCoupon::getTemplateId).distinct().collect(Collectors.toList()));
         List<UserCouponVO> records = new ArrayList<>();
         for (UserCoupon entity : result.getRecords()) {
-            records.add(CouponConverter.toUserCouponVO(entity, templates.get(entity.getTemplateId())));
+            records.add(CouponAssembler.toUserCouponVO(entity, templates.get(entity.getTemplateId())));
         }
         return PageResult.of(result.getTotal(), result.getCurrent(), result.getSize(), records);
     }
@@ -228,7 +228,7 @@ public class UserCouponServiceImpl implements UserCouponService {
         List<UserCouponVO> unusable = new ArrayList<>();
         for (UserCoupon coupon : coupons) {
             CouponTemplate template = templates.get(coupon.getTemplateId());
-            UserCouponVO vo = CouponConverter.toUserCouponVO(coupon, template);
+            UserCouponVO vo = CouponAssembler.toUserCouponVO(coupon, template);
             if (template == null) {
                 vo.setUsable(false);
                 vo.setUnusableReason("券模板已删除");
@@ -281,7 +281,7 @@ public class UserCouponServiceImpl implements UserCouponService {
                 .stream().map(CouponTemplateDish::getDishId).collect(Collectors.toList());
         BigDecimal discount = CouponDiscountCalculator.discount(template, orderAmount,
                 dishAmount(template, relationDishIds, dishAmounts));
-        return CouponConverter.toSelectionVO(userCoupon, template, discount);
+        return CouponAssembler.toSelectionVO(userCoupon, template, discount);
     }
 
     @Override

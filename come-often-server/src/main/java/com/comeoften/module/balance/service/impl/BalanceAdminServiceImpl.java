@@ -6,7 +6,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.comeoften.common.PageResult;
 import com.comeoften.module.member.entity.Member;
 import com.comeoften.module.member.mapper.MemberMapper;
-import com.comeoften.module.balance.converter.BalanceConverter;
+import com.comeoften.module.balance.utils.BalanceAssembler;
 import com.comeoften.module.balance.entity.BalanceRecord;
 import com.comeoften.module.balance.entity.MemberBalance;
 import com.comeoften.module.balance.mapper.BalanceRecordMapper;
@@ -58,7 +58,7 @@ public class BalanceAdminServiceImpl implements BalanceAdminService {
                 .stream().collect(Collectors.toMap(MemberBalance::getMemberId, Function.identity(),
                         (left, right) -> left));
         List<BalanceMemberVO> records = members.stream()
-                .map(member -> BalanceConverter.toMemberVO(member, accountMap.get(member.getId())))
+                .map(member -> BalanceAssembler.toMemberVO(member, accountMap.get(member.getId())))
                 .collect(Collectors.toList());
         return PageResult.of(page.getTotal(), page.getCurrent(), page.getSize(), records);
     }
@@ -70,7 +70,7 @@ public class BalanceAdminServiceImpl implements BalanceAdminService {
                         .eq(memberId != null, BalanceRecord::getMemberId, memberId)
                         .orderByDesc(BalanceRecord::getCreateTime));
         List<BalanceRecordVO> records = page.getRecords().stream()
-                .map(BalanceConverter::toRecordVO).collect(Collectors.toList());
+                .map(BalanceAssembler::toRecordVO).collect(Collectors.toList());
         return PageResult.of(page.getTotal(), page.getCurrent(), page.getSize(), records);
     }
 }

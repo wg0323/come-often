@@ -1,5 +1,7 @@
 package com.comeoften.module.dish.service.impl;
 
+import com.comeoften.module.dish.utils.DishAssembler;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
@@ -60,7 +62,7 @@ public class DishOrderServiceImpl implements DishOrderService {
     @Override
     public DishQuoteVO quote(DishQuoteDTO dto) {
         Dish dish = requireDish(dto.getDishId(), dto.getStoreId());
-        if (!DishConverter.isOnShelf(dish)) {
+        if (!DishAssembler.isOnShelf(dish)) {
             throw new BizException(ErrorCode.DISH_OFF_SHELF);
         }
         int quantity = normalizeQuantity(dto.getQuantity());
@@ -81,7 +83,7 @@ public class DishOrderServiceImpl implements DishOrderService {
         vo.setQuantity(quantity);
         vo.setTotalPrice(unitPrice.multiply(BigDecimal.valueOf(quantity))
                 .setScale(SCALE, RoundingMode.HALF_UP));
-        boolean preorder = DishConverter.isPreorder(dish);
+        boolean preorder = DishAssembler.isPreorder(dish);
         vo.setPreorder(preorder);
         vo.setDepositAmount(preorder
                 ? DishConstant.PREORDER_DEPOSIT.min(vo.getTotalPrice()).setScale(SCALE, RoundingMode.HALF_UP)
@@ -119,7 +121,7 @@ public class DishOrderServiceImpl implements DishOrderService {
             row.setMemberPriceApplied(memberPriceApplied);
             rows.add(row);
             totalAmount = totalAmount.add(amount);
-            preorder = preorder || DishConverter.isPreorder(dish);
+            preorder = preorder || DishAssembler.isPreorder(dish);
         }
         OrderCheckVO vo = new OrderCheckVO();
         vo.setOrderable(Boolean.TRUE);
@@ -135,7 +137,7 @@ public class DishOrderServiceImpl implements DishOrderService {
     @Override
     public void assertOrderable(Long storeId, Long dishId, int quantity) {
         Dish dish = requireDish(dishId, storeId);
-        if (!DishConverter.isOnShelf(dish)) {
+        if (!DishAssembler.isOnShelf(dish)) {
             throw new BizException(ErrorCode.DISH_OFF_SHELF);
         }
         DishStock stock = dishStockMapper.selectOne(new LambdaQueryWrapper<DishStock>()

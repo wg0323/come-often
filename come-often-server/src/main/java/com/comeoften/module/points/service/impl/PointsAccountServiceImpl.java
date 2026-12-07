@@ -1,5 +1,7 @@
 package com.comeoften.module.points.service.impl;
 
+import com.comeoften.module.points.utils.PointsAssembler;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -70,7 +72,7 @@ public class PointsAccountServiceImpl implements PointsAccountService {
     @Override
     public PointsAccountVO account(Long memberId) {
         PointsAccount account = pointsAccountMapper.selectByMemberId(memberId);
-        PointsAccountVO vo = PointsConverter.toAccountVO(account, levelOf(memberId));
+        PointsAccountVO vo = PointsAssembler.toAccountVO(account, levelOf(memberId));
         String today = PointsBizConstant.byDay(LocalDate.now());
         vo.setSignedToday(pointsRecordMapper.countByBiz(memberId, PointsBizType.SIGN_IN, today) > 0);
         vo.setSharedToday(pointsRecordMapper.countByBiz(memberId, PointsBizType.SHARE, today) > 0);
@@ -86,7 +88,7 @@ public class PointsAccountServiceImpl implements PointsAccountService {
                         .ne(PointsRecord::getChangeAmount, 0)
                         .orderByDesc(PointsRecord::getCreateTime));
         List<PointsRecordVO> records = page.getRecords().stream()
-                .map(PointsConverter::toRecordVO).collect(Collectors.toList());
+                .map(PointsAssembler::toRecordVO).collect(Collectors.toList());
         return PageResult.of(page.getTotal(), page.getCurrent(), page.getSize(), records);
     }
 

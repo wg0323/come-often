@@ -1,10 +1,12 @@
 package com.comeoften.module.dish.service.impl;
 
+import com.comeoften.module.dish.utils.DishAssembler;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
 import com.comeoften.module.dish.converter.DishConverter;
-import com.comeoften.module.dish.converter.DishListAssembler;
+import com.comeoften.module.dish.utils.DishListAssembler;
 import com.comeoften.module.dish.dto.DishQueryDTO;
 import com.comeoften.module.dish.entity.Dish;
 import com.comeoften.module.dish.entity.DishAddon;
@@ -97,7 +99,7 @@ public class DishQueryServiceImpl implements DishQueryService {
     @Override
     public DishDetailVO detail(Long dishId, Long storeId) {
         Dish dish = requireDish(dishId, storeId);
-        if (!DishConverter.isOnShelf(dish)) {
+        if (!DishAssembler.isOnShelf(dish)) {
             throw new BizException(ErrorCode.DISH_OFF_SHELF);
         }
         return buildDetail(dish);
@@ -111,16 +113,16 @@ public class DishQueryServiceImpl implements DishQueryService {
     private DishDetailVO buildDetail(Dish dish) {
         DishCategory category = dishCategoryMapper.selectById(dish.getCategoryId());
         String categoryName = category == null ? ""
-                : DishConverter.displayCategoryName(category.getCategoryName());
-        DishDetailVO vo = DishConverter.toDetailBase(dish, categoryName);
+                : DishAssembler.displayCategoryName(category.getCategoryName());
+        DishDetailVO vo = DishAssembler.toDetailBase(dish, categoryName);
         vo.setImages(dishImageMapper.selectList(new LambdaQueryWrapper<DishImage>()
                         .eq(DishImage::getDishId, dish.getId())
                         .orderByAsc(DishImage::getSort))
-                .stream().map(DishConverter::toImageVO).collect(Collectors.toList()));
+                .stream().map(DishConverter.INSTANCE::toImageVO).collect(Collectors.toList()));
         vo.setSpecGroups(buildSpecGroups(dish.getId()));
         vo.setAddons(dishAddonMapper.selectList(new LambdaQueryWrapper<DishAddon>()
                         .eq(DishAddon::getDishId, dish.getId()))
-                .stream().map(DishConverter::toAddonVO).collect(Collectors.toList()));
+                .stream().map(DishConverter.INSTANCE::toAddonVO).collect(Collectors.toList()));
         List<Long> tagIds = dishTagRelMapper.selectList(new LambdaQueryWrapper<DishTagRel>()
                         .eq(DishTagRel::getDishId, dish.getId()))
                 .stream().map(DishTagRel::getTagId).distinct().collect(Collectors.toList());
@@ -151,7 +153,7 @@ public class DishQueryServiceImpl implements DishQueryService {
                                 .orderByAsc(DishSpecOption::getSort))
                 .stream().collect(Collectors.groupingBy(DishSpecOption::getSpecId));
         return specs.stream()
-                .map(spec -> DishConverter.toSpecGroupVO(spec,
+                .map(spec -> DishAssembler.toSpecGroupVO(spec,
                         optionMap.getOrDefault(spec.getId(), Collections.emptyList())))
                 .collect(Collectors.toList());
     }

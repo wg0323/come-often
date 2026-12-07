@@ -1,5 +1,6 @@
-package com.comeoften.module.dish.converter;
+package com.comeoften.module.dish.utils;
 
+import com.comeoften.module.dish.converter.DishConverter;
 import com.comeoften.module.dish.entity.Dish;
 import com.comeoften.module.dish.entity.DishCategory;
 import com.comeoften.module.dish.entity.DishImage;
@@ -58,7 +59,7 @@ public class DishListAssembler {
                 .map(dish -> {
                     Integer remain = remains.get(dish.getId());
                     boolean soldOut = remain != null && remain <= 0;
-                    return DishConverter.toListVO(dish,
+                    return DishAssembler.toListVO(dish,
                             categoryNames.getOrDefault(dish.getCategoryId(), ""),
                             listImages.get(dish.getId()),
                             tags.getOrDefault(dish.getId(), Collections.emptyList()),
@@ -72,7 +73,7 @@ public class DishListAssembler {
                         .eq(DishCategory::getStoreId, storeId))
                 .stream()
                 .collect(Collectors.toMap(DishCategory::getId,
-                        category -> DishConverter.displayCategoryName(category.getCategoryName()),
+                        category -> DishAssembler.displayCategoryName(category.getCategoryName()),
                         (left, right) -> left));
     }
 

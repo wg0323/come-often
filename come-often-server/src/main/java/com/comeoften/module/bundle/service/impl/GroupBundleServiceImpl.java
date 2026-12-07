@@ -7,7 +7,7 @@ import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
 import com.comeoften.common.PageResult;
 import com.comeoften.module.bundle.enums.BundleStatusEnum;
-import com.comeoften.module.bundle.converter.BundleConverter;
+import com.comeoften.module.bundle.utils.BundleAssembler;
 import com.comeoften.module.bundle.dto.BundleSaveDTO;
 import com.comeoften.module.bundle.entity.GroupBundle;
 import com.comeoften.module.bundle.entity.GroupBundleItem;
@@ -68,7 +68,7 @@ public class GroupBundleServiceImpl implements GroupBundleService {
         }
         List<Long> ids = bundles.stream().map(GroupBundle::getId).collect(Collectors.toList());
         Map<Long, List<GroupBundleItem>> itemsByBundle = loadItems(ids);
-        return bundles.stream().map(bundle -> BundleConverter.toVO(bundle,
+        return bundles.stream().map(bundle -> BundleAssembler.toVO(bundle,
                         itemsByBundle.getOrDefault(bundle.getId(), Collections.emptyList())))
                 .collect(Collectors.toList());
     }
@@ -79,7 +79,7 @@ public class GroupBundleServiceImpl implements GroupBundleService {
         if (requireOnShelf) {
             assertOnShelf(bundle);
         }
-        return BundleConverter.toVO(bundle, groupBundleItemMapper.selectByBundle(bundleId));
+        return BundleAssembler.toVO(bundle, groupBundleItemMapper.selectByBundle(bundleId));
     }
 
     @Override
@@ -98,7 +98,7 @@ public class GroupBundleServiceImpl implements GroupBundleService {
                 : loadItems(records.stream().map(GroupBundle::getId).collect(Collectors.toList()));
         Map<Long, List<GroupBundleItem>> finalItems = itemsByBundle;
         List<BundleVO> vos = records.stream()
-                .map(bundle -> BundleConverter.toVO(bundle,
+                .map(bundle -> BundleAssembler.toVO(bundle,
                         finalItems.getOrDefault(bundle.getId(), Collections.emptyList())))
                 .collect(Collectors.toList());
         return PageResult.of(page.getTotal(), page.getCurrent(), page.getSize(), vos);
@@ -177,7 +177,7 @@ public class GroupBundleServiceImpl implements GroupBundleService {
         if (groupBundleMapper.deductStock(bundleId, quantity) == 0) {
             throw new BizException(ErrorCode.GROUP_BUNDLE_SOLD_OUT);
         }
-        return BundleConverter.toVO(bundle, items);
+        return BundleAssembler.toVO(bundle, items);
     }
 
     @Override

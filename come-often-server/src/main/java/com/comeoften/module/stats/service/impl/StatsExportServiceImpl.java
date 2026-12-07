@@ -4,7 +4,7 @@ import com.alibaba.excel.EasyExcel;
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
 import com.comeoften.module.stats.enums.StatsExportTypeEnum;
-import com.comeoften.module.stats.converter.StatsConverter;
+import com.comeoften.module.stats.utils.StatsAssembler;
 import com.comeoften.module.stats.vo.CouponRoiExportVO;
 import com.comeoften.module.stats.vo.HighValueMemberExportVO;
 import com.comeoften.module.stats.vo.HotDishExportVO;
@@ -64,13 +64,13 @@ public class StatsExportServiceImpl implements StatsExportService {
     private byte[] buildContent(StatsExportTypeEnum type, StatsReportVO report, int maxRows) {
         switch (type) {
             case TREND:
-                return writeSheet(type, StatsConverter.toTrendExportRows(report.getTrend()), maxRows);
+                return writeSheet(type, StatsAssembler.toTrendExportRows(report.getTrend()), maxRows);
             case HOT_DISH:
-                return writeSheet(type, StatsConverter.toHotDishExportRows(report.getHotDishes()), maxRows);
+                return writeSheet(type, StatsAssembler.toHotDishExportRows(report.getHotDishes()), maxRows);
             case COUPON_ROI:
-                return writeSheet(type, StatsConverter.toCouponRoiExportRows(report.getCouponRoi()), maxRows);
+                return writeSheet(type, StatsAssembler.toCouponRoiExportRows(report.getCouponRoi()), maxRows);
             case HIGH_VALUE_MEMBER:
-                return writeSheet(type, StatsConverter.toHighValueMemberExportRows(
+                return writeSheet(type, StatsAssembler.toHighValueMemberExportRows(
                         report.getMember() == null ? null : report.getMember().getHighValueUsers()), maxRows);
             default:
                 throw new BizException(ErrorCode.PARAM_INVALID, "不支持的导出类型：" + type.getCode());

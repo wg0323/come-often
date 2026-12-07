@@ -1,4 +1,4 @@
-package com.comeoften.module.order.converter;
+package com.comeoften.module.order.utils;
 
 import com.comeoften.module.dish.vo.OrderCheckVO;
 import com.comeoften.module.order.enums.OrderStatusEnum;
@@ -19,9 +19,9 @@ import java.util.stream.Collectors;
 /**
  * 订单对象转换。金额字段保持 DB 快照原值，不做任何重算。
  */
-public final class OrderConverter {
+public final class OrderAssembler {
 
-    private OrderConverter() {
+    private OrderAssembler() {
     }
 
     public static OrderVO toVO(TradeOrder order, List<OrderItem> items, List<OrderStatusLog> logs) {
@@ -58,8 +58,8 @@ public final class OrderConverter {
         // 评价入口默认关闭，由 OrderServiceImpl 在顾客端按「已完成且未评价」回填
         vo.setCanReview(Boolean.FALSE);
         vo.setReviewed(Boolean.FALSE);
-        vo.setItems(items.stream().map(OrderConverter::toItemVO).collect(Collectors.toList()));
-        vo.setLogs(logs.stream().map(OrderConverter::toLogVO).collect(Collectors.toList()));
+        vo.setItems(items.stream().map(OrderAssembler::toItemVO).collect(Collectors.toList()));
+        vo.setLogs(logs.stream().map(OrderAssembler::toLogVO).collect(Collectors.toList()));
         return vo;
     }
 

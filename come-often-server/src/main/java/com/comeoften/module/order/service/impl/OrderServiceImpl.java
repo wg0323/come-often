@@ -1,5 +1,7 @@
 package com.comeoften.module.order.service.impl;
 
+import com.comeoften.module.dish.utils.DishAssembler;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -40,7 +42,7 @@ import com.comeoften.module.order.enums.OperatorTypeEnum;
 import com.comeoften.module.order.enums.OrderStatusEnum;
 import com.comeoften.module.order.constant.OrderStatusTransition;
 import com.comeoften.module.order.enums.OrderTypeEnum;
-import com.comeoften.module.order.converter.OrderConverter;
+import com.comeoften.module.order.utils.OrderAssembler;
 import com.comeoften.module.order.dto.OrderCreateDTO;
 import com.comeoften.module.order.dto.OrderPayDTO;
 import com.comeoften.module.order.entity.OrderItem;
@@ -204,7 +206,7 @@ public class OrderServiceImpl implements OrderService {
         String earliest = selection.containsPreorder
                 ? TIME_FORMATTER.format(LocalDateTime.now().plusHours(selection.preorderLeadHours)) : "";
         BigDecimal discount = discountOf(selection);
-        OrderPreviewVO vo = OrderConverter.toPreviewVO(selection.check, selection.containsPreorder,
+        OrderPreviewVO vo = OrderAssembler.toPreviewVO(selection.check, selection.containsPreorder,
                 selection.orderType, selection.forcedDineIn, selection.preorderLeadHours,
                 earliest, selection.containsPreorder ? DishConstant.PREORDER_NOTE : "",
                 discount, selection.pointsAmount, selection.memberDiscountAmount,
@@ -317,7 +319,7 @@ public class OrderServiceImpl implements OrderService {
         if (dish == null || !storeId.equals(dish.getStoreId())) {
             throw new BizException(ErrorCode.DISH_NOT_FOUND);
         }
-        if (DishConverter.isPreorder(dish)) {
+        if (DishAssembler.isPreorder(dish)) {
             throw new BizException(ErrorCode.PARAM_INVALID, "预定菜暂不支持积分兑换");
         }
         if (dish.getPresaleStartTime() != null) {
@@ -646,11 +648,11 @@ public class OrderServiceImpl implements OrderService {
             throw new BizException(ErrorCode.CART_EMPTY, "订单金额必须大于 0");
         }
         Map<Long, Dish> dishMap = loadDishes(cartItems);
-        boolean containsPreorder = dishMap.values().stream().anyMatch(DishConverter::isPreorder);
+        boolean containsPreorder = dishMap.values().stream().anyMatch(DishAssembler::isPreorder);
         int leadHours = DishConstant.PREORDER_HOURS;
         if (containsPreorder) {
             for (Dish dish : dishMap.values()) {
-                if (DishConverter.isPreorder(dish) && dish.getPreorderHours() != null
+                if (DishAssembler.isPreorder(dish) && dish.getPreorderHours() != null
                         && dish.getPreorderHours() > 0) {
                     leadHours = Math.max(leadHours, dish.getPreorderHours());
                 }
@@ -1270,7 +1272,7 @@ public class OrderServiceImpl implements OrderService {
     }
 
     private OrderVO toVO(TradeOrder order) {
-        return OrderConverter.toVO(order, loadItems(order.getId()), loadLogs(order.getId()));
+        return OrderAssembler.toVO(order, loadItems(order.getId()), loadLogs(order.getId()));
     }
 
     private PageResult<OrderSummaryVO> toPageResult(IPage<TradeOrder> page, Long memberId) {
@@ -1289,7 +1291,7 @@ public class OrderServiceImpl implements OrderService {
         Map<Long, List<OrderItem>> finalItems = itemsByOrder;
         List<OrderSummaryVO> records = orders.stream()
                 .map(order -> {
-                    OrderSummaryVO vo = OrderConverter.toSummaryVO(order,
+                    OrderSummaryVO vo = OrderAssembler.toSummaryVO(order,
                             finalItems.getOrDefault(order.getId(), Collections.emptyList()));
                     boolean reviewed = reviewedOrderIds.contains(order.getId());
                     vo.setReviewed(reviewed);

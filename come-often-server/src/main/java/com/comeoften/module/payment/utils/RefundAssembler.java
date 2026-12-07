@@ -1,4 +1,4 @@
-package com.comeoften.module.payment.converter;
+package com.comeoften.module.payment.utils;
 
 import com.comeoften.module.order.entity.TradeOrder;
 import com.comeoften.module.payment.entity.RefundRecord;
@@ -7,9 +7,9 @@ import com.comeoften.module.payment.vo.RefundVO;
 /**
  * 退款单转换。状态码翻译与关联订单号属于非等价映射，集中在这里，分页映射也复用。
  */
-public final class RefundConverter {
+public final class RefundAssembler {
 
-    private RefundConverter() {
+    private RefundAssembler() {
     }
 
     public static RefundVO toVO(RefundRecord record, TradeOrder order) {

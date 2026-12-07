@@ -1,4 +1,4 @@
-package com.comeoften.module.dish.converter;
+package com.comeoften.module.dish.utils;
 
 import com.comeoften.module.dish.entity.Dish;
 import com.comeoften.module.dish.entity.DishCategory;
@@ -14,13 +14,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * 预定菜展示规则与上下架判定的纯逻辑测试。
  */
-class DishConverterTest {
+class DishAssemblerTest {
 
     @Test
     void should_fill_badge_and_deposit_when_dish_is_preorder() {
         Dish dish = buildDish();
         dish.setIsPreorder(DishConstant.YES);
-        DishDetailVO vo = DishConverter.toDetailBase(dish, DishConstant.PREORDER_CATEGORY_DISPLAY);
+        DishDetailVO vo = DishAssembler.toDetailBase(dish, DishConstant.PREORDER_CATEGORY_DISPLAY);
         assertThat(vo.getPreorder()).isTrue();
         assertThat(vo.getPreorderBadge()).isEqualTo("需提前 1 天预定");
         assertThat(vo.getPreorderNote()).contains("200 元定金").contains("定金不退").contains("仅限到店用餐");
@@ -32,7 +32,7 @@ class DishConverterTest {
     @Test
     void should_hide_preorder_marks_when_dish_is_normal() {
         Dish dish = buildDish();
-        DishDetailVO vo = DishConverter.toDetailBase(dish, "家常");
+        DishDetailVO vo = DishAssembler.toDetailBase(dish, "家常");
         assertThat(vo.getPreorder()).isFalse();
         assertThat(vo.getPreorderBadge()).isEmpty();
         assertThat(vo.getDepositAmount()).isEqualByComparingTo("0");
@@ -45,8 +45,8 @@ class DishConverterTest {
         category.setId(103L);
         category.setCategoryName(DishConstant.PREORDER_CATEGORY_STORAGE);
         category.setSort(3);
-        DishCategoryVO app = DishConverter.toCategoryVO(category, 3L, true);
-        DishCategoryVO admin = DishConverter.toCategoryVO(category, 3L, false);
+        DishCategoryVO app = DishAssembler.toCategoryVO(category, 3L, true);
+        DishCategoryVO admin = DishAssembler.toCategoryVO(category, 3L, false);
         assertThat(app.getCategoryName()).isEqualTo("需提前预定");
         assertThat(app.getStorageName()).isEqualTo("预定");
         assertThat(app.getPreorder()).isTrue();
@@ -57,9 +57,9 @@ class DishConverterTest {
     void should_tell_on_shelf_only_when_status_is_one() {
         Dish dish = buildDish();
         dish.setStatus(DishConstant.STATUS_OFF_SHELF);
-        assertThat(DishConverter.isOnShelf(dish)).isFalse();
+        assertThat(DishAssembler.isOnShelf(dish)).isFalse();
         dish.setStatus(DishConstant.STATUS_ON_SHELF);
-        assertThat(DishConverter.isOnShelf(dish)).isTrue();
+        assertThat(DishAssembler.isOnShelf(dish)).isTrue();
     }
 
     private Dish buildDish() {

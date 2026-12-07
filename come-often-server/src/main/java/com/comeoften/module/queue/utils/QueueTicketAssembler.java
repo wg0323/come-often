@@ -1,4 +1,4 @@
-package com.comeoften.module.queue.converter;
+package com.comeoften.module.queue.utils;
 
 import com.comeoften.module.queue.enums.QueueTicketStatusEnum;
 import com.comeoften.module.queue.entity.QueueTicket;
@@ -7,9 +7,9 @@ import com.comeoften.module.queue.vo.QueueTicketVO;
 /**
  * 排队号对象转换。状态文案与展示数据统一在这里派生。
  */
-public final class QueueTicketConverter {
+public final class QueueTicketAssembler {
 
-    private QueueTicketConverter() {
+    private QueueTicketAssembler() {
     }
 
     public static QueueTicketVO toVO(QueueTicket entity, Long waitingCount, String memberPhone) {

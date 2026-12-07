@@ -1,4 +1,4 @@
-package com.comeoften.module.reservation.converter;
+package com.comeoften.module.reservation.utils;
 
 import com.comeoften.module.member.entity.Member;
 import com.comeoften.module.reservation.enums.ReservationRoomTypeEnum;
@@ -20,11 +20,11 @@ import java.time.format.DateTimeFormatter;
 /**
  * 预约对象转换。状态文案、预约时刻与可取消/可签到判断都在这里算，页面与后台只展示。
  */
-public final class ReservationConverter {
+public final class ReservationAssembler {
 
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
 
-    private ReservationConverter() {
+    private ReservationAssembler() {
     }
 
     public static ReservationRoomVO toRoomVO(StoreTable table) {

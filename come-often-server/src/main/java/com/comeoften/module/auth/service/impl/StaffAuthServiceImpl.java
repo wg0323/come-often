@@ -1,5 +1,7 @@
 package com.comeoften.module.auth.service.impl;
 
+import com.comeoften.module.auth.utils.AuthAssembler;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
@@ -93,7 +95,7 @@ public class StaffAuthServiceImpl implements StaffAuthService {
         List<String> permissions = permissionService.listPermissions(user.getId()).stream()
                 .sorted()
                 .collect(Collectors.toList());
-        return AuthConverter.toUserInfoVO(user, loginUser.getStoreId(),
+        return AuthAssembler.toUserInfoVO(user, loginUser.getStoreId(),
                 permissionService.listRoleCodes(user.getId()), permissions);
     }
 

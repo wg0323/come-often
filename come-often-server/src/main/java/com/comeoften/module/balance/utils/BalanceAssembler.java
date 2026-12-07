@@ -1,4 +1,4 @@
-package com.comeoften.module.balance.converter;
+package com.comeoften.module.balance.utils;
 
 import com.comeoften.common.MaskUtils;
 import com.comeoften.config.BalanceProperties;
@@ -16,11 +16,11 @@ import java.util.List;
 /**
  * 储值对象转换。金额一律两位小数，账户为空时按零值出参（新会员不进账户表也能看余额页）。
  */
-public final class BalanceConverter {
+public final class BalanceAssembler {
 
     private static final BigDecimal ZERO = BigDecimal.ZERO.setScale(2);
 
-    private BalanceConverter() {
+    private BalanceAssembler() {
     }
 
     public static BalanceAccountVO toAccountVO(MemberBalance account, BalanceProperties properties) {

@@ -1,5 +1,7 @@
 package com.comeoften.module.auth.service.impl;
 
+import com.comeoften.module.auth.utils.AuthAssembler;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
@@ -72,7 +74,7 @@ public class AppAuthServiceImpl implements AppAuthService {
         if (member == null) {
             throw new BizException(ErrorCode.UNAUTHORIZED);
         }
-        return AuthConverter.toMemberInfoVO(member);
+        return AuthAssembler.toMemberInfoVO(member);
     }
 
     /** openid 只用于记录，微信侧失败不影响手机号登录。 */

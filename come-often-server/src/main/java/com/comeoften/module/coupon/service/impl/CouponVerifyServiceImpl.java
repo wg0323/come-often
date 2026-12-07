@@ -7,7 +7,7 @@ import com.comeoften.config.CouponProperties;
 import com.comeoften.module.coupon.constant.CouponConstant;
 import com.comeoften.module.coupon.enums.UserCouponStatusEnum;
 import com.comeoften.common.enums.VerifyChannelEnum;
-import com.comeoften.module.coupon.converter.CouponConverter;
+import com.comeoften.module.coupon.utils.CouponAssembler;
 import com.comeoften.module.coupon.dto.CouponVerifyDTO;
 import com.comeoften.module.coupon.entity.CouponTemplate;
 import com.comeoften.module.coupon.entity.CouponTemplateDish;
@@ -120,7 +120,7 @@ public class CouponVerifyServiceImpl implements CouponVerifyService {
         log.info("券核销成功: userCouponId={}, templateId={}, storeId={}, operatorUserId={}, "
                         + "channel={}, discountAmount={}", userCoupon.getId(), template.getId(), storeId,
                 operatorUserId, channel, discountAmount);
-        CouponVerifyVO vo = CouponConverter.toVerifyVO(userCoupon, template, discountAmount, channel);
+        CouponVerifyVO vo = CouponAssembler.toVerifyVO(userCoupon, template, discountAmount, channel);
         vo.setOperatorUserId(operatorUserId);
         return vo;
     }

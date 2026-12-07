@@ -3,7 +3,7 @@ package com.comeoften.job;
 import com.comeoften.common.job.JobLock;
 import com.comeoften.common.job.JobResult;
 import com.comeoften.config.ReservationProperties;
-import com.comeoften.module.reservation.converter.ReservationConverter;
+import com.comeoften.module.reservation.utils.ReservationAssembler;
 import com.comeoften.module.reservation.entity.Reservation;
 import com.comeoften.module.reservation.mapper.ReservationMapper;
 import com.comeoften.module.reservation.service.ReservationService;
@@ -47,7 +47,7 @@ public class ReservationNoShowJob {
                 reservationProperties.getNoShowScanBatchSize());
         int marked = 0;
         for (Reservation entity : overdue) {
-            LocalDateTime reserveAt = ReservationConverter.reserveAt(entity);
+            LocalDateTime reserveAt = ReservationAssembler.reserveAt(entity);
             if (reserveAt == null) {
                 continue;
             }

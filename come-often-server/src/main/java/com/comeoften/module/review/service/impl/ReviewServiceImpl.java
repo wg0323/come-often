@@ -21,7 +21,7 @@ import com.comeoften.module.points.constant.PointsBizType;
 import com.comeoften.module.points.service.PointsAccountService;
 import com.comeoften.module.points.constant.PointsBizConstant;
 import com.comeoften.module.review.enums.ReviewStatusEnum;
-import com.comeoften.module.review.converter.ReviewConverter;
+import com.comeoften.module.review.utils.ReviewAssembler;
 import com.comeoften.module.review.dto.ReviewCreateDTO;
 import com.comeoften.module.review.entity.Review;
 import com.comeoften.module.review.entity.ReviewImage;
@@ -125,7 +125,7 @@ public class ReviewServiceImpl implements ReviewService {
                 PointsBizConstant.review(review.getId()), pointsProperties.getReviewPoints(), REVIEW_REMARK);
         log.info("评价已提交: reviewId={}, orderNo={}, memberId={}, dishId={}, images={}, points={}",
                 review.getId(), dto.getOrderNo(), memberId, dishId, images.size(), points);
-        return ReviewConverter.toVO(review, images, dishNameOf(dishId), nicknameOf(memberId));
+        return ReviewAssembler.toVO(review, images, dishNameOf(dishId), nicknameOf(memberId));
     }
 
     @Override
@@ -231,7 +231,7 @@ public class ReviewServiceImpl implements ReviewService {
         Map<Long, String> orderNos = loadOrderNos(records);
         return records.stream()
                 .map(review -> {
-                    ReviewVO vo = ReviewConverter.toVO(review,
+                    ReviewVO vo = ReviewAssembler.toVO(review,
                             imageMap.getOrDefault(review.getId(), Collections.emptyList()),
                             dishNames.get(review.getDishId()), nicknames.get(review.getMemberId()));
                     vo.setOrderNo(orderNos.get(review.getOrderId()));

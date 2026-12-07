@@ -12,7 +12,7 @@ import com.comeoften.module.auth.entity.SysUser;
 import com.comeoften.module.auth.mapper.SysUserMapper;
 import com.comeoften.module.coupon.enums.CouponTemplateStatusEnum;
 import com.comeoften.module.coupon.enums.CouponTypeEnum;
-import com.comeoften.module.coupon.converter.CouponConverter;
+import com.comeoften.module.coupon.utils.CouponAssembler;
 import com.comeoften.module.coupon.dto.CouponGrantDTO;
 import com.comeoften.module.coupon.dto.CouponTemplateSaveDTO;
 import com.comeoften.module.coupon.entity.CouponTemplate;
@@ -95,7 +95,7 @@ public class CouponAdminServiceImpl implements CouponAdminService {
                 .map(CouponTemplate::getId).collect(Collectors.toList()));
         List<CouponTemplateVO> records = new ArrayList<>();
         for (CouponTemplate entity : result.getRecords()) {
-            records.add(CouponConverter.toTemplateVO(entity,
+            records.add(CouponAssembler.toTemplateVO(entity,
                     dishes.getOrDefault(entity.getId(), Collections.emptyList())));
         }
         return PageResult.of(result.getTotal(), result.getCurrent(), result.getSize(), records);
@@ -104,7 +104,7 @@ public class CouponAdminServiceImpl implements CouponAdminService {
     @Override
     public CouponTemplateVO detailTemplate(Long storeId, Long templateId) {
         CouponTemplate template = requireTemplate(storeId, templateId);
-        return CouponConverter.toTemplateVO(template, loadDishIds(template.getId()));
+        return CouponAssembler.toTemplateVO(template, loadDishIds(template.getId()));
     }
 
     @Override
@@ -124,7 +124,7 @@ public class CouponAdminServiceImpl implements CouponAdminService {
         resetStockAfterCommit(template.getId(), template.getRemain());
         log.info("券模板已创建: templateId={}, name={}, type={}, total={}", template.getId(),
                 template.getTemplateName(), template.getCouponType(), template.getTotal());
-        return CouponConverter.toTemplateVO(template, loadDishIds(template.getId()));
+        return CouponAssembler.toTemplateVO(template, loadDishIds(template.getId()));
     }
 
     @Override
@@ -147,7 +147,7 @@ public class CouponAdminServiceImpl implements CouponAdminService {
         replaceDishRelations(template.getId(), dto);
         resetStockAfterCommit(template.getId(), remain);
         log.info("券模板已更新: templateId={}, total={}, remain={}", templateId, dto.getTotal(), remain);
-        return CouponConverter.toTemplateVO(template, loadDishIds(template.getId()));
+        return CouponAssembler.toTemplateVO(template, loadDishIds(template.getId()));
     }
 
     @Override
@@ -163,7 +163,7 @@ public class CouponAdminServiceImpl implements CouponAdminService {
         template.setStatus(status);
         resetStockAfterCommit(templateId, template.getRemain());
         log.info("券模板状态已切换: templateId={}, status={}", templateId, status);
-        return CouponConverter.toTemplateVO(template, loadDishIds(templateId));
+        return CouponAssembler.toTemplateVO(template, loadDishIds(templateId));
     }
 
     @Override
@@ -201,7 +201,7 @@ public class CouponAdminServiceImpl implements CouponAdminService {
         for (CouponUseRecord record : records) {
             UserCoupon coupon = coupons.get(record.getUserCouponId());
             CouponTemplate template = coupon == null ? null : templates.get(coupon.getTemplateId());
-            vos.add(CouponConverter.toUseRecordVO(record,
+            vos.add(CouponAssembler.toUseRecordVO(record,
                     template == null ? "" : template.getTemplateName(),
                     template == null ? null : template.getCouponType(),
                     operators.get(record.getOperatorUserId())));
@@ -234,7 +234,7 @@ public class CouponAdminServiceImpl implements CouponAdminService {
     @Override
     public List<CouponRoiVO> roi(Long storeId, Long templateId) {
         return couponTemplateMapper.roiByStore(storeId, templateId).stream()
-                .map(CouponConverter::toRoiVO)
+                .map(CouponAssembler::toRoiVO)
                 .collect(Collectors.toList());
     }
 

@@ -1,5 +1,7 @@
 package com.comeoften.module.dish.service.impl;
 
+import com.comeoften.module.dish.utils.DishAssembler;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
@@ -103,7 +105,7 @@ public class DishCategoryServiceImpl implements DishCategoryService {
                         .eq(Dish::getStatus, DishConstant.STATUS_ON_SHELF))
                 .stream().collect(Collectors.groupingBy(Dish::getCategoryId, Collectors.counting()));
         return categories.stream()
-                .map(category -> DishConverter.toCategoryVO(category,
+                .map(category -> DishAssembler.toCategoryVO(category,
                         counts.getOrDefault(category.getId(), 0L), forApp))
                 .collect(Collectors.toList());
     }

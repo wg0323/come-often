@@ -1,4 +1,4 @@
-package com.comeoften.module.coupon.converter;
+package com.comeoften.module.coupon.utils;
 
 import com.comeoften.module.coupon.enums.CouponTemplateStatusEnum;
 import com.comeoften.module.coupon.enums.CouponTypeEnum;
@@ -24,7 +24,7 @@ import java.util.stream.Collectors;
 /**
  * 券对象转换。文案、文案型状态与 ROI 派生值都在这里算，页面与后台只展示。
  */
-public final class CouponConverter {
+public final class CouponAssembler {
 
     private static final int RATE_SCALE = 2;
 
@@ -32,7 +32,7 @@ public final class CouponConverter {
 
     private static final String GROUP_MEAL_KEYWORD = "团餐";
 
-    private CouponConverter() {
+    private CouponAssembler() {
     }
 
     public static CouponTemplateVO toTemplateVO(CouponTemplate template, List<Long> dishIds) {

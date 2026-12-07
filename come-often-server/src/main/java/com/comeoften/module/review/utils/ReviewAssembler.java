@@ -1,4 +1,4 @@
-package com.comeoften.module.review.converter;
+package com.comeoften.module.review.utils;
 
 import com.comeoften.module.review.enums.ReviewStatusEnum;
 import com.comeoften.module.review.entity.Review;
@@ -14,13 +14,13 @@ import java.util.stream.Collectors;
  * 评价对象转换。字段名不同（isWithImage → withImage）且图片要摊平成 objectKey 列表，
  * 属于非等价映射，统一收在这里。
  */
-public final class ReviewConverter {
+public final class ReviewAssembler {
 
     private static final String ANONYMOUS_NICKNAME = "匿名会员";
 
     private static final String NICKNAME_MASK = "**";
 
-    private ReviewConverter() {
+    private ReviewAssembler() {
     }
 
     public static ReviewVO toVO(Review review, List<ReviewImage> images, String dishName, String nickname) {

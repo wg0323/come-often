@@ -1,5 +1,7 @@
 package com.comeoften.module.store.service.impl;
 
+import com.comeoften.module.store.utils.StoreAssembler;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
@@ -85,7 +87,7 @@ public class StoreServiceImpl implements StoreService {
         List<StoreTable> tables = storeTableMapper.selectList(new LambdaQueryWrapper<StoreTable>()
                 .eq(StoreTable::getStoreId, storeId)
                 .orderByAsc(StoreTable::getTableNo));
-        return StoreConverter.toVO(store, hours, tables);
+        return StoreAssembler.toVO(store, hours, tables);
     }
 
     @Override
@@ -157,7 +159,7 @@ public class StoreServiceImpl implements StoreService {
         if (table == null) {
             throw new BizException(ErrorCode.STORE_TABLE_NOT_FOUND);
         }
-        return StoreConverter.toTableVO(table);
+        return StoreConverter.INSTANCE.toTableVO(table);
     }
 
     @Override
