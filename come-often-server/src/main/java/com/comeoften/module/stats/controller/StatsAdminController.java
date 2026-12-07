@@ -6,7 +6,7 @@ import com.comeoften.common.Result;
 import com.comeoften.module.stats.service.StatsExportService;
 import com.comeoften.module.stats.service.StatsService;
 import com.comeoften.module.stats.vo.StatsDashboardVO;
-import module.stats.vo.StatsExportFileVO;
+import com.comeoften.module.stats.vo.StatsExportFileVO;
 import com.comeoften.module.stats.vo.StatsReportVO;
 import com.comeoften.security.LoginUserHolder;
 import com.comeoften.security.RequirePerm;

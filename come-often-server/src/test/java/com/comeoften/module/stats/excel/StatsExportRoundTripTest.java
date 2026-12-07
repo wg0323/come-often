@@ -1,6 +1,6 @@
 package com.comeoften.module.stats.excel;
 
-import module.stats.vo.TrendExportVO;
+import com.comeoften.module.stats.vo.TrendExportVO;
 
 import com.alibaba.excel.EasyExcel;
 import org.junit.jupiter.api.Test;

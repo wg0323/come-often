@@ -1,6 +1,6 @@
 package com.comeoften.module.stats.service;
 
-import module.stats.vo.StatsExportFileVO;
+import com.comeoften.module.stats.vo.StatsExportFileVO;
 
 import java.time.LocalDate;
 

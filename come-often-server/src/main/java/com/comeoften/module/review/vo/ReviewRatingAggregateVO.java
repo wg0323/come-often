@@ -1,6 +1,6 @@
-package module.review.vo;
+package com.comeoften.module.review.vo;
 
-import module.review.vo.ReviewRatingAggregateVO;
+import com.comeoften.module.review.vo.ReviewRatingAggregateVO;
 
 import lombok.Data;
 

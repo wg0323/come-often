@@ -1,9 +1,9 @@
-package module.member.mapper;
+package com.comeoften.module.member.mapper;
 
-import module.member.mapper.MemberMapper;
+import com.comeoften.module.member.mapper.MemberMapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import module.member.entity.Member;
+import com.comeoften.module.member.entity.Member;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Update;
 

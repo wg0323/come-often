@@ -1,7 +1,7 @@
 package com.comeoften.module.points.converter;
 
 import com.comeoften.common.MaskUtils;
-import module.member.entity.Member;
+import com.comeoften.module.member.entity.Member;
 import com.comeoften.module.points.enums.PointsChangeTypeEnum;
 import com.comeoften.module.points.entity.MemberLevel;
 import com.comeoften.module.points.entity.PointsAccount;

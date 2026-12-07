@@ -1,6 +1,6 @@
-package module.stats.vo;
+package com.comeoften.module.stats.vo;
 
-import module.stats.vo.HighValueMemberExportVO;
+import com.comeoften.module.stats.vo.HighValueMemberExportVO;
 
 import com.alibaba.excel.annotation.ExcelProperty;
 import lombok.Data;

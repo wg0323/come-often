@@ -1,6 +1,6 @@
-package module.stats.dto;
+package com.comeoften.module.stats.dto;
 
-import module.stats.dto.StatsCouponRoiDTO;
+import com.comeoften.module.stats.dto.StatsCouponRoiDTO;
 
 import lombok.Data;
 

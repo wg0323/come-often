@@ -1,6 +1,6 @@
-package module.member.entity;
+package com.comeoften.module.member.entity;
 
-import module.member.entity.Member;
+import com.comeoften.module.member.entity.Member;
 
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;

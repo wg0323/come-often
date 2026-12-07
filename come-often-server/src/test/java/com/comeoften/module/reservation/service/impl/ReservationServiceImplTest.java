@@ -2,7 +2,7 @@ package com.comeoften.module.reservation.service.impl;
 
 import com.comeoften.config.CouponProperties;
 import com.comeoften.config.ReservationProperties;
-import module.member.mapper.MemberMapper;
+import com.comeoften.module.member.mapper.MemberMapper;
 import com.comeoften.module.reservation.enums.ReservationStatusEnum;
 import com.comeoften.module.reservation.entity.Reservation;
 import com.comeoften.module.reservation.entity.ReservationSlot;

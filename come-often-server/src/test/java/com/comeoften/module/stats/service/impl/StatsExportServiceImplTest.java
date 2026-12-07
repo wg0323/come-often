@@ -3,7 +3,7 @@ package com.comeoften.module.stats.service.impl;
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
 import com.comeoften.module.stats.service.StatsService;
-import module.stats.vo.StatsExportFileVO;
+import com.comeoften.module.stats.vo.StatsExportFileVO;
 import com.comeoften.module.stats.vo.StatsMemberVO;
 import com.comeoften.module.stats.vo.StatsRangeVO;
 import com.comeoften.module.stats.vo.StatsReportVO;

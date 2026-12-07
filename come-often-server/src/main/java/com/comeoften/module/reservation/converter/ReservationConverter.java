@@ -1,6 +1,6 @@
 package com.comeoften.module.reservation.converter;
 
-import module.member.entity.Member;
+import com.comeoften.module.member.entity.Member;
 import com.comeoften.module.reservation.enums.ReservationRoomTypeEnum;
 import com.comeoften.module.reservation.enums.ReservationStatusEnum;
 import com.comeoften.module.reservation.enums.ReservationTableTypeEnum;

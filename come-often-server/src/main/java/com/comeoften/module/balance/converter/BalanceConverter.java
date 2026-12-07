@@ -2,7 +2,7 @@ package com.comeoften.module.balance.converter;
 
 import com.comeoften.common.MaskUtils;
 import com.comeoften.config.BalanceProperties;
-import module.member.entity.Member;
+import com.comeoften.module.member.entity.Member;
 import com.comeoften.module.balance.entity.BalanceRecord;
 import com.comeoften.module.balance.entity.MemberBalance;
 import com.comeoften.module.balance.vo.BalanceAccountVO;

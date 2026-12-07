@@ -1,14 +1,14 @@
 package com.comeoften.module.stats.mapper;
 
-import module.stats.dto.StatsCouponRoiDTO;
-import module.stats.dto.StatsDailyRefundDTO;
-import module.stats.dto.StatsDailyRevenueDTO;
-import module.stats.dto.StatsHighValueMemberDTO;
-import module.stats.dto.StatsHotDishDTO;
-import module.stats.dto.StatsMemberAggDTO;
+import com.comeoften.module.stats.dto.StatsCouponRoiDTO;
+import com.comeoften.module.stats.dto.StatsDailyRefundDTO;
+import com.comeoften.module.stats.dto.StatsDailyRevenueDTO;
+import com.comeoften.module.stats.dto.StatsHighValueMemberDTO;
+import com.comeoften.module.stats.dto.StatsHotDishDTO;
+import com.comeoften.module.stats.dto.StatsMemberAggDTO;
 import com.comeoften.module.stats.vo.StatsReservationSlotVO;
-import module.stats.dto.StatsReservationStatusDTO;
-import module.stats.dto.StatsRetentionDTO;
+import com.comeoften.module.stats.dto.StatsReservationStatusDTO;
+import com.comeoften.module.stats.dto.StatsRetentionDTO;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 

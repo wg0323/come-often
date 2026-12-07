@@ -1,6 +1,6 @@
-package module.payment.entity;
+package com.comeoften.module.payment.entity;
 
-import module.payment.entity.PaymentRecord;
+import com.comeoften.module.payment.entity.PaymentRecord;
 
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;

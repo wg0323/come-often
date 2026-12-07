@@ -2,7 +2,7 @@ package com.comeoften.module.stats.util;
 
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
-import module.stats.dto.StatsDateRangeDTO;
+import com.comeoften.module.stats.dto.StatsDateRangeDTO;
 
 import java.time.LocalDate;
 

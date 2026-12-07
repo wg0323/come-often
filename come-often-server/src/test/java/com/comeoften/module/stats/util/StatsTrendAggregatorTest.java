@@ -1,9 +1,9 @@
 package com.comeoften.module.stats.util;
 
 import com.comeoften.module.stats.enums.StatsGranularityEnum;
-import module.stats.dto.StatsDailyRefundDTO;
-import module.stats.dto.StatsDailyRevenueDTO;
-import module.stats.dto.StatsDateRangeDTO;
+import com.comeoften.module.stats.dto.StatsDailyRefundDTO;
+import com.comeoften.module.stats.dto.StatsDailyRevenueDTO;
+import com.comeoften.module.stats.dto.StatsDateRangeDTO;
 import com.comeoften.module.stats.vo.StatsTrendPointVO;
 import org.junit.jupiter.api.Test;
 

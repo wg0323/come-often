@@ -1,6 +1,6 @@
 package com.comeoften.module.review.mapper;
 
-import module.review.vo.ReviewRatingAggregateVO;
+import com.comeoften.module.review.vo.ReviewRatingAggregateVO;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.comeoften.module.review.entity.Review;

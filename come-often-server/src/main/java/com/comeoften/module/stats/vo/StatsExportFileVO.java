@@ -1,6 +1,6 @@
-package module.stats.vo;
+package com.comeoften.module.stats.vo;
 
-import module.stats.vo.StatsExportFileVO;
+import com.comeoften.module.stats.vo.StatsExportFileVO;
 
 import lombok.Data;
 
