@@ -7,7 +7,7 @@ import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
 import com.comeoften.common.PageResult;
 import com.comeoften.bundle.enums.BundleStatusEnum;
-import com.comeoften.bundle.utils.BundleAssembler;
+import com.comeoften.bundle.util.BundleAssembler;
 import com.comeoften.bundle.dto.BundleSaveDTO;
 import com.comeoften.bundle.entity.GroupBundle;
 import com.comeoften.bundle.entity.GroupBundleItem;

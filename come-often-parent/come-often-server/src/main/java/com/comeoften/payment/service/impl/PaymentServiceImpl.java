@@ -12,7 +12,7 @@ import com.comeoften.framework.integration.pay.model.PrepayResult;
 import com.comeoften.order.enums.OperatorTypeEnum;
 import com.comeoften.order.enums.OrderStatusEnum;
 import com.comeoften.order.constant.OrderStatusTransition;
-import com.comeoften.order.utils.OrderAssembler;
+import com.comeoften.order.util.OrderAssembler;
 import com.comeoften.order.dto.OrderPayDTO;
 import com.comeoften.order.entity.OrderItem;
 import com.comeoften.order.entity.OrderStatusLog;

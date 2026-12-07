@@ -4,7 +4,7 @@ import com.alibaba.excel.EasyExcel;
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
 import com.comeoften.stats.enums.StatsExportTypeEnum;
-import com.comeoften.stats.utils.StatsAssembler;
+import com.comeoften.stats.util.StatsAssembler;
 import com.comeoften.stats.vo.CouponRoiExportVO;
 import com.comeoften.stats.vo.HighValueMemberExportVO;
 import com.comeoften.stats.vo.HotDishExportVO;

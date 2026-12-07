@@ -1,4 +1,4 @@
-package com.comeoften.dish.utils;
+package com.comeoften.dish.util;
 
 import com.comeoften.common.util.BeanUtils;
 import com.comeoften.dish.constant.DishConstant;

@@ -3,7 +3,7 @@ package com.comeoften.dish.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.comeoften.dish.utils.DishListAssembler;
+import com.comeoften.dish.util.DishListAssembler;
 import com.comeoften.dish.entity.Dish;
 import com.comeoften.dish.entity.DishStock;
 import com.comeoften.dish.mapper.DishMapper;

@@ -1,4 +1,4 @@
-package com.comeoften.auth.utils;
+package com.comeoften.auth.util;
 
 import com.comeoften.auth.entity.SysUser;
 import com.comeoften.auth.vo.MemberInfoVO;

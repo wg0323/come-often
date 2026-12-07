@@ -1,4 +1,4 @@
-package com.comeoften.bundle.utils;
+package com.comeoften.bundle.util;
 
 import com.comeoften.bundle.enums.BundleStatusEnum;
 import com.comeoften.bundle.entity.GroupBundle;

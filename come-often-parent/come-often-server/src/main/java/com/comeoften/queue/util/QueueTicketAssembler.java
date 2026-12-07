@@ -1,4 +1,4 @@
-package com.comeoften.queue.utils;
+package com.comeoften.queue.util;
 
 import com.comeoften.queue.enums.QueueTicketStatusEnum;
 import com.comeoften.queue.entity.QueueTicket;

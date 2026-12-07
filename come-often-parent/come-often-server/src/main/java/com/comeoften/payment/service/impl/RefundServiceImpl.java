@@ -19,7 +19,7 @@ import com.comeoften.order.entity.TradeOrder;
 import com.comeoften.payment.mapper.PaymentRecordMapper;
 import com.comeoften.order.mapper.TradeOrderMapper;
 import com.comeoften.order.service.OrderService;
-import com.comeoften.payment.utils.RefundAssembler;
+import com.comeoften.payment.util.RefundAssembler;
 import com.comeoften.payment.dto.RefundApplyDTO;
 import com.comeoften.payment.dto.RefundAuditDTO;
 import com.comeoften.payment.entity.RefundRecord;

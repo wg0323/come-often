@@ -16,7 +16,7 @@ import com.comeoften.reservation.enums.ReservationRoomTypeEnum;
 import com.comeoften.reservation.enums.ReservationStatusEnum;
 import com.comeoften.reservation.constant.ReservationStatusTransition;
 import com.comeoften.reservation.enums.ReservationTableTypeEnum;
-import com.comeoften.reservation.utils.ReservationAssembler;
+import com.comeoften.reservation.util.ReservationAssembler;
 import com.comeoften.reservation.dto.ReservationCheckinDTO;
 import com.comeoften.reservation.dto.ReservationCreateDTO;
 import com.comeoften.reservation.dto.ReservationRescheduleDTO;

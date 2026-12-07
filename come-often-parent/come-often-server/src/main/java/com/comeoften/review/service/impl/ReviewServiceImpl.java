@@ -21,7 +21,7 @@ import com.comeoften.points.constant.PointsBizType;
 import com.comeoften.points.service.PointsAccountService;
 import com.comeoften.points.constant.PointsBizConstant;
 import com.comeoften.review.enums.ReviewStatusEnum;
-import com.comeoften.review.utils.ReviewAssembler;
+import com.comeoften.review.util.ReviewAssembler;
 import com.comeoften.review.dto.ReviewCreateDTO;
 import com.comeoften.review.entity.Review;
 import com.comeoften.review.entity.ReviewImage;

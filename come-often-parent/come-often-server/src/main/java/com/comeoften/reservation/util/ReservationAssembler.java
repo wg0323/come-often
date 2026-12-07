@@ -1,4 +1,4 @@
-package com.comeoften.reservation.utils;
+package com.comeoften.reservation.util;
 
 import com.comeoften.member.entity.Member;
 import com.comeoften.reservation.enums.ReservationRoomTypeEnum;

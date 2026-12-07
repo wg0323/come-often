@@ -12,7 +12,7 @@ import com.comeoften.auth.entity.SysUser;
 import com.comeoften.auth.mapper.SysUserMapper;
 import com.comeoften.coupon.enums.CouponTemplateStatusEnum;
 import com.comeoften.coupon.enums.CouponTypeEnum;
-import com.comeoften.coupon.utils.CouponAssembler;
+import com.comeoften.coupon.util.CouponAssembler;
 import com.comeoften.coupon.dto.CouponGrantDTO;
 import com.comeoften.coupon.dto.CouponTemplateSaveDTO;
 import com.comeoften.coupon.entity.CouponTemplate;

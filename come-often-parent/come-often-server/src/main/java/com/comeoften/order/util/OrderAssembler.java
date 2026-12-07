@@ -1,4 +1,4 @@
-package com.comeoften.order.utils;
+package com.comeoften.order.util;
 
 import com.comeoften.dish.vo.OrderCheckVO;
 import com.comeoften.order.enums.OrderStatusEnum;

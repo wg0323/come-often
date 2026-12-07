@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
 import com.comeoften.common.PageResult;
-import com.comeoften.dish.utils.DishListAssembler;
+import com.comeoften.dish.util.DishListAssembler;
 import com.comeoften.dish.dto.DishSearchDTO;
 import com.comeoften.dish.entity.Dish;
 import com.comeoften.dish.entity.DishTag;

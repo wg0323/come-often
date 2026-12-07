@@ -3,7 +3,7 @@ package com.comeoften.ops.job;
 import com.comeoften.framework.job.JobLock;
 import com.comeoften.framework.job.JobResult;
 import com.comeoften.framework.config.ReservationProperties;
-import com.comeoften.reservation.utils.ReservationAssembler;
+import com.comeoften.reservation.util.ReservationAssembler;
 import com.comeoften.reservation.entity.Reservation;
 import com.comeoften.reservation.mapper.ReservationMapper;
 import com.comeoften.reservation.service.ReservationService;

@@ -1,4 +1,4 @@
-package com.comeoften.dish.utils;
+package com.comeoften.dish.util;
 
 import com.comeoften.dish.entity.Dish;
 import com.comeoften.dish.entity.DishCategory;

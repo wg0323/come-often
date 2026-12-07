@@ -1,6 +1,6 @@
 package com.comeoften.points.service.impl;
 
-import com.comeoften.points.utils.PointsAssembler;
+import com.comeoften.points.util.PointsAssembler;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;

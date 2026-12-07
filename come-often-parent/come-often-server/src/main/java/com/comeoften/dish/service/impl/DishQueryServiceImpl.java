@@ -1,12 +1,12 @@
 package com.comeoften.dish.service.impl;
 
-import com.comeoften.dish.utils.DishAssembler;
+import com.comeoften.dish.util.DishAssembler;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
 import com.comeoften.dish.converter.DishConverter;
-import com.comeoften.dish.utils.DishListAssembler;
+import com.comeoften.dish.util.DishListAssembler;
 import com.comeoften.dish.dto.DishQueryDTO;
 import com.comeoften.dish.entity.Dish;
 import com.comeoften.dish.entity.DishAddon;

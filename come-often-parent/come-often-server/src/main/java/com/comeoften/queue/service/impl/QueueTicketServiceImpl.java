@@ -11,7 +11,7 @@ import com.comeoften.common.PageResult;
 import com.comeoften.member.entity.Member;
 import com.comeoften.member.mapper.MemberMapper;
 import com.comeoften.queue.enums.QueueTicketStatusEnum;
-import com.comeoften.queue.utils.QueueTicketAssembler;
+import com.comeoften.queue.util.QueueTicketAssembler;
 import com.comeoften.queue.entity.QueueTicket;
 import com.comeoften.queue.mapper.QueueTicketMapper;
 import com.comeoften.queue.service.QueueTicketService;

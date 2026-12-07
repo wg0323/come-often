@@ -3,7 +3,7 @@ package com.comeoften.stats.service.impl;
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
 import com.comeoften.stats.enums.StatsGranularityEnum;
-import com.comeoften.stats.utils.StatsAssembler;
+import com.comeoften.stats.util.StatsAssembler;
 import com.comeoften.stats.mapper.StatsMapper;
 import com.comeoften.stats.service.StatsService;
 import com.comeoften.stats.util.StatsAmountUtils;

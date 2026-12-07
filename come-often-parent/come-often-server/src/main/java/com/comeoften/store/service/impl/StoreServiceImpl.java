@@ -1,6 +1,6 @@
 package com.comeoften.store.service.impl;
 
-import com.comeoften.store.utils.StoreAssembler;
+import com.comeoften.store.util.StoreAssembler;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.comeoften.common.BizException;

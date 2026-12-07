@@ -9,7 +9,7 @@ import com.comeoften.common.PageResult;
 import com.comeoften.framework.config.BalanceProperties;
 import com.comeoften.balance.constant.BalanceBizType;
 import com.comeoften.balance.constant.BalanceChangeType;
-import com.comeoften.balance.utils.BalanceAssembler;
+import com.comeoften.balance.util.BalanceAssembler;
 import com.comeoften.balance.dto.BalanceRechargeDTO;
 import com.comeoften.balance.entity.BalanceRecord;
 import com.comeoften.balance.entity.MemberBalance;

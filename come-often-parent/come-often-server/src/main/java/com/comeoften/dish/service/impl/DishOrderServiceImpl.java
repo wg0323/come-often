@@ -1,6 +1,6 @@
 package com.comeoften.dish.service.impl;
 
-import com.comeoften.dish.utils.DishAssembler;
+import com.comeoften.dish.util.DishAssembler;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.comeoften.common.BizException;

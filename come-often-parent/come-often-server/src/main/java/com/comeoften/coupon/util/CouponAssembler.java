@@ -1,4 +1,4 @@
-package com.comeoften.coupon.utils;
+package com.comeoften.coupon.util;
 
 import com.comeoften.coupon.enums.CouponTemplateStatusEnum;
 import com.comeoften.coupon.enums.CouponTypeEnum;

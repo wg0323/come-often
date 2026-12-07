@@ -12,7 +12,7 @@ import com.comeoften.coupon.constant.CouponConstant;
 import com.comeoften.coupon.enums.CouponTemplateStatusEnum;
 import com.comeoften.coupon.enums.CouponTypeEnum;
 import com.comeoften.coupon.enums.UserCouponStatusEnum;
-import com.comeoften.coupon.utils.CouponAssembler;
+import com.comeoften.coupon.util.CouponAssembler;
 import com.comeoften.coupon.entity.CouponTemplate;
 import com.comeoften.coupon.entity.CouponTemplateDish;
 import com.comeoften.coupon.entity.UserCoupon;

@@ -1,4 +1,4 @@
-package com.comeoften.payment.utils;
+package com.comeoften.payment.util;
 
 import com.comeoften.order.entity.TradeOrder;
 import com.comeoften.payment.entity.RefundRecord;

@@ -7,7 +7,7 @@ import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
 import com.comeoften.common.PageResult;
 import com.comeoften.framework.integration.storage.FileStorageService;
-import com.comeoften.dish.utils.DishListAssembler;
+import com.comeoften.dish.util.DishListAssembler;
 import com.comeoften.dish.dto.DishSaveDTO;
 import com.comeoften.dish.dto.DishStockDTO;
 import com.comeoften.dish.entity.Dish;

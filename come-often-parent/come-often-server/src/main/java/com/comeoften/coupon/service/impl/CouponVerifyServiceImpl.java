@@ -7,7 +7,7 @@ import com.comeoften.framework.config.CouponProperties;
 import com.comeoften.coupon.constant.CouponConstant;
 import com.comeoften.coupon.enums.UserCouponStatusEnum;
 import com.comeoften.common.enums.VerifyChannelEnum;
-import com.comeoften.coupon.utils.CouponAssembler;
+import com.comeoften.coupon.util.CouponAssembler;
 import com.comeoften.coupon.dto.CouponVerifyDTO;
 import com.comeoften.coupon.entity.CouponTemplate;
 import com.comeoften.coupon.entity.CouponTemplateDish;

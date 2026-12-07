@@ -6,7 +6,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.comeoften.common.PageResult;
 import com.comeoften.member.entity.Member;
 import com.comeoften.member.mapper.MemberMapper;
-import com.comeoften.balance.utils.BalanceAssembler;
+import com.comeoften.balance.util.BalanceAssembler;
 import com.comeoften.balance.entity.BalanceRecord;
 import com.comeoften.balance.entity.MemberBalance;
 import com.comeoften.balance.mapper.BalanceRecordMapper;

@@ -1,4 +1,4 @@
-package com.comeoften.points.utils;
+package com.comeoften.points.util;
 
 import com.comeoften.common.MaskUtils;
 import com.comeoften.common.util.BeanUtils;

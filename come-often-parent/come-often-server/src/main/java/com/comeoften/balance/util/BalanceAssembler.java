@@ -1,4 +1,4 @@
-package com.comeoften.balance.utils;
+package com.comeoften.balance.util;
 
 import com.comeoften.common.MaskUtils;
 import com.comeoften.framework.config.BalanceProperties;

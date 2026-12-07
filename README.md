@@ -389,4 +389,5 @@ A: 取餐码的 `biz_date` 是**营业日**，用来保证「同店同营业日�
 | `ops/job`、`message/listener` 子包 | 规范固定子包清单里没有 `job`、`listener` | 定时任务依赖各业务 Service、监听器跨域编排，均无法下沉 framework，保留为模块子包 |
 | 认证体系 | 自研三端 JWT + 三个拦截器，未引入 Spring Security | 替换涉及登录态、角色与资源归属的整体改造，需单独立项 |
 | 日志目录 | `logback-spring.xml` 用相对路径 `logs/` | 从仓库根启动落 `logs/`，从 `come-often-parent/` 启动落 `come-often-parent/logs/`，未固定路径 |
+| 模块工具包命名 | 阶段 2 新建的 13 个 `utils` 包已合并为 `util` | `springboot-spec` 写 `utils`、`java-spec` 要求包名单数，按单数收敛；与存量和 common/framework 对齐 |
 | 核销渠道文案 | 券与订单两份 `VerifyChannel` 合并后，`ADMIN_INPUT` 文案统一为「PC 后台确认」 | 展示文案统一，落库编码未变；原券侧为「PC 后台输码」 |

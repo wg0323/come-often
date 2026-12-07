@@ -1,4 +1,4 @@
-package com.comeoften.store.utils;
+package com.comeoften.store.util;
 
 import com.comeoften.common.util.BeanUtils;
 import com.comeoften.store.converter.StoreConverter;

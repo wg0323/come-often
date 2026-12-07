@@ -1,6 +1,6 @@
 package com.comeoften.order.service.impl;
 
-import com.comeoften.dish.utils.DishAssembler;
+import com.comeoften.dish.util.DishAssembler;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -42,7 +42,7 @@ import com.comeoften.order.enums.OperatorTypeEnum;
 import com.comeoften.order.enums.OrderStatusEnum;
 import com.comeoften.order.constant.OrderStatusTransition;
 import com.comeoften.order.enums.OrderTypeEnum;
-import com.comeoften.order.utils.OrderAssembler;
+import com.comeoften.order.util.OrderAssembler;
 import com.comeoften.order.dto.OrderCreateDTO;
 import com.comeoften.order.dto.OrderPayDTO;
 import com.comeoften.order.entity.OrderItem;

@@ -1,4 +1,4 @@
-package com.comeoften.review.utils;
+package com.comeoften.review.util;
 
 import com.comeoften.review.enums.ReviewStatusEnum;
 import com.comeoften.review.entity.Review;

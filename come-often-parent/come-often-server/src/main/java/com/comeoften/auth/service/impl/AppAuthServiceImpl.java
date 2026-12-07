@@ -1,6 +1,6 @@
 package com.comeoften.auth.service.impl;
 
-import com.comeoften.auth.utils.AuthAssembler;
+import com.comeoften.auth.util.AuthAssembler;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.comeoften.common.BizException;

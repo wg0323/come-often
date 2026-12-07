@@ -1,4 +1,4 @@
-package com.comeoften.stats.utils;
+package com.comeoften.stats.util;
 
 import com.comeoften.common.MaskUtils;
 import com.comeoften.coupon.enums.CouponTypeEnum;
