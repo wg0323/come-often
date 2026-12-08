@@ -22,7 +22,6 @@ Page({
   data: {
     tabs: TABS,
     activeTab: '',
-    activeTabIndex: 0,
     needReview: false,
     status: '',
     orders: [],
@@ -45,7 +44,6 @@ Page({
       const status = this.decodeTab(options.status);
       this.setData({
         activeTab: TABS[index].key,
-        activeTabIndex: index,
         needReview: needReview || tab === 'COMPLETED',
         // 宫格「待支付」复用「进行中」Tab，但只查 CREATED，所以允许 status 覆盖 Tab 状态
         status: status || TABS[index].key,
@@ -105,10 +103,8 @@ Page({
     if (key === this.data.activeTab && !this.data.needReview && !this.data.status) {
       return;
     }
-    const index = TABS.findIndex((item) => item.key === key);
     this.setData({
       activeTab: key,
-      activeTabIndex: index,
       needReview: false,
       status: key,
       orders: [],
