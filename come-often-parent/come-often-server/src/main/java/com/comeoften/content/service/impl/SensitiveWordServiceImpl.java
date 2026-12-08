@@ -167,7 +167,8 @@ public class SensitiveWordServiceImpl implements SensitiveWordService {
         }
         long dbVersion = currentDbVersion();
         SensitiveWordSnapshot current = snapshotRef.get();
-        if (dbVersion == current.getVersion()) {
+        // 版本只增不减：发布事务未提交时兜底任务可能读到旧版本，不能让它把新快照覆盖回旧版本
+        if (dbVersion <= current.getVersion()) {
             return false;
         }
         try {

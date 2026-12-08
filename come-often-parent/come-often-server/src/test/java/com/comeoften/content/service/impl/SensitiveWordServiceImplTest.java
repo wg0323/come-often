@@ -83,6 +83,18 @@ class SensitiveWordServiceImplTest {
     }
 
     @Test
+    void should_not_downgrade_when_db_version_reads_older() {
+        dbVersion.set(5L);
+        when(sensitiveWordVersionMapper.selectById(1L)).thenReturn(versionRow(5L));
+        sensitiveWordService.reloadIfChanged();
+
+        when(sensitiveWordVersionMapper.selectById(1L)).thenReturn(versionRow(4L));
+
+        assertThat(sensitiveWordService.reloadIfChanged()).isFalse();
+        assertThat(sensitiveWordService.status().getVersion()).isEqualTo(5L);
+    }
+
+    @Test
     void should_keep_old_snapshot_when_rebuild_fails() {
         dbVersion.set(5L);
         when(sensitiveWordVersionMapper.selectById(1L)).thenReturn(versionRow(5L));
