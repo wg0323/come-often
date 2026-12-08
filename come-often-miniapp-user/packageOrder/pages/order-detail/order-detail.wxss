@@ -115,25 +115,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.log-row {
-  display: flex;
-  flex-direction: column;
-  margin-top: 12rpx;
-  padding-bottom: 12rpx;
-  border-bottom: 1rpx solid var(--co-divider);
-}
-
-.log-status {
-  color: var(--co-text-primary);
-  font-size: 24rpx;
-}
-
-.log-remark,
-.log-time {
-  color: var(--co-text-tertiary);
-  font-size: 24rpx;
-}
-
 .action-bar {
   position: fixed;
   left: 0;

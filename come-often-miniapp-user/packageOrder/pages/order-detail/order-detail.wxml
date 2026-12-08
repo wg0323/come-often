@@ -56,15 +56,6 @@
     <view wx:if="{{order.canReview}}" class="review-btn" bindtap="onGoReview" hover-class="review-btn--hover">去评价</view>
   </view>
 
-  <view class="section-card">
-    <text class="card-title">状态日志</text>
-    <view wx:for="{{order.logs}}" wx:key="createTime" class="log-row">
-      <text class="log-status">{{item.fromStatus || '—'}} → {{item.toStatus}}</text>
-      <text class="log-remark">{{item.remark}}</text>
-      <text class="log-time">{{item.createTime}}</text>
-    </view>
-  </view>
-
 </view>
 <view wx:elif="{{loading}}" class="loading">加载中…</view>
 </scroll-view>
