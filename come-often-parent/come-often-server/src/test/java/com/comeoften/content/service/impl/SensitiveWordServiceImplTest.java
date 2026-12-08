@@ -1,5 +1,6 @@
 package com.comeoften.content.service.impl;
 
+import com.comeoften.content.dto.SensitiveWordSaveDTO;
 import com.comeoften.content.entity.SensitiveWord;
 import com.comeoften.content.entity.SensitiveWordVersion;
 import com.comeoften.content.enums.SensitiveWordActionEnum;
@@ -127,6 +128,35 @@ class SensitiveWordServiceImplTest {
 
         assertThat(sensitiveWordService.check("赌博").getAction()).isNull();
         verify(sensitiveWordMapper, never()).selectList(any());
+    }
+
+    @Test
+    void should_auto_publish_when_saving_word() {
+        when(sensitiveWordVersionMapper.selectById(1L)).thenReturn(versionRow(1L));
+        when(sensitiveWordMapper.insert(any(SensitiveWord.class))).thenReturn(1);
+
+        sensitiveWordService.save(newSaveDTO("自动发布词"));
+
+        verify(stringRedisTemplate).convertAndSend(properties.getVersionChannel(), "2");
+        assertThat(sensitiveWordService.status().getVersion()).isEqualTo(2L);
+    }
+
+    @Test
+    void should_not_auto_publish_when_switch_is_off() {
+        properties.setAutoPublishOnSave(false);
+        when(sensitiveWordMapper.insert(any(SensitiveWord.class))).thenReturn(1);
+
+        sensitiveWordService.save(newSaveDTO("手动发布词"));
+
+        verify(stringRedisTemplate, never()).convertAndSend(anyString(), anyString());
+    }
+
+    private SensitiveWordSaveDTO newSaveDTO(String word) {
+        SensitiveWordSaveDTO dto = new SensitiveWordSaveDTO();
+        dto.setWord(word);
+        dto.setAction(SensitiveWordActionEnum.BLOCK.name());
+        dto.setIsEnabled(1);
+        return dto;
     }
 
     @Test

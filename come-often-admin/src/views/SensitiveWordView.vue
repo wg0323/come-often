@@ -2,7 +2,7 @@
   <div class="page-card">
     <div class="title">内容安全</div>
     <div class="subtitle">
-      命中 BLOCK 直接拒收，命中 REVIEW 转待审核，ALLOW 为白名单；词条保存后需发布才生效
+      命中 BLOCK 直接拒收，命中 REVIEW 转待审核，ALLOW 为白名单；保存或删除后自动发布
     </div>
 
     <div class="status">
@@ -27,7 +27,7 @@
       <el-button type="primary" @click="search">查询</el-button>
       <el-button @click="reset">重置</el-button>
       <el-button type="primary" plain @click="openCreate">新增词条</el-button>
-      <el-button type="warning" :loading="publishing" @click="publish">发布词库</el-button>
+      <el-button type="warning" :loading="publishing" @click="publish">重新发布</el-button>
     </div>
 
     <el-table v-loading="loading" :data="rows" border empty-text="暂无词条">
@@ -183,19 +183,19 @@ const submit = async (): Promise<void> => {
   submitting.value = true;
   try {
     await sensitiveWordApi.save({ ...form, word: form.word.trim(), remark: form.remark.trim() });
-    ElMessage.success('已保存，发布后生效');
+    ElMessage.success('已保存并自动发布');
     dialogVisible.value = false;
-    await load();
+    await Promise.all([load(), loadStatus()]);
   } finally {
     submitting.value = false;
   }
 };
 
 const remove = async (row: SensitiveWordItem): Promise<void> => {
-  await ElMessageBox.confirm(`确定删除「${row.word}」？发布后生效`, '删除词条', { type: 'warning' });
+  await ElMessageBox.confirm(`确定删除「${row.word}」？删除后自动发布`, '删除词条', { type: 'warning' });
   await sensitiveWordApi.remove(row.id);
-  ElMessage.success('已删除');
-  await load();
+  ElMessage.success('已删除并自动发布');
+  await Promise.all([load(), loadStatus()]);
 };
 
 const publish = async (): Promise<void> => {

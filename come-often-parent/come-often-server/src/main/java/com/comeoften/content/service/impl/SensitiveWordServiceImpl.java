@@ -27,6 +27,8 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.util.StringUtils;
 
 import javax.annotation.PostConstruct;
@@ -139,6 +141,7 @@ public class SensitiveWordServiceImpl implements SensitiveWordService {
         } catch (DuplicateKeyException e) {
             throw new BizException(ErrorCode.SENSITIVE_WORD_OPERATION_FAILED, "该词条已存在");
         }
+        publishAfterCommit();
         return entity.getId();
     }
 
@@ -146,12 +149,12 @@ public class SensitiveWordServiceImpl implements SensitiveWordService {
     @Transactional
     public void delete(Long id) {
         sensitiveWordMapper.deleteById(id);
+        publishAfterCommit();
     }
 
     @Override
     @Transactional
-    public synchronized long publish() {
-        long next = currentDbVersion() + 1;
+    public synchronized long publish() {        long next = currentDbVersion() + 1;
         SensitiveWordSnapshot nextSnapshot = buildSnapshot(next);
         upsertVersion(next);
         snapshotRef.set(nextSnapshot);
@@ -191,6 +194,33 @@ public class SensitiveWordServiceImpl implements SensitiveWordService {
         vo.setWordCount(snapshot.getWordCount());
         vo.setBuiltAt(snapshot.getBuiltAt());
         return vo;
+    }
+
+    /**
+     * 保存/删除在事务提交后自动发布；无事务上下文（如单测直调）则立即发布。
+     */
+    private void publishAfterCommit() {
+        if (!properties.isAutoPublishOnSave()) {
+            return;
+        }
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    autoPublish();
+                }
+            });
+            return;
+        }
+        autoPublish();
+    }
+
+    private void autoPublish() {
+        try {
+            publish();
+        } catch (Exception e) {
+            log.error("词条已保存但自动发布失败，可手动发布或等待兜底任务", e);
+        }
     }
 
     private SensitiveWordSnapshot buildSnapshot(long version) {

@@ -21,6 +21,9 @@ public class SensitiveWordProperties {
     /** DB 无词条时是否用 classpath 默认词库兜底。 */
     private boolean loadDefaultWords = true;
 
+    /** 保存/删除词条后是否自动发布，默认开启，避免"保存了但没发布"。 */
+    private boolean autoPublishOnSave = true;
+
     /** Redis 发布订阅频道。 */
     private String versionChannel = "comeoften:content:word-version";
 
