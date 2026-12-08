@@ -22,6 +22,7 @@ Page({
   data: {
     tabs: TABS,
     activeTab: '',
+    activeTabIndex: 0,
     orders: [],
     current: 1,
     hasMore: true,
@@ -31,9 +32,22 @@ Page({
 
   /** 「我的」订单宫格带 tab 进来时直接落到对应 Tab，未命中则留在「全部」 */
   onLoad(options = {}) {
-    const { tab = '' } = options;
-    if (tab && TABS.some((item) => item.key === tab)) {
-      this.setData({ activeTab: tab });
+    const tab = this.decodeTab(options.tab);
+    const index = TABS.findIndex((item) => item.key === tab);
+    if (index >= 0) {
+      this.setData({ activeTab: tab, activeTabIndex: index });
+    }
+  },
+
+  /** 宫格里带逗号的状态组合会编码成 %2C，这里解码后再与 TABS.key 比对 */
+  decodeTab(rawTab) {
+    if (!rawTab) {
+      return '';
+    }
+    try {
+      return decodeURIComponent(rawTab);
+    } catch (error) {
+      return rawTab;
     }
   },
 
@@ -78,7 +92,8 @@ Page({
     if (key === this.data.activeTab) {
       return;
     }
-    this.setData({ activeTab: key, orders: [], current: 1, hasMore: true }, () => {
+    const index = TABS.findIndex((item) => item.key === key);
+    this.setData({ activeTab: key, activeTabIndex: index, orders: [], current: 1, hasMore: true }, () => {
       this.loadOrders(true);
     });
   },

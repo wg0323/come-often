@@ -1,9 +1,10 @@
 <scroll-view class="page-scroll" scroll-y enhanced="{{true}}" show-scrollbar="{{false}}" bindscrolltolower="onReachBottom">
 <view class="page">
-  <scroll-view class="tabs" scroll-x enhanced="{{true}}" show-scrollbar="{{false}}">
+  <scroll-view class="tabs" scroll-x enhanced="{{true}}" show-scrollbar="{{false}}" scroll-into-view="{{'tab-' + activeTabIndex}}">
     <view
       wx:for="{{tabs}}"
       wx:key="key"
+      id="tab-{{index}}"
       class="tab {{activeTab === item.key ? 'tab--active' : ''}}"
       data-key="{{item.key}}"
       bindtap="onTabChange"
