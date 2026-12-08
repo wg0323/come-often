@@ -11,6 +11,8 @@
     >{{item.label}}</view>
   </scroll-view>
 
+  <view wx:if="{{needReview}}" class="list-tip">仅显示已完成且未评价的订单</view>
+
   <view wx:if="{{orders.length > 0}}" class="list">
     <view
       wx:for="{{orders}}"

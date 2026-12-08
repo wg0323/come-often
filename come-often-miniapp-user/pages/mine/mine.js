@@ -9,11 +9,24 @@ import { getCoupons } from '../../api/couponApi';
 import { getPointsAccount } from '../../api/pointsApi';
 import { clearToken, getToken, redirectToLogin } from '../../utils/request';
 
-/** tab 与 order-list 的 Tab key 一一对应，逗号需编码后再拼进 query */
+/**
+ * tab 与 order-list 的 Tab key 一一对应，逗号需编码后再拼进 query；
+ * 「待支付」落在合并后的「进行中」Tab，用 status=CREATED 收窄；「待评价」复用「已完成」Tab + needReview。
+ */
 const ORDER_ENTRIES = [
   { key: 'all', icon: '/static/icons/order-all.png', label: '全部订单', url: '/pages/order-list/order-list' },
-  { key: 'created', icon: '/static/icons/order-pay.png', label: '待支付', url: '/pages/order-list/order-list?tab=CREATED' },
-  { key: 'review', icon: '/static/icons/order-review.png', label: '待评价', url: '/pages/order-list/order-list?tab=COMPLETED' },
+  {
+    key: 'created',
+    icon: '/static/icons/order-pay.png',
+    label: '待支付',
+    url: '/pages/order-list/order-list?tab=CREATED%2CPAID%2CACCEPTED%2CREADY&status=CREATED',
+  },
+  {
+    key: 'review',
+    icon: '/static/icons/order-review.png',
+    label: '待评价',
+    url: '/pages/order-list/order-list?tab=COMPLETED%2CCANCELLED&needReview=1',
+  },
   {
     key: 'refund',
     icon: '/static/icons/order-refund.png',
