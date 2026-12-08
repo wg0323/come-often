@@ -10,6 +10,7 @@ import OrderView from '@/views/OrderView.vue';
 import QueueView from '@/views/QueueView.vue';
 import ReservationView from '@/views/ReservationView.vue';
 import ReviewView from '@/views/ReviewView.vue';
+import SensitiveWordView from '@/views/SensitiveWordView.vue';
 import StatsView from '@/views/StatsView.vue';
 import StoreView from '@/views/StoreView.vue';
 import { clearToken, getToken } from '@/api/request';
@@ -77,6 +78,12 @@ const router = createRouter({
       name: 'review',
       component: ReviewView,
       meta: { title: '评价审核', requiresAuth: true },
+    },
+    {
+      path: '/content',
+      name: 'content',
+      component: SensitiveWordView,
+      meta: { title: '内容安全', requiresAuth: true },
     },
     {
       path: '/stats',

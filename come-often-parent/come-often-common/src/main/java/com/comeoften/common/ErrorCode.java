@@ -1,7 +1,7 @@
 package com.comeoften.common;
 
 /**
- * 业务错误码。分段：1xxxx 通用、2xxxx 商品与内容、3xxxx 库存订单与营销（M14 起扩到 30099）、4xxxx 鉴权（401xx 未登录 / 403xx 无权限）。
+ * 业务错误码。分段：1xxxx 通用、2xxxx 商品与内容、3xxxx 库存订单与营销（30001~30099，内容安全 30101~30102）、4xxxx 鉴权（401xx 未登录 / 403xx 无权限）。
  * 401xx 与 403xx 由 GlobalExceptionHandler 映射为对应 HTTP 状态码，其余保持 200 + 业务码。
  */
 public enum ErrorCode {
@@ -130,7 +130,10 @@ public enum ErrorCode {
     QR_CODE_INVALID(30096, "二维码已失效，请刷新后重试"),
     QUEUE_NOTIFY_FAILED(30097, "叫号通知发送失败"),
     TABLE_ROOM_TYPE_INVALID(30098, "包间类型不合法"),
-    STORE_NAVIGATION_INVALID(30099, "门店定位信息不合法");
+    STORE_NAVIGATION_INVALID(30099, "门店定位信息不合法"),
+
+    REVIEW_CONTENT_FORBIDDEN(30101, "评价含违禁内容，请修改后再提交"),
+    SENSITIVE_WORD_OPERATION_FAILED(30102, "敏感词操作失败");
 
     private final Integer code;
     private final String message;

@@ -26,6 +26,10 @@ public class Review implements Serializable {
     private Integer isWithImage;
     /** 先发后审，DB 默认 APPROVED；B4 起评分聚合只统计通过的评价。 */
     private String status;
+    /** 命中敏感词，逗号分隔；空串表示未命中。 */
+    private String hitWords;
+    /** 命中处置：BLOCK/REVIEW；空串表示未命中。 */
+    private String hitAction;
     private Long auditUserId;
     private LocalDateTime auditTime;
     private Integer isDeleted;

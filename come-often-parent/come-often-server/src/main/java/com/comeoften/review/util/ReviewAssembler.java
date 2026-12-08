@@ -38,6 +38,8 @@ public final class ReviewAssembler {
         String status = review.getStatus() == null ? ReviewStatusEnum.APPROVED.name() : review.getStatus();
         vo.setStatus(status);
         vo.setStatusText(ReviewStatusEnum.describe(status));
+        vo.setHitWords(review.getHitWords());
+        vo.setHitAction(review.getHitAction());
         vo.setAuditUserId(review.getAuditUserId());
         vo.setAuditTime(review.getAuditTime());
         return vo;

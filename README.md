@@ -24,7 +24,7 @@
 
 - [x] 四个工程骨架与 JDK8 构建适配脚本
 - [x] 统一响应、异常、日志与 Knife4j 在线文档
-- [x] 49 张表 DDL（含 M13 排队号表与 M14 B1 储值 / 套餐 / 核销 6 张表）、M1 种子数据与中间件隔离初始化脚本
+- [x] 51 张表 DDL（含 M13 排队号表、M14 B1 储值 / 套餐 / 核销 6 张表与 M15 内容安全 2 张表）、M1 种子数据与中间件隔离初始化脚本
 - [x] RabbitMQ 延迟/业务/死信拓扑、库存 Lua 与并发不超发验证
 - [x] MinIO 后端转存、三端独立视觉 token
 - [x] 三端登录与 RBAC：code2session、员工 BCrypt 登录、微信绑定与免密登录、三套 JWT、按权限渲染菜单与宫格（M1）
@@ -140,7 +140,7 @@ d:\MyProducts\come-often\
 │   └── image-pipeline/       # 33 张菜品图裁切调色、SQL 生成、MinIO 上传
 ├── docs/                     # 文档统一目录：需求、开发计划、视觉基线、菜品素材、交付文档、数据库脚本
 │   ├── db/                   # 数据库脚本：DDL、种子数据、增量迁移
-│   │   ├── schema.sql        # 49 张表 DDL
+│   │   ├── schema.sql        # 51 张表 DDL
 │   │   ├── seed-m1.sql       # M1 账号、角色、菜单、权限点种子数据
 │   │   ├── seed-m2.sql       # M2 分类、菜品、图片、库存、运营位、桌台种子数据
 │   │   ├── migration-m13.sql # M13 增量迁移（排队号表 + 团餐券种子）
@@ -155,7 +155,7 @@ d:\MyProducts\come-often\
 │   └── come-often-server/    # 业务模块与启动类
 │       └── src/main/java/com/comeoften/
 │           ├── ComeOftenApplication.java
-│           ├── auth / balance / bundle / cart / coupon / dish / home / member / merchant /
+│           ├── auth / balance / bundle / cart / content / coupon / dish / home / member / merchant /
 │           │   order / payment / points / queue / reservation / review / stats / store / file
 │           │   # 每个业务模块内再分 controller / service / service.impl / mapper / entity / dto / vo
 │           ├── message/      # MQ 拓扑、生产者、监听器、本地消息表与死信告警
@@ -391,3 +391,5 @@ A: 取餐码的 `biz_date` 是**营业日**，用来保证「同店同营业日�
 | 日志目录 | `logback-spring.xml` 用相对路径 `logs/` | 从仓库根启动落 `logs/`，从 `come-often-parent/` 启动落 `come-often-parent/logs/`，未固定路径 |
 | 模块工具包命名 | 阶段 2 新建的 13 个 `utils` 包已合并为 `util` | `springboot-spec` 写 `utils`、`java-spec` 要求包名单数，按单数收敛；与存量和 common/framework 对齐 |
 | 核销渠道文案 | 券与订单两份 `VerifyChannel` 合并后，`ADMIN_INPUT` 文案统一为「PC 后台确认」 | 展示文案统一，落库编码未变；原券侧为「PC 后台输码」 |
+| 评价内容安全 | 已接本地 DFA 词库（BLOCK/REVIEW/ALLOW + 发布热更新），未接微信 `msgSecCheck` / 图片审核 | 本地词库只能兜住常见违规与变体；UGC 上线仍需接微信内容安全（需公网回调与 access_token） |
+| 待审评价的积分 | 命中 REVIEW 转 `PENDING` 后积分照发，审核拒绝不扣回 | 保持既有积分口径不变，避免因审核状态改变发放规则；如需扣回另立项 |

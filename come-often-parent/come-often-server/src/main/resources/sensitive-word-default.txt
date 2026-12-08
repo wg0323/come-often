@@ -1,0 +1,23 @@
+# 敏感词默认词库：DB 无词条时兜底加载，每行 word|action|remark，action 缺省 REVIEW
+赌博|BLOCK|违法赌博
+博彩|BLOCK|违法博彩
+代开发票|BLOCK|违法票据
+办证|BLOCK|违法证件
+刷单|BLOCK|虚假交易
+色情|BLOCK|低俗内容
+裸聊|BLOCK|低俗内容
+枪支|BLOCK|违禁物品
+毒品|BLOCK|违禁物品
+诈骗|BLOCK|违法诈骗
+传销|BLOCK|违法传销
+高利贷|BLOCK|违法借贷
+洗钱|BLOCK|违法资金
+外挂|BLOCK|违规外挂
+代考|BLOCK|违规代考
+迷药|BLOCK|违禁物品
+假币|BLOCK|违禁物品
+走私|BLOCK|违法走私
+偷渡|BLOCK|违法出入境
+加微信|REVIEW|站外引流
+私聊|REVIEW|站外引流
+三级厨师|ALLOW|避免误杀正常职业描述

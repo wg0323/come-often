@@ -6,6 +6,8 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
 import com.comeoften.common.PageResult;
+import com.comeoften.content.service.SensitiveWordService;
+import com.comeoften.content.util.SensitiveWordHit;
 import com.comeoften.framework.config.PointsProperties;
 import com.comeoften.framework.integration.storage.FileStorageService;
 import com.comeoften.member.entity.Member;
@@ -66,6 +68,8 @@ public class ReviewServiceImpl implements ReviewService {
 
     private static final int MAX_IMAGES = 3;
 
+    private static final int HIT_WORDS_MAX_LENGTH = 255;
+
     private static final long DEFAULT_PAGE_SIZE = 10L;
 
     private static final long MAX_PAGE_SIZE = 50L;
@@ -90,6 +94,8 @@ public class ReviewServiceImpl implements ReviewService {
 
     private final FileStorageService fileStorageService;
 
+    private final SensitiveWordService sensitiveWordService;
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public ReviewVO create(Long memberId, Long storeId, ReviewCreateDTO dto) {
@@ -110,10 +116,17 @@ public class ReviewServiceImpl implements ReviewService {
         review.setMemberId(memberId);
         review.setDishId(dishId);
         review.setRating(dto.getRating());
-        review.setContent(StringUtils.hasText(dto.getContent()) ? dto.getContent().trim() : "");
+        String content = StringUtils.hasText(dto.getContent()) ? dto.getContent().trim() : "";
+        SensitiveWordHit hit = sensitiveWordService.check(content);
+        if (hit.isBlocked()) {
+            throw new BizException(ErrorCode.REVIEW_CONTENT_FORBIDDEN);
+        }
+        review.setContent(content);
         review.setIsWithImage(imageKeys.isEmpty() ? 0 : 1);
-        // 先发后审：新建评价立即通过（与 DB 默认值一致，历史评价无需刷数据），后台仍可改为拒绝 / 待复核
-        review.setStatus(ReviewStatusEnum.APPROVED.name());
+        review.setHitWords(hit.isReview() ? hit.joinedWords(HIT_WORDS_MAX_LENGTH) : "");
+        review.setHitAction(hit.isReview() ? hit.getAction().name() : "");
+        // 命中审核级敏感词转待审核，其余保持先发后审
+        review.setStatus(hit.isReview() ? ReviewStatusEnum.PENDING.name() : ReviewStatusEnum.APPROVED.name());
         try {
             reviewMapper.insert(review);
         } catch (DuplicateKeyException e) {
@@ -123,8 +136,9 @@ public class ReviewServiceImpl implements ReviewService {
         List<ReviewImage> images = saveImages(review.getId(), imageKeys);
         int points = pointsAccountService.earn(memberId, PointsBizType.REVIEW,
                 PointsBizConstant.review(review.getId()), pointsProperties.getReviewPoints(), REVIEW_REMARK);
-        log.info("评价已提交: reviewId={}, orderNo={}, memberId={}, dishId={}, images={}, points={}",
-                review.getId(), dto.getOrderNo(), memberId, dishId, images.size(), points);
+        log.info("评价已提交: reviewId={}, orderNo={}, memberId={}, dishId={}, images={}, points={}, status={}, hitAction={}",
+                review.getId(), dto.getOrderNo(), memberId, dishId, images.size(), points,
+                review.getStatus(), review.getHitAction());
         return ReviewAssembler.toVO(review, images, dishNameOf(dishId), nicknameOf(memberId));
     }
 

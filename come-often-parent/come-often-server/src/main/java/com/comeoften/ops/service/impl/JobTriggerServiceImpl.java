@@ -13,6 +13,7 @@ import com.comeoften.ops.job.PresaleShelfJob;
 import com.comeoften.ops.job.QueueExpireJob;
 import com.comeoften.ops.job.ReservationNoShowJob;
 import com.comeoften.ops.job.ReservationSlotGenerateJob;
+import com.comeoften.ops.job.SensitiveWordReloadJob;
 import com.comeoften.ops.job.StockRebuildJob;
 import com.comeoften.ops.service.JobTriggerService;
 import lombok.RequiredArgsConstructor;
@@ -58,6 +59,8 @@ public class JobTriggerServiceImpl implements JobTriggerService {
 
     private final PresaleShelfJob presaleShelfJob;
 
+    private final SensitiveWordReloadJob sensitiveWordReloadJob;
+
     private final Map<String, Supplier<JobResult>> handlers = new LinkedHashMap<>();
 
     @PostConstruct
@@ -73,6 +76,7 @@ public class JobTriggerServiceImpl implements JobTriggerService {
         handlers.put(MemberTagJob.JOB_NAME, memberTagJob::refresh);
         handlers.put(CouponRuleJob.JOB_NAME, couponRuleJob::grant);
         handlers.put(PresaleShelfJob.JOB_NAME, presaleShelfJob::refresh);
+        handlers.put(SensitiveWordReloadJob.JOB_NAME, sensitiveWordReloadJob::reload);
     }
 
     @Override

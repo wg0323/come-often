@@ -107,6 +107,14 @@ public class JobScheduler {
         trigger(PresaleShelfJob.JOB_NAME);
     }
 
+    /**
+     * 敏感词库版本兜底刷新，默认每分钟；Redis 广播丢失时由它补齐。
+     */
+    @Scheduled(fixedDelayString = "${comeoften.content.reload-interval-ms:60000}")
+    public void sensitiveWordReload() {
+        trigger(SensitiveWordReloadJob.JOB_NAME);
+    }
+
     private void trigger(String jobName) {
         try {
             JobResult result = jobTriggerService.run(jobName);

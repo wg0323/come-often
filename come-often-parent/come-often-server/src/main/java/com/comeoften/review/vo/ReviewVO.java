@@ -53,6 +53,12 @@ public class ReviewVO implements Serializable {
     @Schema(description = "审核状态文案")
     private String statusText;
 
+    @Schema(description = "命中敏感词，逗号分隔；后台审核页展示用")
+    private String hitWords;
+
+    @Schema(description = "命中处置：BLOCK/REVIEW")
+    private String hitAction;
+
     @JsonSerialize(using = ToStringSerializer.class)
     @Schema(description = "审核员工 ID")
     private Long auditUserId;

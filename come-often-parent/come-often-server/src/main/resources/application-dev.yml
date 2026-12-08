@@ -59,6 +59,13 @@ comeoften:
     # 连续多少天没有支付成功订单算沉睡会员；唤醒券与后台标签共用该阈值
     sleeping-days: ${MEMBER_SLEEPING_DAYS:30}
     tag-batch-size: ${MEMBER_TAG_BATCH_SIZE:200}
+  content:
+    # 评价内容安全检查总开关；关闭后一律放行
+    enabled: ${CONTENT_SENSITIVE_ENABLED:true}
+    # 词库版本兜底比对间隔（毫秒），Redis 广播丢失时最多延迟这么久生效
+    reload-interval-ms: ${CONTENT_SENSITIVE_RELOAD_INTERVAL_MS:60000}
+    # DB 无启用词条时用 classpath 默认词库兜底
+    load-default-words: ${CONTENT_SENSITIVE_LOAD_DEFAULT_WORDS:true}
   job:
     # 预约时段按未来 N 天滚动预生成，每日 00:00（早于 00:10 库存键重建），补齐 M7 已知局限
     reservation-slot-generate-cron: ${JOB_RESERVATION_SLOT_GENERATE_CRON:0 0 0 * * ?}

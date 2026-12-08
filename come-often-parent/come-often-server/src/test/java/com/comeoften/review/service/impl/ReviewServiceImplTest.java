@@ -2,6 +2,9 @@ package com.comeoften.review.service.impl;
 
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
+import com.comeoften.content.enums.SensitiveWordActionEnum;
+import com.comeoften.content.service.SensitiveWordService;
+import com.comeoften.content.util.SensitiveWordHit;
 import com.comeoften.framework.config.PointsProperties;
 import com.comeoften.framework.integration.storage.FileStorageService;
 import com.comeoften.member.entity.Member;
@@ -87,6 +90,9 @@ class ReviewServiceImplTest {
     @Mock
     private FileStorageService fileStorageService;
 
+    @Mock
+    private SensitiveWordService sensitiveWordService;
+
     @Spy
     private PointsProperties pointsProperties = new PointsProperties();
 
@@ -111,6 +117,7 @@ class ReviewServiceImplTest {
         dto.setContent("分量足");
         // 审核分支不走订单详情查询，lenient 避免严格模式下把公共 stub 判成多余
         lenient().when(tradeOrderMapper.selectOne(any())).thenReturn(order);
+        lenient().when(sensitiveWordService.check(any())).thenReturn(SensitiveWordHit.pass(0L));
     }
 
     @Test
@@ -215,6 +222,47 @@ class ReviewServiceImplTest {
         assertThat(vo.getImageObjectKeys()).hasSize(3);
         assertThat(vo.getNickname()).isEqualTo("老**");
         assertThat(vo.getDishName()).isEqualTo("九转大肠");
+    }
+
+    @Test
+    void should_reject_review_when_content_is_blocked() {
+        when(orderItemMapper.selectList(any())).thenReturn(Collections.singletonList(item(DISH_ID)));
+        when(reviewMapper.selectCount(any())).thenReturn(0L);
+        when(sensitiveWordService.check(any())).thenReturn(SensitiveWordHit.of(
+                SensitiveWordActionEnum.BLOCK, Collections.singletonList("测试违禁词"), 3L));
+
+        BizException ex = catchThrowableOfType(() -> reviewService.create(MEMBER_ID, STORE_ID, dto),
+                BizException.class);
+
+        assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.REVIEW_CONTENT_FORBIDDEN);
+        verify(reviewMapper, never()).insert(any(Review.class));
+        verify(pointsAccountService, never()).earn(any(), anyString(), anyString(), anyInt(), anyString());
+    }
+
+    @Test
+    void should_save_pending_with_hit_words_when_content_needs_review() {
+        dto.setContent("加微信聊");
+        when(orderItemMapper.selectList(any())).thenReturn(Collections.singletonList(item(DISH_ID)));
+        when(reviewMapper.selectCount(any())).thenReturn(0L);
+        when(sensitiveWordService.check("加微信聊")).thenReturn(SensitiveWordHit.of(
+                SensitiveWordActionEnum.REVIEW, Collections.singletonList("加微信"), 5L));
+        when(reviewMapper.insert(any(Review.class))).thenAnswer(invocation -> {
+            Review review = invocation.getArgument(0);
+            review.setId(777L);
+            return 1;
+        });
+        when(pointsAccountService.earn(any(), anyString(), anyString(), anyInt(), anyString())).thenReturn(10);
+
+        reviewService.create(MEMBER_ID, STORE_ID, dto);
+
+        ArgumentCaptor<Review> captor = ArgumentCaptor.forClass(Review.class);
+        verify(reviewMapper).insert(captor.capture());
+        Review saved = captor.getValue();
+        assertThat(saved.getStatus()).isEqualTo(ReviewStatusEnum.PENDING.name());
+        assertThat(saved.getHitWords()).isEqualTo("加微信");
+        assertThat(saved.getHitAction()).isEqualTo("REVIEW");
+        verify(pointsAccountService).earn(eq(MEMBER_ID), eq(PointsBizType.REVIEW), eq("777"),
+                anyInt(), anyString());
     }
 
     @Test
