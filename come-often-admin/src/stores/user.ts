@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import { authApi } from '@/api/auth';
 import type { MenuItem, UserInfo } from '@/api/auth';
-import { clearToken, getToken, setToken } from '@/api/request';
+import { clearToken, getToken } from '@/api/request';
 
 interface UserState {
   token: string;
@@ -21,8 +21,7 @@ export const useUserStore = defineStore('user', {
   actions: {
     async login(username: string, password: string): Promise<void> {
       const result = await authApi.login(username, password);
-      setToken(result.token);
-      this.token = result.token;
+      this.token = result.accessToken;
       await this.bootstrap();
     },
     async bootstrap(): Promise<void> {

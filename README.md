@@ -27,7 +27,7 @@
 - [x] 51 张表 DDL（含 M13 排队号表、M14 B1 储值 / 套餐 / 核销 6 张表与 M15 内容安全 2 张表）、M1 种子数据与中间件隔离初始化脚本
 - [x] RabbitMQ 延迟/业务/死信拓扑、库存 Lua 与并发不超发验证
 - [x] MinIO 后端转存、三端独立视觉 token
-- [x] 三端登录与 RBAC：code2session、员工 BCrypt 登录、微信绑定与免密登录、三套 JWT、按权限渲染菜单与宫格（M1）
+- [x] 三端登录与 RBAC：code2session、员工 BCrypt 登录、微信绑定与免密登录、统一认证 starter（access 30m + refresh 轮换）、按权限渲染菜单与宫格（M1，M16 换成 auth-starter）
 - [x] 门店/营业时间/桌台、6 分类 33 道菜、规格加料、每日售罄、预定菜规则、Banner/公告（M2）
 - [x] 33 张菜品图处理管线（列表图 4:3 且 ≤80KB）、PC 后台 CRUD、顾客端分类页与详情页（M2）
 - [x] 购物车、确认订单、订单状态机与 PICKUP / DINE_IN 双分支、订单日志、取餐码与到店核销码（M3）
@@ -244,7 +244,11 @@ java -Dfile.encoding=UTF-8 -jar come-often-server\target\come-often-server-0.0.1
 | `comeoften.mq.max-retry` | 最大重发次数，超过转 FAILED + 告警；`MQ_MAX_RETRY` 覆盖 | `3` |
 | `mybatis-plus.global-config.db-config.id-type` | 主键策略 | `ASSIGN_ID` |
 | `comeoften.minio.*` | MinIO 端点、凭据、桶 | 见 `deploy/init.md` 环境变量表 |
-| `comeoften.jwt.*-secret` / `*-ttl-seconds` | 三端独立 JWT 密钥与有效期（秒） | `86400` / `86400` / `7200` |
+| `app.auth.secret` | 三端共用的 HS256 密钥，不少于 32 字节；由 `AUTH_SECRET` 注入，缺失或过短启动即失败 | dev 内置占位串 |
+| `app.auth.clients.*` | 三个端的认证路径、登录方式与有效期：admin 30m/2h/8h，app 与 merchant 30m/7d/7d | 见 `application.yml` |
+| `app.auth.permit-paths` | 免认证回调路径，正式只放 `/api/pay/notify`，dev 额外放 `/api/mock/pay/**`；验签仍由业务保证 | 见配置 |
+| `app.auth.captcha.enabled` | 本期关闭滑块，登录失败只走递增封禁（40111） | `false` |
+| `app.auth.long-to-string` | 关闭全局 `Long`→字符串，沿用项目逐字段 `@JsonSerialize` 口径 | `false` |
 | `comeoften.wx.mock-enabled` | 是否走 Mock code2session，dev 无需 AppSecret | `true` |
 | `comeoften.wx.appid` / `secret` | 真实小程序凭据，关闭 Mock 后必填 | `touristappid` / 空 |
 | `comeoften.pay.gateway` | 支付网关；`mock` 本地默认，`wxpay` 需商户号（M4 只写骨架不启用） | `mock` |
@@ -309,13 +313,25 @@ A: 用 `deploy\init.cmd`，它把文件 `docker cp` 进容器后用容器内重�
 A: 开发期可以，openid 相同不影响功能验证。上线前商家端必须换成独立 AppID（企业主体，内部管理工具类目）。
 
 **Q: 没有微信 AppSecret，M1 的登录怎么跑通？**
-A: dev 默认 `comeoften.wx.mock-enabled=true`，走 `MockMiniAppClient`：小程序端持久化的 `mockKey` 映射成稳定 openid，同一设备多次 `wx.login` 仍是同一个用户。拿到真实 AppID/AppSecret 后把该开关设为 `false` 并配置 `WX_APPID` / `WX_APPSECRET`，改用 `WxJavaMiniAppClient` 调 code2session，业务代码不用改。
+A: dev 默认 `comeoften.wx.mock-enabled=true`，`MiniAppClient` 走 `MockMiniAppClient`：顾客端手输手机号直接作为 `phoneCode`，商家端把持久化的 `mockKey` 与随机串拼成 `code`（`<key>#<时间戳>`），既满足 auth-starter 的一次性 code 校验，又让 openid 保持稳定。拿到真实 AppID/AppSecret 后把该开关设为 `false` 并配置 `WX_APPID` / `WX_APPSECRET`，改用 `WxJavaMiniAppClient`，业务代码不用改。
 
-**Q: 清空 `wx_openid` 后，还没过期的商家端 token 为什么立刻失效？**
-A: `MerchantAuthInterceptor` 每次请求都复核 `sys_user` 的状态与微信绑定，不依赖 JWT 自然过期；`TokenStoreService` 另用 Redis 存当前有效 jti，退出登录或后台删 key 也能立即踢登。
+**Q: 清空 `wx_openid` 后，商家端 token 会立刻失效吗？**
+A: 不会立刻失效。auth-starter 的账号状态只剩「启用/停用」两态，60 秒缓存生效，`/auto-login` 已并入 `/api/merchant/auth/login` 的 `wechat_openid` grant；解绑后重新免密登录会失败（401），但已签发的 access 最长 30 分钟仍可用，refresh 撤销后彻底失效。
+
+**Q: `doc.html` 里看不到 `/auth/login`、`/auth/refresh`？**
+A: auth-starter 的认证端点是启动后动态注册的，springdoc 在上下文刷新时已扫描完，抓不到这些映射；`/auth/info`、`/auth/menus` 这类业务端点照常可见。登录/刷新/登出的报文契约以 `docs/auth-standard.md` 第 14 章为准。
+
+**Q: 三个端各自的登录报文是什么？**
+A: 统一 `POST {path}/login`，body 为 `{grantType, username, password, phoneCode, code, deviceId}`：后台 `grantType=password`；顾客小程序 `grantType=wechat_phone`（`phoneCode` 来自 `getPhoneNumber`）；商家小程序首次 `password_wechat_bind`、之后 `wechat_openid`。续期用 `POST {path}/refresh`（`refreshToken` + `deviceId`），登出用 `POST {path}/logout`。
+
+**Q: 员工离职或换绑微信后，已登录的 token 会立刻失效吗？**
+A: 停用账号（`sys_user.status=0`）60 秒内生效，access 与 refresh 都会被拒（40105）。**只清空 `wx_openid` 不会撤销已签发会话**：业务侧没有解绑接口，会话撤销依赖账号状态；需要立即踢登时，先停用账号，必要时手工删 `auth_refresh_token` 中该用户的族并清 `auth:ver:{userId}`。
+
+**Q: 后台的 refresh token 存在浏览器哪里？**
+A: 本项目三端统一用 body transport，access 与 refresh 都落在 `sessionStorage`（关标签即失效），这是与 `docs/auth-standard.md` §15.1「admin 用 HttpOnly Cookie」不同的已知偏差；若后续要按标准做，把 admin client 的 `transport` 改成 `cookie`、前端登录/刷新/登出加 `credentials: include` 即可，其余代码不用动。
 
 **Q: 小程序里菜品图为什么不显示？**
-A: 图片走 `GET /api/public/file?objectKey=...` 匿名只读通道。`/api/public/**` 不在三端鉴权拦截器的注册范围内，但服务端只放行 `dish/`、`banner/`、`review/` 前缀并拒绝路径穿越。先执行 `python deploy\image-pipeline\upload_images.py` 把产物传进 MinIO 桶；换域名时改 `come-often-miniapp-user/config/env.js` 的 `fileBaseUrl`，DB 里的 objectKey 不用动。
+A: 图片走 `GET /api/public/file?objectKey=...` 匿名只读通道。`/api/public/**` 在认证链上固定 `permitAll`，服务端只放行 `dish/`、`banner/`、`review/` 前缀并拒绝路径穿越。先执行 `python deploy\image-pipeline\upload_images.py` 把产物传进 MinIO 桶；换域名时改 `come-often-miniapp-user/config/env.js` 的 `fileBaseUrl`，DB 里的 objectKey 不用动。
 
 **Q: 后台改了库存，顾客端多久生效？**
 A: 立即。设置备货或一键售罄在 DB 事务提交后重置 `comeoften:dish:stock:{storeId}:{dishId}:{yyyyMMdd}`，key 带 48 小时 TTL；DB 的 `remain` 是最终事实源，下单前校验直接读 DB。每日 00:10 由 `stock-rebuild` 任务按 DB 把三类库存键（菜品余量 / 券模板余量 / 时段占用）全量拉回，Redis 重启或漂移最多影响一天；要立刻纠正可调 `POST /api/admin/job/stock-rebuild/run`。
@@ -388,7 +404,7 @@ A: 取餐码的 `biz_date` 是**营业日**，用来保证「同店同营业日�
 | `docs/菜品/` | 中文目录，存菜品 Excel 与图片 | 图片素材应归 `assets/`，目录名应英文，本轮未做 |
 | `ErrorCode`、`ClientType` | 未按 `*Enum` 后缀改名 | 分别被 64 / 14 处引用，且语义为错误码与客户端类型，保留原名 |
 | `ops/job`、`message/listener` 子包 | 规范固定子包清单里没有 `job`、`listener` | 定时任务依赖各业务 Service、监听器跨域编排，均无法下沉 framework，保留为模块子包 |
-| 认证体系 | 自研三端 JWT + 三个拦截器，未引入 Spring Security | 替换涉及登录态、角色与资源归属的整体改造，需单独立项 |
+| 认证体系 | 已接入自研 auth-starter（`com.example.auth:auth-web`）：access 30m + 不透明 refresh 轮换、会话上限、限流与审计；业务只实现 `PrincipalLoader`/`AuthStateProvider`/`WeChatAuthClient` 并桥接 `LoginUserHolder` | 门店归属不在 token 中，由 `StoreResolver` 按 userId 缓存解析；`@RequirePerm` 与 122 处注解保持不变 |
 | 日志目录 | `logback-spring.xml` 用相对路径 `logs/` | 从仓库根启动落 `logs/`，从 `come-often-parent/` 启动落 `come-often-parent/logs/`，未固定路径 |
 | 模块工具包命名 | 阶段 2 新建的 13 个 `utils` 包已合并为 `util` | `springboot-spec` 写 `utils`、`java-spec` 要求包名单数，按单数收敛；与存量和 common/framework 对齐 |
 | 核销渠道文案 | 券与订单两份 `VerifyChannel` 合并后，`ADMIN_INPUT` 文案统一为「PC 后台确认」 | 展示文案统一，落库编码未变；原券侧为「PC 后台输码」 |

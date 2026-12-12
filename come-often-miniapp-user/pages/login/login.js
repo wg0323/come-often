@@ -5,7 +5,7 @@
  */
 import { login } from '../../api/authApi';
 import { CURRENT_ENV } from '../../config/env';
-import { getOrCreateMockKey, getToken, setToken } from '../../utils/request';
+import { getOrCreateMockKey, getToken, setTokens } from '../../utils/request';
 
 const PHONE_PATTERN = /^1[3-9]\d{9}$/;
 const HOME_PAGE = '/pages/index/index';
@@ -16,6 +16,9 @@ const getWxLoginCode = () => new Promise((resolve) => {
     fail: () => resolve(''),
   });
 });
+
+/** dev Mock：<稳定 key>#<随机串>，既满足 starter 的一次性 code 校验，又让 openid 保持稳定。 */
+const mockCode = () => `${getOrCreateMockKey()}#${Date.now()}`;
 
 Page({
   data: {
@@ -39,7 +42,7 @@ Page({
       });
       return;
     }
-    this.submit({ phoneCode });
+    this.submit(phoneCode);
   },
 
   onInputPhone(event) {
@@ -52,20 +55,20 @@ Page({
       wx.showToast({ title: '请输入正确的手机号', icon: 'none' });
       return;
     }
-    this.submit({ mockPhone: phone });
+    this.submit(`${phone}#${Date.now()}`);
   },
 
-  /** code 只用于记录 openid，取不到不阻塞手机号登录 */
-  async submit(payload) {
+  /** phoneCode 在 dev 手输时携带手机号；code 只用于记录 openid，取不到不阻塞登录 */
+  async submit(phoneCode) {
     if (this.data.loading) {
       return;
     }
     this.setData({ loading: true });
     try {
-      const code = await getWxLoginCode();
-      const result = await login({ ...payload, code, mockKey: getOrCreateMockKey() });
-      setToken(result.token);
-      getApp().globalData.memberId = result.userId;
+      const wxCode = CURRENT_ENV === 'dev' ? mockCode() : await getWxLoginCode();
+      const result = await login(phoneCode, wxCode || mockCode());
+      setTokens(result.accessToken, result.refreshToken);
+      getApp().globalData.memberId = result.user?.id ?? null;
       wx.reLaunch({ url: HOME_PAGE });
     } catch (error) {
       wx.showToast({ title: error.message ?? '登录失败', icon: 'none' });

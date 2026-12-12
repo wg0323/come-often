@@ -4,7 +4,7 @@
  * @date 2026-11-09
  */
 import { API_BASE_URL } from '../config/env';
-import { getToken, redirectToLogin } from './request';
+import { getToken, redirectToLogin, refreshAccess } from './request';
 
 const UPLOAD_PATH = '/file/upload';
 const HTTP_OK = 200;
@@ -42,10 +42,20 @@ const parseBody = (raw) => {
   }
 };
 
-/** 上传评价图，返回 objectKey；401 直接回登录页，不再静默续登。 */
+/** 上传评价图，返回 objectKey；401 先静默续期重传一次，失败才回登录页。 */
 export const uploadReviewImage = async (filePath) => {
   const compressed = await compressImage(filePath);
-  const response = await rawUpload(compressed, 'review', getToken());
+  let response = await rawUpload(compressed, 'review', getToken());
+  if (response.statusCode === HTTP_UNAUTHORIZED) {
+    let renewed;
+    try {
+      renewed = await refreshAccess();
+    } catch (error) {
+      redirectToLogin();
+      throw new Error('登录已失效，请重新登录');
+    }
+    response = await rawUpload(compressed, 'review', renewed);
+  }
   if (response.statusCode === HTTP_UNAUTHORIZED) {
     redirectToLogin();
     throw new Error('登录已失效，请重新登录');

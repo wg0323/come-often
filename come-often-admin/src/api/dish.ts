@@ -1,4 +1,4 @@
-import { http } from './request';
+import { authorizedFetch, http } from './request';
 
 export interface PageData<T> {
   total: number;
@@ -212,16 +212,14 @@ export interface UploadResult {
 }
 
 /**
- * 上传图片走 multipart，不能用只发 JSON 的 http<T>()；token 仍需手动注入。
+ * 上传图片走 multipart，不能用只发 JSON 的 http<T>()；复用 authorizedFetch 以获得 token 注入与 401 续期。
  */
 export const uploadImage = async (file: File, prefix: string): Promise<UploadResult> => {
   const form = new FormData();
   form.append('file', file);
   form.append('prefix', prefix);
-  const token = sessionStorage.getItem('adminToken');
-  const response = await fetch(`/api/admin/file/upload?prefix=${encodeURIComponent(prefix)}`, {
+  const response = await authorizedFetch(`/admin/file/upload?prefix=${encodeURIComponent(prefix)}`, {
     method: 'POST',
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
     body: form,
   });
   const body = (await response.json()) as { code: number; message: string; data: UploadResult };

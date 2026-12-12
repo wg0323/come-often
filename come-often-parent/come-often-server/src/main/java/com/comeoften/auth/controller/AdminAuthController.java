@@ -1,9 +1,7 @@
 package com.comeoften.auth.controller;
 
 import com.comeoften.common.Result;
-import com.comeoften.auth.dto.AccountLoginDTO;
 import com.comeoften.auth.service.StaffAuthService;
-import com.comeoften.auth.vo.LoginVO;
 import com.comeoften.auth.vo.MenuVO;
 import com.comeoften.auth.vo.UserInfoVO;
 import com.comeoften.framework.security.LoginUserHolder;
@@ -13,29 +11,21 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import jakarta.validation.Valid;
 import java.util.List;
 
-/** PC 后台登录、续期、菜单与权限点。 */
-@Tag(name = "PC 后台-认证与权限", description = "员工账号 BCrypt 登录，JWT 有效期 2 小时；菜单按角色返回")
+/**
+ * PC 后台身份信息与权限。登录、刷新、登出由 auth-starter 在 {@code /api/admin/auth} 下自动注册。
+ */
+@Tag(name = "PC 后台-认证与权限", description = "员工账号登录由 auth-starter 提供；本控制器只返回身份、菜单与权限点")
 @RestController
 @RequestMapping("/api/admin/auth")
 @RequiredArgsConstructor
 public class AdminAuthController {
 
     private final StaffAuthService staffAuthService;
-
-    @Operation(summary = "员工账号登录", description = "校验 BCrypt 密码与门店归属，签发后台 JWT")
-    @ApiResponse(responseCode = "200", description = "登录成功；账号或密码错误时 body.code=40104")
-    @PostMapping("/login")
-    public Result<LoginVO> login(@Valid @RequestBody AccountLoginDTO dto) {
-        return Result.ok(staffAuthService.adminLogin(dto));
-    }
 
     @Operation(summary = "当前员工信息", description = "返回角色与权限点，PC 菜单按 permissions 渲染")
     @ApiResponse(responseCode = "200", description = "返回当前员工信息")
@@ -50,21 +40,6 @@ public class AdminAuthController {
     @GetMapping("/menus")
     public Result<List<MenuVO>> menus() {
         return Result.ok(staffAuthService.menus(LoginUserHolder.getRequired().getUserId()));
-    }
-
-    @Operation(summary = "续期", description = "旧 token 仍有效时换发新 token 并刷新 Redis TTL")
-    @ApiResponse(responseCode = "200", description = "返回新 token")
-    @PostMapping("/refresh")
-    public Result<LoginVO> refresh() {
-        return Result.ok(staffAuthService.refresh(LoginUserHolder.getRequired()));
-    }
-
-    @Operation(summary = "退出登录", description = "删除 Redis 中的当前有效凭证，token 立即失效")
-    @ApiResponse(responseCode = "200", description = "退出成功")
-    @PostMapping("/logout")
-    public Result<Void> logout() {
-        staffAuthService.logout(LoginUserHolder.getRequired());
-        return Result.ok();
     }
 
     @Operation(summary = "权限校验探针", description = "仅演示 @RequirePerm：需要 system:user，其余角色返回 403")

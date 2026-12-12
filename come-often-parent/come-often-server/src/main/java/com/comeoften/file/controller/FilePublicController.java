@@ -21,7 +21,7 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * 小程序 image 组件不能带 Bearer 头，故提供只读图片通道。
- * 路径 /api/public/** 不在三端鉴权拦截器注册范围内；仅允许白名单前缀，杜绝任意对象读取。
+ * 路径 /api/public/** 在 auth-starter 的 Security 链里固定 permitAll；仅允许白名单前缀，杜绝任意对象读取。
  */
 @Tag(name = "公开图片", description = "只读图片通道，供小程序 image 组件与 PC 后台缩略图引用")
 @RestController

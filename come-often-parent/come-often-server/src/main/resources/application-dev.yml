@@ -12,7 +12,8 @@ spring:
     redis:
       host: ${REDIS_HOST:127.0.0.1}
       port: ${REDIS_PORT:6379}
-      database: 0
+      # 认证 starter 的键不带项目前缀，独立库与同实例的其他项目隔离
+      database: ${REDIS_DATABASE:1}
       timeout: 3s
       lettuce:
         pool:
@@ -99,16 +100,6 @@ comeoften:
     access-key: ${MINIO_ACCESS_KEY:admin}
     secret-key: ${MINIO_SECRET_KEY:12345678}
     bucket: come-often
-  jwt:
-    issuer: come-often
-    # dev 默认值仅供本地联调，生产必须由环境变量注入三套独立密钥
-    app-secret: ${JWT_APP_SECRET:come-often-dev-app-secret-please-override-2026}
-    merchant-secret: ${JWT_MERCHANT_SECRET:come-often-dev-merchant-secret-please-override-2026}
-    admin-secret: ${JWT_ADMIN_SECRET:come-often-dev-admin-secret-please-override-2026}
-    # 验收静默续登时可用环境变量临时改成 10
-    app-ttl-seconds: ${JWT_APP_TTL_SECONDS:86400}
-    merchant-ttl-seconds: ${JWT_MERCHANT_TTL_SECONDS:86400}
-    admin-ttl-seconds: ${JWT_ADMIN_TTL_SECONDS:7200}
   wx:
     appid: ${WX_APPID:touristappid}
     secret: ${WX_APPSECRET:}
@@ -172,3 +163,10 @@ comeoften:
       cert-serial-no: ${WXPAY_CERT_SERIAL_NO:}
       api-v3-key: ${WXPAY_API_V3_KEY:}
       private-key-path: ${WXPAY_PRIVATE_KEY_PATH:}
+
+app:
+  auth:
+    # dev 才存在的 Mock 支付入口；profile 级 list 整键覆盖，必须连同正式回调一起写
+    permit-paths:
+      - /api/pay/notify
+      - /api/mock/pay/**

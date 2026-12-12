@@ -86,7 +86,8 @@ public class PermissionServiceImpl implements PermissionService, PermissionCheck
     public Long firstStoreId(Long userId) {
         return sysStoreUserMapper.selectList(new LambdaQueryWrapper<SysStoreUser>()
                         .select(SysStoreUser::getStoreId)
-                        .eq(SysStoreUser::getUserId, userId))
+                        .eq(SysStoreUser::getUserId, userId)
+                        .orderByAsc(SysStoreUser::getStoreId))
                 .stream()
                 .findFirst()
                 .map(SysStoreUser::getStoreId)

@@ -5,7 +5,7 @@ import lombok.Data;
 import java.io.Serializable;
 
 /**
- * 一次请求内的登录上下文，由认证拦截器写入 ThreadLocal。
+ * 一次请求内的登录上下文，由 AuthContextInterceptor 从 auth-starter 的 AuthPrincipal 桥接后写入 ThreadLocal。
  */
 @Data
 public class LoginUser implements Serializable {
@@ -18,7 +18,4 @@ public class LoginUser implements Serializable {
 
     /** 员工所属门店；顾客端为 null。 */
     private Long storeId;
-
-    /** JWT 的 jti，用于与 Redis 中的当前有效凭证比对，实现主动踢登。 */
-    private String tokenId;
 }

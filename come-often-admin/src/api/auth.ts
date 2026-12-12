@@ -1,11 +1,15 @@
-import { http } from './request';
+import { clearToken, getDeviceId, getRefreshToken, http, setTokens } from './request';
 
-export interface LoginResult {
-  token: string;
+export interface TokenResult {
+  accessToken: string;
+  tokenType: string;
   expiresIn: number;
-  clientType: string;
-  userId: string;
-  storeId: string | null;
+  refreshToken: string | null;
+  user: {
+    id: string;
+    clientId: string;
+    displayName: string;
+  };
 }
 
 export interface UserInfo {
@@ -28,14 +32,30 @@ export interface MenuItem {
 }
 
 export const authApi = {
-  login: (username: string, password: string): Promise<LoginResult> =>
-    http<LoginResult>('/admin/auth/login', {
+  login: async (username: string, password: string): Promise<TokenResult> => {
+    const result = await http<TokenResult>('/admin/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ username, password }),
+      body: JSON.stringify({
+        grantType: 'password',
+        username,
+        password,
+        deviceId: getDeviceId(),
+      }),
       skipAuth: true,
-    }),
+    });
+    setTokens(result.accessToken, result.refreshToken);
+    return result;
+  },
   info: (): Promise<UserInfo> => http<UserInfo>('/admin/auth/info'),
   menus: (): Promise<MenuItem[]> => http<MenuItem[]>('/admin/auth/menus'),
-  refresh: (): Promise<LoginResult> => http<LoginResult>('/admin/auth/refresh', { method: 'POST' }),
-  logout: (): Promise<void> => http<void>('/admin/auth/logout', { method: 'POST' }),
+  logout: async (): Promise<void> => {
+    try {
+      await http<void>('/admin/auth/logout', {
+        method: 'POST',
+        body: JSON.stringify({ refreshToken: getRefreshToken(), deviceId: getDeviceId() }),
+      });
+    } finally {
+      clearToken();
+    }
+  },
 };

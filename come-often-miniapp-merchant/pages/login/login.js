@@ -28,7 +28,7 @@ Page({
     this.setData({ loading: true, errorText: '' });
     try {
       const payload = await buildLoginPayload();
-      await loginWithAccount(username, password, payload);
+      await loginWithAccount(username, password, payload.code);
       const info = await getInfo();
       const app = getApp();
       app.applyUserInfo(info);

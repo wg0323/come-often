@@ -15,6 +15,8 @@ spring:
 
 server:
   port: 8080
+  # 反向代理后取真实 IP，登录限流与审计依赖该值
+  forward-headers-strategy: framework
   servlet:
     encoding:
       charset: UTF-8
@@ -47,3 +49,69 @@ springdoc:
 logging:
   level:
     root: info
+
+# auth-starter 统一认证。三个端共用一套签名密钥，靠 cid 声明与 ROLE_CLIENT_x 区分，
+# access 统一下发 30 分钟，续期走 refresh 轮换。
+app:
+  auth:
+    issuer: come-often
+    key-id: ${AUTH_KEY_ID:k1}
+    # 生产必须由环境变量注入；不满足 32 字节启动即失败
+    secret: ${AUTH_SECRET:come-often-dev-auth-secret-please-override-2026}
+    clock-skew: 60s
+    refresh-grace: 30s
+    max-sessions-per-client: 5
+    # 项目已有逐字段 @JsonSerialize 的 ID 字符串口径，且统计 VO 的 Long 是计数，故关闭全局转换
+    long-to-string: false
+    worker-id: ${AUTH_WORKER_ID:0}
+    datacenter-id: ${AUTH_DATACENTER_ID:0}
+    must-change-password-whitelist:
+      - /api/admin/auth/**
+      - /api/app/auth/**
+      - /api/merchant/auth/**
+    # 支付回调免认证，只放行唯一入口；新增回调时显式追加
+    permit-paths:
+      - /api/pay/notify
+    cookie:
+      secure: true
+      same-site: Strict
+    # 本期不启用滑块；关闭后连续失败只走递增封禁（40111），不再要求 captchaTicket
+    captcha:
+      enabled: false
+      required-after-failures: 3
+    wechat:
+      # 只用于通过 starter 的启动校验；实际换号走业务侧 WeChatAuthClientImpl + comeoften.wx.mock-enabled
+      mock-enabled: ${WX_MOCK_ENABLED:true}
+      app:
+        appid: ${WX_APPID:touristappid}
+        secret: ${WX_APPSECRET:dev-placeholder-secret}
+      merchant:
+        appid: ${WX_MERCHANT_APPID:touristappid}
+        secret: ${WX_MERCHANT_SECRET:dev-placeholder-secret}
+    clients:
+      admin:
+        path: /api/admin/auth
+        transport: body
+        grants:
+          - password
+        access-ttl: ${AUTH_ADMIN_ACCESS_TTL:30m}
+        refresh-idle-ttl: 2h
+        refresh-absolute-ttl: 8h
+      app:
+        path: /api/app/auth
+        transport: body
+        grants:
+          - wechat_phone
+        access-ttl: ${AUTH_APP_ACCESS_TTL:30m}
+        refresh-idle-ttl: 7d
+        refresh-absolute-ttl: 7d
+      merchant:
+        path: /api/merchant/auth
+        transport: body
+        grants:
+          - password_wechat_bind
+          - wechat_openid
+        access-ttl: ${AUTH_MERCHANT_ACCESS_TTL:30m}
+        refresh-idle-ttl: 7d
+        refresh-absolute-ttl: 7d
+

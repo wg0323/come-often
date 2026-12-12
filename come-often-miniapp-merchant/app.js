@@ -1,10 +1,10 @@
 /**
- * 商家端小程序入口：按 openid 免密登录并加载权限
+ * 商家端小程序入口：优先 refresh 续期，失败再按 openid 免密登录并加载权限
  * @author come-often
  * @date 2026-11-08
  */
 import { getInfo } from './api/authApi';
-import { autoLogin } from './utils/request';
+import { ensureLogin } from './utils/request';
 
 App({
   globalData: {
@@ -15,7 +15,7 @@ App({
     loginError: '',
   },
   onLaunch() {
-    this.globalData.loginReady = autoLogin()
+    this.globalData.loginReady = ensureLogin()
       .then(() => getInfo())
       .then((info) => {
         this.applyUserInfo(info);
