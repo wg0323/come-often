@@ -3,7 +3,7 @@ package com.comeoften.auth.dto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import javax.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotBlank;
 import java.io.Serializable;
 
 /** 小程序登录请求，顾客端登录与商家端免密登录共用。 */

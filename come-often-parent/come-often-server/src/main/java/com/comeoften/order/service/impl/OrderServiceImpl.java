@@ -286,7 +286,7 @@ public class OrderServiceImpl implements OrderService {
         balanceService.deductForOrder(memberId, order.getOrderNo(), selection.balanceDeductAmount);
         insertItems(order, selection);
         writeLog(order, null, OrderStatusEnum.CREATED, OperatorTypeEnum.MEMBER, memberId, "订单创建");
-        cartItemMapper.deleteBatchIds(selection.cartItems.stream()
+        cartItemMapper.deleteByIds(selection.cartItems.stream()
                 .map(CartItem::getId).collect(Collectors.toList()));
         publishStatus(order, null, OrderStatusEnum.CREATED);
         publishTimeout(order, TimeUnit.SECONDS.toMillis(payTimeoutSeconds));

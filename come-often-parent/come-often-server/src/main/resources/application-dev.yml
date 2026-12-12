@@ -8,15 +8,16 @@ spring:
       minimum-idle: 2
       maximum-pool-size: 10
       connection-timeout: 10000
-  redis:
-    host: ${REDIS_HOST:127.0.0.1}
-    port: ${REDIS_PORT:6379}
-    database: 0
-    timeout: 3s
-    lettuce:
-      pool:
-        max-active: 16
-        max-idle: 8
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      database: 0
+      timeout: 3s
+      lettuce:
+        pool:
+          max-active: 16
+          max-idle: 8
   rabbitmq:
     host: ${RABBITMQ_HOST:127.0.0.1}
     port: ${RABBITMQ_PORT:5672}

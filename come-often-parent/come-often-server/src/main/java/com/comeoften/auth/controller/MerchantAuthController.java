@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 /** 商家端首次账号绑定与后续免密登录。 */
 @Tag(name = "商家端-认证与权限", description = "首次账号密码 + 微信 code 绑定 openid，此后凭 openid 免密登录")

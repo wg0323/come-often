@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 /** 顾客端登录、退出与当前会员信息。 */
 @Tag(name = "顾客端-认证", description = "手机号登录换取顾客端 JWT；其余 /api/app/** 接口均需该 token")

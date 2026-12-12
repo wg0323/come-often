@@ -92,7 +92,7 @@ public class MessageProducerImpl implements MessageProducer {
             message.getMessageProperties().setDeliveryMode(MessageDeliveryMode.PERSISTENT);
             if (envelope.getDelayMillis() > 0L) {
                 int delay = (int) Math.min(envelope.getDelayMillis(), MAX_DELAY_MILLIS);
-                message.getMessageProperties().setDelay(delay);
+                message.getMessageProperties().setDelayLong((long) delay);
             }
             return message;
         };

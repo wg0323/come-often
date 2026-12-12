@@ -117,8 +117,8 @@
 
 | 分类 | 技术 | 版本 |
 | --- | --- | --- |
-| 后端 | JDK + Spring Boot | 1.8.0_431 + 2.7.18 |
-| ORM | MyBatis-Plus | 3.5.3.2 |
+| 后端 | JDK + Spring Boot | 17.0.21.1 + 3.5.16 |
+| ORM | MyBatis-Plus | 3.5.19 |
 | 数据库 | MySQL | 8.0.37 |
 | 缓存 | Redis | 6.2.6 |
 | 消息队列 | RabbitMQ | 3.8.19（含延迟消息插件） |
@@ -167,7 +167,7 @@ d:\MyProducts\come-often\
 
 ## 环境要求
 
-- Windows 11，JDK 1.8.0_431（`C:\Program Files\jdk`），Maven 3.9.8
+- Windows 11，JDK 17.0.21.1（`%LOCALAPPDATA%\Toolbox\runtime\jdk\store\17.0.21.1+2`），Maven 3.9.8
 - Docker 27.1.1，已运行的 `mysql-8.0`、`redis-6.2.6`、`rabbitmq`、`minio` 四个容器
 - RabbitMQ 已启用 `rabbitmq_delayed_message_exchange` 插件
 - Node.js 22.22.2，微信开发者工具（开发期可用游客模式 `touristappid`）
@@ -210,11 +210,12 @@ python deploy\image-pipeline\process_images.py
 ### 后端启动
 
 ```powershell
-.\build.cmd
-.\run.cmd
+cd come-often-parent
+mvn clean package -Dfile.encoding=UTF-8
+java -Dfile.encoding=UTF-8 -jar come-often-server\target\come-often-server-0.0.1-SNAPSHOT.jar --spring.profiles.active=dev
 ```
 
-`build.cmd` 只在当前进程内把 `JAVA_HOME` 指向 JDK 8，不改系统环境变量，执行时会打印 `mvn -v` 供核对。
+构建要求 `JAVA_HOME` 指向 JDK 17，执行前用 `mvn -v` 核对 `Java version`。
 
 ### 初始账号
 
@@ -295,8 +296,8 @@ java -Dfile.encoding=UTF-8 -jar come-often-server/target/come-often-server-0.0.1
 
 ## 常见问题
 
-**Q: 终端里 `mvn -v` 显示 JDK 25，会不会编译出错？**
-A: 项目编译只看 `JAVA_HOME`。`build.cmd` / `run.cmd` 已固定为 `C:\Program Files\jdk`，实测输出 `Java version: 1.8.0_431`。`.vscode/settings.json` 里的 JDK 25 只给 Java 语言服务器用，二者是不同进程。
+**Q: 本机装了多个 JDK，构建到底用哪个？**
+A: 只看 `mvn -v` 输出的 `Java version`，必须是 17。`.vscode/settings.json` 里给语言服务器保留的 JDK 21/25 与构建无关，二者是不同进程。
 
 **Q: 启动日志报 RabbitMQ vhost 不存在，或连不上 `come_often` 库？**
 A: 说明还没执行 `.\deploy\init.cmd`。该脚本只新建项目专用资源，可重复执行。

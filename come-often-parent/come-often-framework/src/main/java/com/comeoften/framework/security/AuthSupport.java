@@ -7,7 +7,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 /**
  * 三套拦截器共用的认证逻辑：取 token → 验签与端标识 → 比对 Redis → 复核账号状态 → 写入上下文。

@@ -6,6 +6,7 @@ import com.comeoften.member.mapper.MemberMapper;
 import com.comeoften.reservation.enums.ReservationStatusEnum;
 import com.comeoften.reservation.entity.Reservation;
 import com.comeoften.reservation.entity.ReservationSlot;
+import com.comeoften.reservation.entity.ReservationStatusLog;
 import com.comeoften.reservation.mapper.ReservationMapper;
 import com.comeoften.reservation.mapper.ReservationSlotMapper;
 import com.comeoften.reservation.mapper.ReservationStatusLogMapper;
@@ -90,7 +91,7 @@ class ReservationServiceImplTest {
         assertThat(marked).isTrue();
         verify(reservationMapper).markNoShow(entity.getId());
         verify(reservationSlotService).releaseInTransaction(99L);
-        verify(reservationStatusLogMapper).insert(any());
+        verify(reservationStatusLogMapper).insert(any(ReservationStatusLog.class));
     }
 
     @Test

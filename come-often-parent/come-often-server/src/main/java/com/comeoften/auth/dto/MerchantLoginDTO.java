@@ -3,8 +3,8 @@ package com.comeoften.auth.dto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.Size;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import java.io.Serializable;
 
 /** 商家端首次登录：员工账号密码 + 微信 code，成功后写入 sys_user.wx_openid。 */

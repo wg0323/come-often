@@ -43,7 +43,7 @@ public class WxJavaMiniAppClient implements MiniAppClient {
             throw new BizException(ErrorCode.WX_PHONE_INVALID);
         }
         try {
-            WxMaPhoneNumberInfo info = wxMaService.getUserService().getNewPhoneNoInfo(phoneCode);
+            WxMaPhoneNumberInfo info = wxMaService.getUserService().getPhoneNoInfo(phoneCode);
             String phone = info == null ? null : info.getPurePhoneNumber();
             if (!StringUtils.hasText(phone)) {
                 throw new BizException(ErrorCode.WX_PHONE_INVALID);
