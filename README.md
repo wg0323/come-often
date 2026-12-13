@@ -16,102 +16,100 @@
 
 ## 项目简介
 
-按 [docs/development-plan.md](docs/development-plan.md) 分阶段实施，单次交付、每阶段独立验收。M0~M11 全部完成，M12 登录体系、M13 首页改版与排队叫号已交付：骨架与环境、三端认证与权限、门店与菜品、购物车与自提订单（含 MQ 可靠性三件套）、支付与退款（Mock 网关与退款审核）、优惠券（动态券码与核销服务）、积分与等级（积分抵现与年度过期）、预约订座（时段容量与超时释放）、评价/搜索/首页运营、商家端小程序（统一扫码与订阅提醒降级）、数据看板与报表（Excel 导出）、联调与交付（`@JobLock` 兜底任务、死信告警可查、三条端到端脚本、四份交付文档）。M13 未完项（桌码服务端绑定、PC 后台排队页、实时叫号推送等）按 [docs/milestone-m14.md](docs/milestone-m14.md) 分六个批次补齐；B0 已收口 M13 交付欠账，B1 已落地 49 张表、30063~30099 业务码段与金额口径底座，B2 已接通叫号通知与顾客端 10 秒轮询、PC 后台排队页、桌码服务端绑定、营业状态前置校验、门店导航与后端 ZXing 二维码出图，B3 已落地储值充值与余额组合支付、会员价与等级折扣、券发放规则（新客 / 生日 / 复购 / 沉睡唤醒）与沉睡标签、积分兑换菜品，B4 已落地团购套餐、预售定时开售、指定包间、订单核销记录与评价审核。
+项目按 [docs/development-plan.md](docs/development-plan.md) 分阶段实施、每阶段独立验收。M0~M11 及 M12 登录体系、M13 首页改版与排队叫号已交付，M13 未完项按 [docs/milestone-m14.md](docs/milestone-m14.md) 分六个批次（B0~B4）补齐，当前 M0~M14 B4 全部完成，覆盖门店与菜品、购物车与自提订单、支付退款、优惠券、积分等级、预约订座、评价搜索、商家端、数据报表与团购储值。与开发计划的逐条差异见 [deploy/init.md](deploy/init.md)。
 
-十五份验收脚本 `deploy/verify-m1.ps1` ~ `verify-m11.ps1`、`deploy/verify-m13.ps1`、`deploy/verify-m14-b2.ps1` ~ `verify-m14-b4.ps1` 串行执行（B4 一次 109 条断言、0 失败），单测 227 个用例全绿。与开发计划的逐条差异见 [deploy/init.md](deploy/init.md)。
+十五份验收脚本 `deploy/verify-m1.ps1` ~ `verify-m11.ps1`、`deploy/verify-m13.ps1`、`deploy/verify-m14-b2.ps1` ~ `verify-m14-b4.ps1` 串行执行（B4 一次 109 条断言、0 失败），单测 227 个用例全绿。
 
 ### 核心功能
 
-- [x] 四个工程骨架与 JDK8 构建适配脚本
-- [x] 统一响应、异常、日志与 Knife4j 在线文档
-- [x] 51 张表 DDL（含 M13 排队号表、M14 B1 储值 / 套餐 / 核销 6 张表与 M15 内容安全 2 张表）、M1 种子数据与中间件隔离初始化脚本
-- [x] RabbitMQ 延迟/业务/死信拓扑、库存 Lua 与并发不超发验证
-- [x] MinIO 后端转存、三端独立视觉 token
-- [x] 三端登录与 RBAC：code2session、员工 BCrypt 登录、微信绑定与免密登录、统一认证 starter（access 30m + refresh 轮换）、按权限渲染菜单与宫格（M1，M16 换成 auth-starter）
-- [x] 门店/营业时间/桌台、6 分类 33 道菜、规格加料、每日售罄、预定菜规则、Banner/公告（M2）
-- [x] 33 张菜品图处理管线（列表图 4:3 且 ≤80KB）、PC 后台 CRUD、顾客端分类页与详情页（M2）
-- [x] 购物车、确认订单、订单状态机与 PICKUP / DINE_IN 双分支、订单日志、取餐码与到店核销码（M3）
-- [x] 预定菜提前 24 小时、强制 DINE_IN、200 元定金整单抵扣的硬校验（M3）
-- [x] MQ 可靠性三件套：本地消息表、未确认消息定时重发、死信落库告警；延迟消息超时取消并回补库存（M3）
-- [x] PC 后台订单看板 / 消息可靠性面板，顾客端购物车、确认订单与订单分包页（M3）
-- [x] PayGateway 抽象、Mock 支付回调与 `payment_record` 幂等、退款单与制作中审核态、PC 后台退款审核 Tab（M4）
-- [x] 支付成功 `PAY_SUCCEEDED` 事件经本地消息表投递，供 M5/M6 消费（M4）
-- [x] 5 类券模板、领券与后台定向发券、卡包三 Tab、30 秒时间窗动态券码（M5）
-- [x] `CouponVerifyService` 单份核销规则、PC 输码/扫码枪核销台、核销记录与券 ROI（M5）
-- [x] 线上下单券抵扣与取消退回、首单支付后自动发新人券、券过期提醒延迟消息（M5）
-- [x] 积分账户与流水、签到 / 分享 / 完善资料发放、订单完成发积分（M6）
-- [x] 积分抵现「下单冻结 → 支付成功实扣 → 取消/超时回滚」，每日 00:05 过期批处理（M6）
-- [x] 会员等级按年度消费额与累计积分自动升级，PC 后台等级配置与会员积分查询（M6）
-- [x] 预约时段库存预生成（capacity 由 store_table 聚合）、Redis Lua + DB 双层防超订（M7）
-- [x] 预约创建 / 审核 / 取消（2 小时限制）/ 改期（双桶回补）/ 到店签到（R 前缀动态码）（M7）
-- [x] 延迟消息触发超时 15 分钟 NO_SHOW 并回补容量、提前 1 小时提醒落库（M7）
-- [x] PC 后台预约管理（日历视图 + 审核 + 桌台看板）、小程序门店列表 / 详情与预约链路（M7）
-- [x] 一单一评 + 可选单道菜品、评价图上传落 `review_image`、评价发积分与重复提交拦截（M8）
-- [x] 菜品评分聚合与评价分页、菜品详情页评价区、订单 `canReview` 入口（M8）
-- [x] `DishSearchService` 右模糊搜索（菜名 / 副标题 / 描述 / 标签）与稳定排序，接口预留换 ES（M8）
-- [x] 历史订单推荐（最近 3 单、去重、排除下架售罄、仅登录可见）与首页「最近吃过」横滑（M8）
-- [x] 搜索页与菜品评价列表页、首页搜索入口；Banner 权重与时间窗验收（M8）
-- [x] 商家端小程序 11 页：工作台、订单看板与详情、扫码、核销结果、核销记录、预约管理、桌台看板、菜品售罄、我的（M9）
-- [x] `POST /api/merchant/scan/resolve` 统一扫码：券码 / 预约签到码 / 取餐码按码串分流，失败返回可展示原因枚举（M9）
-- [x] 前台轮询 + 震动的新单提醒、商家端订阅消息埋点与模板缺失时的 `message_record` 降级（M9）
-- [x] PC 后台经营看板：今日净营收 / 订单数 / 客单价、实时预约看板、今日热销 Top 5（M10）
-- [x] 数据报表：营收与订单趋势（按日 / 周 / 月）、热销排行、券 ROI、复购率与次日留存、高价值用户（M10）
-- [x] 四类报表 Excel 导出（EasyExcel 4.0.3，行数上限 300，超限返回 30056）（M10）
-- [x] `@JobLock` 注解 + AOP 切面接管 11 个兜底任务，抢不到锁直接跳过（M11 起 7 个；M14 B2 过号、B3 沉睡打标 / 券规则、B4 预售上下架）
-- [x] 补齐库存键按 DB 重建（每日 00:10）、订单自动完成、券过期小时级兜底（M11）
-- [x] 通知与告警收口到 `NotifySender` 接口，死信与投递失败告警可经接口分页查询（M11）
-- [x] 三条端到端脚本、RabbitMQ 停机恢复不丢消息、重投不重复发积分（M11）
-- [x] 交付文档四件：README、部署说明、接口清单、Mock 能力替换清单（M11）
-- [x] 首页改版：按星期营业时间、取号 / 预约入口、团餐券板块、领券中心、最近吃过（M13）
-- [x] tabBar 改为首页 / 点餐 / 领券 / 我的；自提预约时间、购物车改为从下弹出的面板（M13）。堂食桌码经 `POST /api/app/store/table/bind` 服务端校验，下单携带 `tableId` 落 `trade_order.table_id`，下单成功后清空绑定（M14 B2）
-- [x] 排队叫号：顾客取号 / 查号 / 取消、商家端叫号 / 入座（M13）。PC 后台 `/queue` 排队页已接入，叫号经 `NotifySender` 落 `message_record(QUEUE_CALL)`，顾客端前台每 10 秒轮询、离页停止，昨天的等待号由 `queue-expire` 过号任务收口（M14 B2）
-- [x] 储值账户与流水、档位赠送充值、PC 后台储值管理；下单可用余额抵扣，取消 / 超时 / 退款分别写 `#ROLLBACK` / `#REFUND` 冲销（M14 B3）
-- [x] 会员价菜品与等级折扣：会员价替换计价基数，折扣独立落 `trade_order.member_discount`，与不可叠加券同单时「券优先」（M14 B3）
-- [x] 券发放规则（新客 / 生日 / 复购 / 沉睡唤醒）与 `user_coupon.grant_biz_id` 幂等键，沉睡标签每日刷新并支持后台按标签筛选（M14 B3）
-- [x] 积分兑换菜品：整单用积分结算、下单即已支付，取消走 `#EXCHANGE_ROLLBACK` 退回积分（M14 B3）
-- [x] 团购套餐：`group_bundle` + 明细独立商品，小程序展示 / 下单 / 商家扫码核销，PC 后台套餐管理；M13 三张团餐券保留为营销券（M14 B4）
-- [x] 预售定时开售：开售 / 结束时间、独立预售库存、未开售 30081 / 已结束 30082 拦截、`presale-shelf` 每分钟自动上下架；与「提前 1 天预定的预定菜」互不相干（M14 B4）
-- [x] 指定包间：`store_table.room_type` 三值，预约创建即锁 `reservation.table_id`，PC / 小程序可选具体包间（M14 B4）
-- [x] 订单核销记录：`order_verify_record` 落核销人、渠道、码串、时间与 `#PICKUP` / `#BUNDLE` 幂等键，顾客端核销记录页；订单列表补四组状态 Tab 与触底分页（M14 B4）
-- [x] 评价审核：`review.status` 三态 + PC 后台审核页，评分聚合只统计通过评价；先发后审默认通过，被拒绝的评价仍占「一单一评」（M14 B4）
+- √ 四个工程骨架与 JDK8 构建适配脚本
+- √ 统一响应、异常、日志与 Knife4j 在线文档
+- √ 51 张表 DDL（含 M13 排队号表、M14 B1 储值 / 套餐 / 核销 6 张表与 M15 内容安全 2 张表）、M1 种子数据与中间件隔离初始化脚本
+- √ RabbitMQ 延迟/业务/死信拓扑、库存 Lua 与并发不超发验证
+- √ MinIO 后端转存、三端独立视觉 token
+- √ 三端登录与 RBAC：code2session、员工 BCrypt 登录、微信绑定与免密登录、统一认证 starter（access 30m + refresh 轮换）、按权限渲染菜单与宫格（M1，M16 换成 auth-starter）
+- √ 门店/营业时间/桌台、6 分类 33 道菜、规格加料、每日售罄、预定菜规则、Banner/公告（M2）
+- √ 33 张菜品图处理管线（列表图 4:3 且 ≤80KB）、PC 后台 CRUD、顾客端分类页与详情页（M2）
+- √ 购物车、确认订单、订单状态机与 PICKUP / DINE_IN 双分支、订单日志、取餐码与到店核销码（M3）
+- √ 预定菜提前 24 小时、强制 DINE_IN、200 元定金整单抵扣的硬校验（M3）
+- √ MQ 可靠性三件套：本地消息表、未确认消息定时重发、死信落库告警；延迟消息超时取消并回补库存（M3）
+- √ PC 后台订单看板 / 消息可靠性面板，顾客端购物车、确认订单与订单分包页（M3）
+- √ PayGateway 抽象、Mock 支付回调与 `payment_record` 幂等、退款单与制作中审核态、PC 后台退款审核 Tab（M4）
+- √ 支付成功 `PAY_SUCCEEDED` 事件经本地消息表投递，供 M5/M6 消费（M4）
+- √ 5 类券模板、领券与后台定向发券、卡包三 Tab、30 秒时间窗动态券码（M5）
+- √ `CouponVerifyService` 单份核销规则、PC 输码/扫码枪核销台、核销记录与券 ROI（M5）
+- √ 线上下单券抵扣与取消退回、首单支付后自动发新人券、券过期提醒延迟消息（M5）
+- √ 积分账户与流水、签到 / 分享 / 完善资料发放、订单完成发积分（M6）
+- √ 积分抵现「下单冻结 → 支付成功实扣 → 取消/超时回滚」，每日 00:05 过期批处理（M6）
+- √ 会员等级按年度消费额与累计积分自动升级，PC 后台等级配置与会员积分查询（M6）
+- √ 预约时段库存预生成（capacity 由 store_table 聚合）、Redis Lua + DB 双层防超订（M7）
+- √ 预约创建 / 审核 / 取消（2 小时限制）/ 改期（双桶回补）/ 到店签到（R 前缀动态码）（M7）
+- √ 延迟消息触发超时 15 分钟 NO_SHOW 并回补容量、提前 1 小时提醒落库（M7）
+- √ PC 后台预约管理（日历视图 + 审核 + 桌台看板）、小程序门店列表 / 详情与预约链路（M7）
+- √ 一单一评 + 可选单道菜品、评价图上传落 `review_image`、评价发积分与重复提交拦截（M8）
+- √ 菜品评分聚合与评价分页、菜品详情页评价区、订单 `canReview` 入口（M8）
+- √ `DishSearchService` 右模糊搜索（菜名 / 副标题 / 描述 / 标签）与稳定排序，接口预留换 ES（M8）
+- √ 历史订单推荐（最近 3 单、去重、排除下架售罄、仅登录可见）与首页「最近吃过」横滑（M8）
+- √ 搜索页与菜品评价列表页、首页搜索入口；Banner 权重与时间窗验收（M8）
+- √ 商家端小程序 11 页：工作台、订单看板与详情、扫码、核销结果、核销记录、预约管理、桌台看板、菜品售罄、我的（M9）
+- √ `POST /api/merchant/scan/resolve` 统一扫码：券码 / 预约签到码 / 取餐码按码串分流，失败返回可展示原因枚举（M9）
+- √ 前台轮询 + 震动的新单提醒、商家端订阅消息埋点与模板缺失时的 `message_record` 降级（M9）
+- √ PC 后台经营看板：今日净营收 / 订单数 / 客单价、实时预约看板、今日热销 Top 5（M10）
+- √ 数据报表：营收与订单趋势（按日 / 周 / 月）、热销排行、券 ROI、复购率与次日留存、高价值用户（M10）
+- √ 四类报表 Excel 导出（EasyExcel 4.0.3，行数上限 300，超限返回 30056）（M10）
+- √ `@JobLock` 注解 + AOP 切面接管 11 个兜底任务，抢不到锁直接跳过（M11 起 7 个；M14 B2 过号、B3 沉睡打标 / 券规则、B4 预售上下架）
+- √ 补齐库存键按 DB 重建（每日 00:10）、订单自动完成、券过期小时级兜底（M11）
+- √ 通知与告警收口到 `NotifySender` 接口，死信与投递失败告警可经接口分页查询（M11）
+- √ 三条端到端脚本、RabbitMQ 停机恢复不丢消息、重投不重复发积分（M11）
+- √ 交付文档四件：README、部署说明、接口清单、Mock 能力替换清单（M11）
+- √ 首页改版：按星期营业时间、取号 / 预约入口、团餐券板块、领券中心、最近吃过（M13）
+- √ tabBar 改为首页 / 点餐 / 领券 / 我的；自提预约时间、购物车改为从下弹出的面板（M13）。堂食桌码经 `POST /api/app/store/table/bind` 服务端校验，下单携带 `tableId` 落 `trade_order.table_id`，下单成功后清空绑定（M14 B2）
+- √ 排队叫号：顾客取号 / 查号 / 取消、商家端叫号 / 入座（M13）。PC 后台 `/queue` 排队页已接入，叫号经 `NotifySender` 落 `message_record(QUEUE_CALL)`，顾客端前台每 10 秒轮询、离页停止，昨天的等待号由 `queue-expire` 过号任务收口（M14 B2）
+- √ 储值账户与流水、档位赠送充值、PC 后台储值管理；下单可用余额抵扣，取消 / 超时 / 退款分别写 `#ROLLBACK` / `#REFUND` 冲销（M14 B3）
+- √ 会员价菜品与等级折扣：会员价替换计价基数，折扣独立落 `trade_order.member_discount`，与不可叠加券同单时「券优先」（M14 B3）
+- √ 券发放规则（新客 / 生日 / 复购 / 沉睡唤醒）与 `user_coupon.grant_biz_id` 幂等键，沉睡标签每日刷新并支持后台按标签筛选（M14 B3）
+- √ 积分兑换菜品：整单用积分结算、下单即已支付，取消走 `#EXCHANGE_ROLLBACK` 退回积分（M14 B3）
+- √ 团购套餐：`group_bundle` + 明细独立商品，小程序展示 / 下单 / 商家扫码核销，PC 后台套餐管理；M13 三张团餐券保留为营销券（M14 B4）
+- √ 预售定时开售：开售 / 结束时间、独立预售库存、未开售 30081 / 已结束 30082 拦截、`presale-shelf` 每分钟自动上下架；与「提前 1 天预定的预定菜」互不相干（M14 B4）
+- √ 指定包间：`store_table.room_type` 三值，预约创建即锁 `reservation.table_id`，PC / 小程序可选具体包间（M14 B4）
+- √ 订单核销记录：`order_verify_record` 落核销人、渠道、码串、时间与 `#PICKUP` / `#BUNDLE` 幂等键，顾客端核销记录页；订单列表补四组状态 Tab 与触底分页（M14 B4）
+- √ 评价审核：`review.status` 三态 + PC 后台审核页，评分聚合只统计通过评价；先发后审默认通过，被拒绝的评价仍占「一单一评」（M14 B4）
 
 ## 界面预览
 
-截图已统一规格：顾客端小程序 440×925（2 倍图，按 200 宽展示），PC 后台 1600×800，压缩版放在 `assets/screenshots/`。
+截图为真实运行画面：顾客端小程序 440×925（2 倍图，按 240 宽展示），PC 后台 1600×800（按 420 宽展示），压缩版放在 `assets/screenshots/`。
 
-**顾客端小程序**
+### 小程序
 
-<table>
-  <tr>
-    <td align="center"><img src="assets/screenshots/customer-01-home.png" width="200"><br>首页</td>
-    <td align="center"><img src="assets/screenshots/customer-02-menu.png" width="200"><br>点餐</td>
-    <td align="center"><img src="assets/screenshots/customer-03-dish-detail.png" width="200"><br>菜品详情</td>
-    <td align="center"><img src="assets/screenshots/customer-04-coupon.png" width="200"><br>领券中心</td>
-  </tr>
-  <tr>
-    <td align="center"><img src="assets/screenshots/customer-05-balance.png" width="200"><br>储值</td>
-    <td align="center"><img src="assets/screenshots/customer-06-member-level.png" width="200"><br>会员等级</td>
-    <td align="center"><img src="assets/screenshots/customer-07-reservation.png" width="200"><br>预约订座</td>
-    <td align="center"><img src="assets/screenshots/customer-08-queue.png" width="200"><br>排队取号</td>
-  </tr>
-</table>
+| 首页 | 点餐 |
+| --- | --- |
+| <img src="assets/screenshots/customer-01-home.png" width="240" alt="顾客端首页：按星期营业时间、取号与预约入口" /> | <img src="assets/screenshots/customer-02-menu.png" width="240" alt="点餐页：菜品分类与售卖状态" /> |
 
-**PC 后台 / 商家后台**
+| 菜品详情 | 领券中心 |
+| --- | --- |
+| <img src="assets/screenshots/customer-03-dish-detail.png" width="240" alt="菜品详情：规格、加料与评价入口" /> | <img src="assets/screenshots/customer-04-coupon.png" width="240" alt="领券中心：可领取的优惠券列表" /> |
 
-<table>
-  <tr>
-    <td align="center"><img src="assets/screenshots/admin-01-order-board.png" width="460"><br>订单看板</td>
-    <td align="center"><img src="assets/screenshots/admin-02-dish.png" width="460"><br>菜品管理</td>
-  </tr>
-  <tr>
-    <td align="center"><img src="assets/screenshots/admin-03-queue.png" width="460"><br>排队叫号</td>
-    <td align="center"><img src="assets/screenshots/admin-04-reservation.png" width="460"><br>预约管理</td>
-  </tr>
-  <tr>
-    <td align="center"><img src="assets/screenshots/admin-05-report.png" width="460"><br>数据报表</td>
-    <td align="center"><img src="assets/screenshots/admin-06-balance.png" width="460"><br>储值管理</td>
-  </tr>
-</table>
+| 储值 | 会员等级 |
+| --- | --- |
+| <img src="assets/screenshots/customer-05-balance.png" width="240" alt="储值页：充值档位与余额" /> | <img src="assets/screenshots/customer-06-member-level.png" width="240" alt="会员等级页：等级权益与成长值" /> |
+
+| 预约订座 | 排队取号 |
+| --- | --- |
+| <img src="assets/screenshots/customer-07-reservation.png" width="240" alt="预约订座页：门店、时段与桌型选择" /> | <img src="assets/screenshots/customer-08-queue.png" width="240" alt="排队取号页：当前号与前面等待人数" /> |
+
+### 管理后台
+
+| 订单看板 | 菜品管理 |
+| --- | --- |
+| <img src="assets/screenshots/admin-01-order-board.png" width="420" alt="订单看板：各状态订单与今日净营收" /> | <img src="assets/screenshots/admin-02-dish.png" width="420" alt="菜品管理：分类、价格与售罄开关" /> |
+
+| 排队叫号 | 预约管理 |
+| --- | --- |
+| <img src="assets/screenshots/admin-03-queue.png" width="420" alt="排队叫号页：等待队列与叫号操作" /> | <img src="assets/screenshots/admin-04-reservation.png" width="420" alt="预约管理：日历视图与桌台看板" /> |
+
+| 数据报表 | 储值管理 |
+| --- | --- |
+| <img src="assets/screenshots/admin-05-report.png" width="420" alt="数据报表：营收趋势与热销排行" /> | <img src="assets/screenshots/admin-06-balance.png" width="420" alt="储值管理：会员储值账户与流水" /> |
 
 ## 技术栈
 
@@ -129,14 +127,16 @@
 | PC 后台 | Vue 3 + Vite 5 + TypeScript + Element Plus + Pinia + ECharts | 3.4.x / 5.4.x / 5.5.x / 2.8.x / 2.2.x / 5.5.x |
 | 顾客端小程序 | 微信原生框架（WXML/WXSS/ES2020） | 最低基础库 2.11.1 |
 | 商家端小程序 | 微信原生框架 | 最低基础库 2.11.1 |
-| Node.js | 构建 PC 后台 | 22.22.2 |
+| 运行时 | Node.js（构建 PC 后台） | 22.22.2 |
 
 ## 项目结构
 
 ```text
-d:\MyProducts\come-often\
+come-often/
 ├── .vscode/                  # IDE 配置，语言服务器 JDK 与项目编译 JDK 分离
-├── deploy/                   # 中间件初始化、图片管线、M1～M10 验收脚本与说明
+├── assets/                   # README 界面预览截图
+│   └── screenshots/          # 顾客端 8 张、PC 后台 6 张压缩图
+├── deploy/                   # 中间件初始化、图片管线、M1～M14 验收脚本与说明
 │   └── image-pipeline/       # 33 张菜品图裁切调色、SQL 生成、MinIO 上传
 ├── docs/                     # 文档统一目录：需求、开发计划、视觉基线、菜品素材、交付文档、数据库脚本
 │   ├── db/                   # 数据库脚本：DDL、种子数据、增量迁移
@@ -162,7 +162,10 @@ d:\MyProducts\come-often\
 │           └── ops/          # 定时任务（job）、任务触发（service）与运维接口（controller）
 ├── come-often-admin/         # Vue3 + Element Plus 商家 PC 后台
 ├── come-often-miniapp-user/  # 微信原生小程序（顾客端）
-└── come-often-miniapp-merchant/ # 微信原生小程序（商家端：工作台、订单看板、扫码核销、预约 / 桌台 / 售罄）
+├── come-often-miniapp-merchant/ # 微信原生小程序（商家端：工作台、订单看板、扫码核销、预约 / 桌台 / 售罄）
+├── logs/                     # 运行日志（按时间与大小滚动）
+├── .gitignore                # 白名单式忽略，仅放行代码模块与 assets
+└── README.md                 # 本文件
 ```
 
 ## 环境要求
@@ -180,8 +183,17 @@ d:\MyProducts\come-often\
 只新建项目专用的 `come_often` / `come_often_test` 库、`/come-often` / `/come-often-test` vhost，不改动其他项目数据：
 
 ```powershell
+# 一键建库、建 vhost、导入 M1~M2 种子与 M13/M14 增量迁移；可重复执行
 .\deploy\init.cmd
 ```
+
+导入的三个初始账号密码均为 `Come@2026`：
+
+| 账号 | 角色 |
+| --- | --- |
+| `admin` | 超级管理员 |
+| `manager` | 店长 |
+| `waiter` | 服务员 |
 
 `init.cmd` 共 8 步，第 5 步对两个库各导入一次 `docs/db/migration-m13.sql`（给 `queue_ticket` 补 `is_deleted`、播种 3 张团餐券模板），第 6 步再各导一次 `docs/db/migration-m14.sql`（M14 B1 的 6 张新表、既有表加列、4 个菜单权限点）。两份脚本用 `CREATE TABLE IF NOT EXISTS`、`INSERT IGNORE` 和加列前的 `information_schema` 判断，重复执行不会重复插入或报重复列。已建库的机器直接重跑 `.\deploy\init.cmd` 即可，**顺序必须是先迁移再启动后端**：旧库缺列时实体查询会报 `Unknown column`。
 
@@ -210,22 +222,40 @@ python deploy\image-pipeline\process_images.py
 ### 后端启动
 
 ```powershell
+# 1. 进入后端聚合根，pom.xml 在父工程，仓库根不放 pom
 cd come-often-parent
+# 2. 打包，产物在 come-often-server\target\，-Dfile.encoding 防止中文注释乱码
 mvn clean package -Dfile.encoding=UTF-8
+# 3. 用 dev Profile 启动，默认监听 8080；启动后可访问 http://localhost:8080/doc.html
 java -Dfile.encoding=UTF-8 -jar come-often-server\target\come-often-server-0.0.1-SNAPSHOT.jar --spring.profiles.active=dev
 ```
 
 构建要求 `JAVA_HOME` 指向 JDK 17，执行前用 `mvn -v` 核对 `Java version`。
 
-### 初始账号
+### 管理后台
 
-`.\deploy\init.cmd` 会一并导入 `seed-m1.sql`，三个初始账号密码均为 `Come@2026`：
+```powershell
+# 1. 进入 PC 后台工程
+cd come-often-admin
+# 2. 按 package-lock.json 锁定版本安装依赖
+npm ci
+# 3. 启动开发服务器，浏览器访问 http://localhost:5173（/api 代理到后端 8080）
+npm run dev
+# 4. 编译生产包到 dist\，由 Nginx 托管
+npm run build
+```
 
-| 账号 | 角色 |
-| --- | --- |
-| `admin` | 超级管理员 |
-| `manager` | 店长 |
-| `waiter` | 服务员 |
+### 小程序
+
+两个小程序都是微信原生框架，无 `package.json`，不需要安装 npm 依赖：
+
+```text
+1. 打开微信开发者工具，导入 come-often-miniapp-user 目录，AppID 用 wxa4bcf3ff846e14d3（开发期测试号）
+2. 点「编译」在模拟器预览；接口地址在 config/env.js，默认 dev 指向 127.0.0.1:8080
+3. 商家端同理导入 come-often-miniapp-merchant 目录；上线前改用独立企业主体 AppID
+```
+
+真机预览需在微信开发者工具点「预览」扫码，且手机与后端同网段；接口地址不可达时检查 `config/env.js` 的 `CURRENT_ENV`。
 
 ## 配置说明
 
@@ -296,7 +326,7 @@ java -Dfile.encoding=UTF-8 -jar come-often-server/target/come-often-server-0.0.1
 
 运行日志在仓库根 `logs/app.log`（从仓库根启动）或 `come-often-parent/logs/app.log`（从父工程目录启动），按时间与大小滚动。生产环境还需 HTTPS 与已备案域名、独立部署的中间件、微信支付 V3 证书与每日对账、短信与订阅消息资质，详见开发计划第十章。
 
-中间件准备、环境变量清单、启动自检、日常运维（消息面板 / 兜底任务补跑 / 库存重建）、升级回滚与故障排查见 [docs/deployment.md](docs/deployment.md)。接口清单见 [docs/api-list.md](docs/api-list.md)，Mock 能力替换清单见 [docs/mock-replacement.md](docs/mock-replacement.md)；启动后可访问 `http://localhost:8080/doc.html` 查看 Knife4j 在线文档。
+中间件准备、环境变量清单、启动自检、日常运维（消息面板 / 兜底任务补跑 / 库存重建）、升级回滚与故障排查见 [docs/deployment.md](docs/deployment.md)。接口清单见 [docs/api-list.md](docs/api-list.md)，Mock 能力替换清单见 [docs/mock-replacement.md](docs/mock-replacement.md)，规范整改后有意保留的偏差见 [docs/spec-deviations.md](docs/spec-deviations.md)；启动后可访问 `http://localhost:8080/doc.html` 查看 Knife4j 在线文档。
 
 ## 常见问题
 
@@ -391,22 +421,3 @@ A: 三套口径是刻意分开的。报表现行口径是**净额**（已支付 
 
 **Q: 为什么报表按 `paid_time` 的自然日分桶，而不是取餐码用的 `biz_date`？**
 A: 取餐码的 `biz_date` 是**营业日**，用来保证「同店同营业日取餐码不重复」，跨零点仍算前一天的生意；报表是**资金口径**，一笔 23:59 支付的单应该记在支付当天，否则跨零点当天的营收会忽然变负。两者服务不同目的，刻意不统一，差异见 `deploy/init.md` 第 138 条。
-
-## 附：规范化偏差台账
-
-本轮按 `springboot-spec`、`backend-stack`、`doc-writing`、`wx-miniapp-spec` 整改后仍存在的已知偏差，均为有意保留或待单独立项，不是遗漏：
-
-| 项 | 现状 | 原因与后续 |
-| --- | --- | --- |
-| 数据库脚本位置 | 仍在 `docs/db/`，未迁到仓库根 `db/` | 本轮明确不做；`docs/` 也不在 `.gitignore` 白名单，脚本暂未纳入版本库 |
-| `docs/`、`deploy/` 未被版本控制 | `.gitignore` 白名单式忽略根目录，只放行四个代码模块 | 需补 `!/db/`、`!/docs/`、`!/deploy/` 三条后才可提交，本轮未做 |
-| `deploy/` 含运行产物 | `*.out`、`*.err`、`*.tmp.json` 与验收脚本混放 | 运行产物应移入 `logs/` 或删除，本轮未做 |
-| `docs/菜品/` | 中文目录，存菜品 Excel 与图片 | 图片素材应归 `assets/`，目录名应英文，本轮未做 |
-| `ErrorCode`、`ClientType` | 未按 `*Enum` 后缀改名 | 分别被 64 / 14 处引用，且语义为错误码与客户端类型，保留原名 |
-| `ops/job`、`message/listener` 子包 | 规范固定子包清单里没有 `job`、`listener` | 定时任务依赖各业务 Service、监听器跨域编排，均无法下沉 framework，保留为模块子包 |
-| 认证体系 | 已接入自研 auth-starter（`com.example.auth:auth-web`）：access 30m + 不透明 refresh 轮换、会话上限、限流与审计；业务只实现 `PrincipalLoader`/`AuthStateProvider`/`WeChatAuthClient` 并桥接 `LoginUserHolder` | 门店归属不在 token 中，由 `StoreResolver` 按 userId 缓存解析；`@RequirePerm` 与 122 处注解保持不变 |
-| 日志目录 | `logback-spring.xml` 用相对路径 `logs/` | 从仓库根启动落 `logs/`，从 `come-often-parent/` 启动落 `come-often-parent/logs/`，未固定路径 |
-| 模块工具包命名 | 阶段 2 新建的 13 个 `utils` 包已合并为 `util` | `springboot-spec` 写 `utils`、`java-spec` 要求包名单数，按单数收敛；与存量和 common/framework 对齐 |
-| 核销渠道文案 | 券与订单两份 `VerifyChannel` 合并后，`ADMIN_INPUT` 文案统一为「PC 后台确认」 | 展示文案统一，落库编码未变；原券侧为「PC 后台输码」 |
-| 评价内容安全 | 已接本地 DFA 词库（BLOCK/REVIEW/ALLOW + 发布热更新），未接微信 `msgSecCheck` / 图片审核 | 本地词库只能兜住常见违规与变体；UGC 上线仍需接微信内容安全（需公网回调与 access_token） |
-| 待审评价的积分 | 命中 REVIEW 转 `PENDING` 后积分照发，审核拒绝不扣回 | 保持既有积分口径不变，避免因审核状态改变发放规则；如需扣回另立项 |
