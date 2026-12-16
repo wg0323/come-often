@@ -1,30 +1,27 @@
-/* 我的：渐变会员卡 + 白卡资产；分区标题外置，入口统一浅橙底线性图标。 */
+/* 我的：白卡会员头 + 白卡资产；小面积渐变头像点缀，入口统一浅橙底线性图标。 */
 .page {
   min-height: 100vh;
   padding: 32rpx;
   box-sizing: border-box;
 }
 
+/* 会员头卡：与页面一致的白卡，仅头像保留小面积渐变点缀 */
 .member-card {
-  position: relative;
   display: flex;
   align-items: center;
   gap: 20rpx;
-  padding: 32rpx;
-  border-radius: 36rpx;
-  background: var(--co-gradient);
+  padding: 28rpx 32rpx;
+  border-radius: var(--co-radius-card);
+  background-color: var(--co-card);
+  box-shadow: var(--co-shadow-card);
   color: var(--co-ink);
-  box-shadow: 0 16rpx 40rpx -20rpx rgba(248, 89, 0, 0.5);
-  overflow: hidden;
 }
 
 .member-head {
-  position: relative;
-  z-index: 1;
   display: flex;
   flex: 1;
   align-items: center;
-  gap: 24rpx;
+  gap: 20rpx;
   min-width: 0;
 }
 
@@ -33,13 +30,12 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 100rpx;
-  height: 100rpx;
-  border: 4rpx solid rgba(255, 255, 255, 0.65);
+  width: 92rpx;
+  height: 92rpx;
   border-radius: 50%;
-  background-color: rgba(255, 255, 255, 0.5);
+  background: var(--co-gradient);
   color: var(--co-ink);
-  font-size: 38rpx;
+  font-size: 36rpx;
   font-weight: 600;
   line-height: 1;
   box-sizing: border-box;
@@ -55,27 +51,25 @@
 
 .member-name {
   color: var(--co-ink);
-  font-size: 38rpx;
+  font-size: 36rpx;
   font-weight: 600;
   line-height: 1.25;
 }
 
 .member-phone {
-  color: rgba(16, 24, 40, 0.75);
+  color: var(--co-text-tertiary);
   font-size: 22rpx;
   font-variant-numeric: tabular-nums;
 }
 
 .level-badge {
-  position: relative;
-  z-index: 1;
   flex: none;
   padding: 8rpx 20rpx;
   border: none;
   border-radius: var(--co-radius-tag);
-  background-color: var(--co-ink);
-  color: var(--co-card);
-  font-size: 20rpx;
+  background-color: var(--co-tint);
+  color: var(--co-orange-ink);
+  font-size: 22rpx;
   font-weight: 600;
   line-height: 1.4;
 }
