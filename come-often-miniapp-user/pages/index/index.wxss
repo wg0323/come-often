@@ -1,13 +1,12 @@
-/* 页面滚动交给 scroll-view 接管，避免 WebView 自己绘制右侧滚动指示条 */
+/* 首页：浅灰底 + 白卡，橙色只用于图标与重点操作；数字统一 Poppins 600。 */
 .page {
   height: 100vh;
-  padding: var(--co-space-page);
+  padding: 32rpx;
   box-sizing: border-box;
 }
 
 .store-bar {
-  padding-bottom: 20rpx;
-  border-bottom: 1rpx solid var(--co-divider);
+  padding-bottom: 4rpx;
 }
 
 .store-head {
@@ -17,58 +16,72 @@
 }
 
 .store-name {
-  font-size: 40rpx;
+  color: var(--co-ink);
+  font-size: 44rpx;
   font-weight: 600;
-  letter-spacing: 2rpx;
+  line-height: 1.25;
 }
 
 .store-status {
-  padding: 4rpx 14rpx;
+  flex: none;
+  padding: 6rpx 18rpx;
   border-radius: var(--co-radius-tag);
-  background-color: var(--co-success);
-  color: var(--co-card);
+  background-color: var(--co-success-soft);
+  color: var(--co-success);
   font-size: 22rpx;
+  font-weight: 600;
+  line-height: 1.25;
 }
 
 .store-status--closed {
-  background-color: var(--co-text-tertiary);
+  background-color: var(--co-done-soft);
+  color: var(--co-text-tertiary);
 }
 
 .store-hours {
   display: flex;
   align-items: center;
-  gap: 12rpx;
-  margin-top: 12rpx;
+  gap: 8rpx;
+  margin-top: 8rpx;
 }
 
 .hours-label {
   color: var(--co-text-tertiary);
-  font-size: 24rpx;
+  font-size: 22rpx;
 }
 
 .hours-value {
   color: var(--co-text-secondary);
-  font-size: 26rpx;
+  font-size: 24rpx;
   font-variant-numeric: tabular-nums;
 }
 
 .search-entry {
-  height: 72rpx;
-  line-height: 72rpx;
-  margin-top: var(--co-space-gap);
-  padding: 0 var(--co-space-card);
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  height: 84rpx;
+  margin-top: 20rpx;
+  padding: 0 28rpx;
   background-color: var(--co-card);
-  border: 1rpx solid var(--co-divider);
+  border: none;
   border-radius: var(--co-radius-button);
+  box-shadow: var(--co-shadow-card);
   box-sizing: border-box;
 }
 
 .search-entry--hover {
-  opacity: 0.86;
+  opacity: 0.82;
+}
+
+.search-icon {
+  flex: none;
+  width: 38rpx;
+  height: 38rpx;
 }
 
 .search-entry-text {
-  color: var(--co-text-tertiary);
+  color: var(--co-faint);
   font-size: 26rpx;
 }
 
@@ -76,9 +89,10 @@
 .banner {
   width: 100%;
   height: 457rpx;
-  margin-top: var(--co-space-gap);
+  margin-top: 20rpx;
   border-radius: var(--co-radius-card);
   overflow: hidden;
+  box-shadow: var(--co-shadow-card);
 }
 
 .banner-item {
@@ -92,30 +106,41 @@
 
 .banner-title {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 12rpx var(--co-space-card);
-  background-color: var(--co-ink);
+  left: 24rpx;
+  bottom: 24rpx;
+  max-width: 75%;
+  padding: 8rpx 22rpx;
+  border-radius: var(--co-radius-tag);
+  background-color: rgba(16, 24, 40, 0.78);
   color: var(--co-card);
   font-size: 24rpx;
-  opacity: 0.88;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .notice {
   display: flex;
   align-items: center;
-  gap: 12rpx;
-  margin-top: var(--co-space-gap);
-  padding: 12rpx var(--co-space-card);
+  gap: 10rpx;
+  height: 72rpx;
+  margin-top: 20rpx;
+  padding: 0 24rpx;
   background-color: var(--co-card);
-  border-radius: var(--co-radius-tag);
+  border-radius: 24rpx;
+  box-shadow: var(--co-shadow-card);
+  box-sizing: border-box;
 }
 
 .notice-label {
   flex: none;
-  color: var(--co-cinnabar);
-  font-size: 24rpx;
+  padding: 2rpx 14rpx;
+  border-radius: 8rpx;
+  background-color: var(--co-tint);
+  color: var(--co-orange-ink);
+  font-size: 20rpx;
   font-weight: 600;
 }
 
@@ -140,6 +165,7 @@
   from {
     transform: translateX(0);
   }
+
   to {
     transform: translateX(-100%);
   }
@@ -147,51 +173,56 @@
 
 .sections {
   display: flex;
-  gap: var(--co-space-gap);
-  margin-top: var(--co-space-gap);
+  gap: 16rpx;
+  margin-top: 20rpx;
 }
 
+/* 取号 / 预约 / 套餐：三张等宽白卡，只保留图标与标题 */
 .section {
   display: flex;
   flex: 1;
   flex-direction: column;
+  align-items: center;
   justify-content: center;
-  height: 180rpx;
-  padding: var(--co-space-card);
+  gap: 10rpx;
+  padding: 20rpx 16rpx;
   box-sizing: border-box;
   border-radius: var(--co-radius-card);
+  background-color: var(--co-card);
+  box-shadow: var(--co-shadow-card);
 }
 
 .section--hover,
 .signature-card--hover {
-  opacity: 0.86;
+  opacity: 0.84;
 }
 
-/* 主入口用品牌朱砂填充，替代原先偏黑的墨绿，和米纸底 + 金色描边卡更协调 */
-.section--accent {
-  background-color: var(--co-cinnabar);
-  color: var(--co-card);
+.section-icon {
+  flex: none;
+  width: 68rpx;
+  height: 68rpx;
+  padding: 12rpx;
+  box-sizing: border-box;
+  border-radius: 20rpx;
+  background-color: var(--co-tint);
 }
 
-.section--gold {
-  border: 2rpx solid var(--co-gold);
-  background-color: var(--co-card);
-  color: var(--co-gold);
-}
-
-.section-title,
-.section-heading {
-  font-size: 32rpx;
+.section-title {
+  color: var(--co-ink);
+  font-size: 28rpx;
   font-weight: 600;
-  letter-spacing: 1rpx;
+  line-height: 1.25;
 }
 
-.section-desc {
-  margin-top: 12rpx;
-  font-size: 24rpx;
+.section-heading {
+  display: block;
+  color: var(--co-ink);
+  font-size: 36rpx;
+  font-weight: 600;
+  line-height: 1.3;
 }
 
-/* 团餐券：票券造型 + 左右半圆缺口，金边与首页其余卡片区分开 */
+/* 团餐券：白卡 + 左右半圆缺口 */
 .group-meal {
   margin-top: 40rpx;
 }
@@ -205,25 +236,29 @@
 .group-head-left {
   display: flex;
   flex-direction: column;
-  gap: 6rpx;
+  gap: 4rpx;
 }
 
 .group-subtitle {
   color: var(--co-text-tertiary);
-  font-size: 24rpx;
+  font-size: 22rpx;
 }
 
 .group-more {
-  padding: 8rpx 0 8rpx 16rpx;
-  color: var(--co-cinnabar);
+  padding: 4rpx 0 4rpx 16rpx;
+  color: var(--co-orange-ink);
   font-size: 24rpx;
+  font-weight: 600;
 }
 
 .group-rail {
   display: flex;
-  gap: var(--co-space-gap);
-  margin-top: var(--co-space-gap);
+  margin-top: 20rpx;
   white-space: nowrap;
+}
+
+.group-card + .group-card {
+  margin-left: 20rpx;
 }
 
 .group-card {
@@ -231,30 +266,33 @@
   display: inline-flex;
   flex: none;
   flex-direction: column;
-  width: 420rpx;
-  padding: var(--co-space-card);
+  width: 448rpx;
+  padding: 28rpx;
   background-color: var(--co-card);
-  border: 2rpx solid var(--co-gold);
+  border: none;
   border-radius: var(--co-radius-card);
-  box-sizing: border-box;
   overflow: hidden;
+  box-shadow: var(--co-shadow-card);
+  box-sizing: border-box;
 }
 
 .group-card-top {
   display: flex;
   align-items: baseline;
-  gap: 12rpx;
+  gap: 10rpx;
 }
 
 .group-amount {
-  color: var(--co-cinnabar);
-  font-size: 40rpx;
-  font-weight: 700;
+  color: var(--co-orange-ink);
+  font-size: 46rpx;
+  font-weight: 600;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
 }
 
 .group-condition {
-  color: var(--co-text-secondary);
-  font-size: 24rpx;
+  color: var(--co-text-tertiary);
+  font-size: 22rpx;
 }
 
 .group-card-bottom {
@@ -262,47 +300,51 @@
   align-items: center;
   justify-content: space-between;
   gap: 12rpx;
-  margin-top: 16rpx;
+  margin-top: 14rpx;
 }
 
 .group-name {
   flex: 1;
   min-width: 0;
   overflow: hidden;
+  color: var(--co-ink);
   white-space: nowrap;
   text-overflow: ellipsis;
   font-size: 28rpx;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .group-btn {
   flex: none;
-  padding: 8rpx 20rpx;
+  height: 60rpx;
+  line-height: 60rpx;
+  padding: 0 24rpx;
   border-radius: var(--co-radius-button);
-  background-color: var(--co-cinnabar);
+  background-color: var(--co-orange);
   color: var(--co-card);
   font-size: 24rpx;
+  font-weight: 600;
 }
 
 .group-btn--disabled {
-  background-color: var(--co-divider);
-  color: var(--co-text-tertiary);
+  background-color: #eaecf0;
+  color: var(--co-faint);
 }
 
 .group-remain {
-  margin-top: 12rpx;
-  padding-top: 12rpx;
-  border-top: 1rpx dashed var(--co-divider);
-  color: var(--co-text-tertiary);
-  font-size: 22rpx;
+  margin-top: 16rpx;
+  padding-top: 14rpx;
+  border-top: 1rpx dashed var(--co-border);
+  color: var(--co-faint);
+  font-size: 20rpx;
 }
 
 .notch {
   position: absolute;
   top: 50%;
-  width: 24rpx;
-  height: 24rpx;
-  margin-top: -12rpx;
+  width: 28rpx;
+  height: 28rpx;
+  margin-top: -14rpx;
   border-radius: 50%;
   background-color: var(--co-paper);
 }
@@ -321,48 +363,59 @@
 
 .signature-rail {
   display: flex;
-  gap: var(--co-space-gap);
-  margin-top: var(--co-space-gap);
+  margin-top: 20rpx;
   white-space: nowrap;
+}
+
+.signature-card + .signature-card {
+  margin-left: 20rpx;
 }
 
 .signature-card {
   display: inline-flex;
   flex: none;
   flex-direction: column;
-  width: 240rpx;
-  padding-bottom: 12rpx;
+  width: 296rpx;
+  padding: 16rpx 16rpx 18rpx;
   background-color: var(--co-card);
   border-radius: var(--co-radius-card);
   overflow: hidden;
+  box-shadow: var(--co-shadow-card);
+  box-sizing: border-box;
 }
 
 /* 4:3，与分类页列表图同比例 */
 .signature-image {
-  width: 240rpx;
-  height: 180rpx;
+  width: 264rpx;
+  height: 198rpx;
+  border-radius: 24rpx;
 }
 
 .signature-name {
-  padding: 10rpx 12rpx 0;
-  color: var(--co-text-primary);
-  font-size: 24rpx;
+  padding: 14rpx 4rpx 0;
+  color: var(--co-ink);
+  font-size: 26rpx;
+  font-weight: 500;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
 .signature-price {
-  padding: 4rpx 12rpx 0;
-  color: var(--co-cinnabar);
+  display: flex;
+  align-items: baseline;
+  padding: 4rpx 4rpx 0;
+  color: var(--co-ink);
   font-variant-numeric: tabular-nums;
 }
 
 .price-symbol {
-  font-size: 24rpx;
+  font-size: 22rpx;
+  font-weight: 600;
 }
 
 .price-num {
   font-size: 36rpx;
-  font-weight: 700;
+  font-weight: 600;
+  line-height: 1.1;
 }

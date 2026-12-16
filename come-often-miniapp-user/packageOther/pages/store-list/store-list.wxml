@@ -15,7 +15,7 @@
   >
     <view class="store-head">
       <text class="store-name">{{item.storeName}}</text>
-      <text class="store-status">{{item.businessStatusText}}</text>
+      <text class="store-status {{item.businessStatusText === '营业中' ? '' : 'store-status--closed'}}">{{item.businessStatusText}}</text>
     </view>
     <text class="store-address">{{item.address}}</text>
     <text class="store-phone">{{item.phone}}</text>

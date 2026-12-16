@@ -30,6 +30,7 @@ Page({
     categories: [],
     activeCategoryId: '',
     dishes: [],
+    dishScrollTop: 0,
     loading: false,
     empty: false,
     modeVisible: false,
@@ -84,7 +85,10 @@ Page({
     if (pending === this.data.activeCategoryId) {
       return;
     }
-    this.setData({ activeCategoryId: pending }, () => this.loadDishes());
+    this.setData(
+      { activeCategoryId: pending, dishScrollTop: this.nextDishScrollTop() },
+      () => this.loadDishes(),
+    );
   },
 
   applyOrderMode() {
@@ -268,12 +272,20 @@ Page({
     this.setData({ cartCount: event.detail.count ?? 0 });
   },
 
+  /** 切换分类后菜品栏回到顶部；scroll-top 交替 0 / 0.01 才会触发重新滚动 */
+  nextDishScrollTop() {
+    return this.data.dishScrollTop === 0 ? 0.01 : 0;
+  },
+
   onTapCategory(event) {
     const { id } = event.currentTarget.dataset;
     if (id === this.data.activeCategoryId) {
       return;
     }
-    this.setData({ activeCategoryId: id }, () => this.loadDishes());
+    this.setData(
+      { activeCategoryId: id, dishScrollTop: this.nextDishScrollTop() },
+      () => this.loadDishes(),
+    );
   },
 
   onTapDish(event) {

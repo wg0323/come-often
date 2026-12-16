@@ -6,6 +6,7 @@
   left: 0;
   z-index: 100;
   background-color: var(--co-mask);
+  font-family: var(--co-font);
 }
 
 .panel {
@@ -16,8 +17,8 @@
   display: flex;
   flex-direction: column;
   max-height: 72vh;
-  background-color: var(--co-paper);
-  border-radius: var(--co-radius-card) var(--co-radius-card) 0 0;
+  background-color: var(--co-card);
+  border-radius: 48rpx 48rpx 0 0;
   animation: slide-up 0.2s ease-out;
 }
 
@@ -25,6 +26,7 @@
   from {
     transform: translateY(100%);
   }
+
   to {
     transform: translateY(0);
   }
@@ -33,26 +35,27 @@
 .panel-head {
   display: flex;
   align-items: center;
-  gap: var(--co-space-gap);
-  padding: var(--co-space-card);
-  border-bottom: 1rpx solid var(--co-divider);
+  gap: 20rpx;
+  padding: 28rpx 32rpx;
+  border-bottom: 1rpx solid var(--co-hairline);
 }
 
 .panel-title {
   flex: 1;
-  font-size: 30rpx;
+  color: var(--co-ink);
+  font-size: 32rpx;
   font-weight: 600;
 }
 
 .panel-clear,
 .panel-close {
   color: var(--co-text-tertiary);
-  font-size: 26rpx;
+  font-size: 24rpx;
 }
 
 .panel-close {
   font-size: 40rpx;
-  line-height: 40rpx;
+  line-height: 1;
 }
 
 .panel-body {
@@ -65,14 +68,14 @@
 .panel-body-inner {
   box-sizing: border-box;
   width: 100%;
-  padding: 0 var(--co-space-card);
+  padding: 0 32rpx;
 }
 
 /* 左滑删除：红色删除区在行底层，内容行覆盖其上并整体平移 */
 .cart-row-wrap {
   position: relative;
   overflow: hidden;
-  border-bottom: 1rpx solid var(--co-divider);
+  border-bottom: 1rpx solid var(--co-hairline);
 }
 
 .row-remove {
@@ -97,6 +100,10 @@
   transform: translate(-50%, -50%) rotate(45deg);
 }
 
+.remove-line--a {
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
 .remove-line--b {
   transform: translate(-50%, -50%) rotate(-45deg);
 }
@@ -108,8 +115,8 @@
   gap: 16rpx;
   box-sizing: border-box;
   width: 100%;
-  padding: var(--co-space-card) 0;
-  background-color: var(--co-paper);
+  padding: 24rpx 0;
+  background-color: var(--co-card);
   transition: transform 0.18s ease-out;
 }
 
@@ -127,15 +134,15 @@
   align-self: center;
   width: 36rpx;
   height: 36rpx;
-  border: 1rpx solid var(--co-divider);
+  border: 2rpx solid #d0d5dd;
   border-radius: 50%;
   background-color: var(--co-card);
   box-sizing: border-box;
 }
 
 .check--active {
-  background-color: var(--co-cinnabar);
-  border-color: var(--co-cinnabar);
+  background-color: var(--co-orange);
+  border-color: var(--co-orange);
 }
 
 /* 对勾用两条边旋转绘制，几何中心与圆心重合，不受字体基线影响 */
@@ -154,10 +161,10 @@
 .row-image {
   flex: none;
   align-self: center;
-  width: 120rpx;
-  height: 120rpx;
-  border-radius: var(--co-radius-tag);
-  background-color: var(--co-card);
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 20rpx;
+  background-color: var(--co-paper);
   object-fit: cover;
 }
 
@@ -171,8 +178,9 @@
 .row-name {
   display: block;
   overflow: hidden;
+  color: var(--co-ink);
   font-size: 28rpx;
-  font-weight: 600;
+  font-weight: 500;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -180,7 +188,7 @@
 .row-desc,
 .invalid-text,
 .amount-note {
-  margin-top: 6rpx;
+  margin-top: 4rpx;
   color: var(--co-text-tertiary);
   font-size: 22rpx;
 }
@@ -194,14 +202,14 @@
   align-items: center;
   gap: 12rpx;
   justify-content: space-between;
-  margin-top: 12rpx;
+  margin-top: 10rpx;
 }
 
 .row-price {
   flex: 1;
   min-width: 0;
-  color: var(--co-cinnabar);
-  font-size: 30rpx;
+  color: var(--co-ink);
+  font-size: 28rpx;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -210,7 +218,7 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: 8rpx;
+  gap: 10rpx;
 }
 
 .qty-btn {
@@ -219,19 +227,26 @@
   justify-content: center;
   width: 40rpx;
   height: 40rpx;
-  border: 1rpx solid var(--co-divider);
-  border-radius: var(--co-radius-tag);
-  font-size: 26rpx;
+  border: 2rpx solid var(--co-border);
+  border-radius: 50%;
+  color: var(--co-ink);
+  font-size: 24rpx;
+  line-height: 1;
 }
 
 .qty-value {
   min-width: 28rpx;
+  color: var(--co-ink);
+  font-size: 26rpx;
+  font-weight: 500;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
 
 .amount-note {
   padding: 20rpx 0;
+  color: var(--co-faint);
+  font-size: 20rpx;
   text-align: center;
 }
 
@@ -246,36 +261,43 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--co-space-card);
-  padding-bottom: calc(var(--co-space-card) + env(safe-area-inset-bottom));
-  border-top: 1rpx solid var(--co-divider);
+  padding: 20rpx 32rpx;
+  padding-bottom: calc(28rpx + env(safe-area-inset-bottom));
+  border-top: 1rpx solid var(--co-hairline);
   background-color: var(--co-card);
 }
 
 .bar-price {
-  color: var(--co-cinnabar);
+  display: flex;
+  align-items: baseline;
+  color: var(--co-ink);
   font-variant-numeric: tabular-nums;
 }
 
 .bar-label {
-  margin-right: 12rpx;
-  color: var(--co-text-secondary);
-  font-size: 24rpx;
+  margin-right: 8rpx;
+  color: var(--co-text-tertiary);
+  font-size: 22rpx;
 }
 
 .price-symbol {
   font-size: 24rpx;
+  font-weight: 600;
 }
 
 .price-num {
-  font-size: 40rpx;
-  font-weight: 700;
+  font-size: 44rpx;
+  font-weight: 600;
+  letter-spacing: -0.5rpx;
 }
 
 .bar-btn {
-  padding: 16rpx 48rpx;
+  height: 80rpx;
+  padding: 0 44rpx;
   border-radius: var(--co-radius-button);
-  background-color: var(--co-cinnabar);
+  background-color: var(--co-orange);
   color: var(--co-card);
   font-size: 28rpx;
+  font-weight: 600;
+  line-height: 80rpx;
 }

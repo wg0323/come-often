@@ -46,8 +46,8 @@
     }
   ],
   "tabBar": {
-    "color": "#9a9a9a",
-    "selectedColor": "#a3412e",
+    "color": "#98a2b3",
+    "selectedColor": "#f85900",
     "backgroundColor": "#ffffff",
     "borderStyle": "white",
     "list": [
@@ -78,11 +78,11 @@
     ]
   },
   "window": {
-    "navigationBarBackgroundColor": "#22302a",
-    "navigationBarTextStyle": "white",
+    "navigationBarBackgroundColor": "#f4f5f8",
+    "navigationBarTextStyle": "black",
     "navigationBarTitleText": "come-often",
-    "backgroundColor": "#faf7f2",
-    "backgroundTextStyle": "light"
+    "backgroundColor": "#f4f5f8",
+    "backgroundTextStyle": "dark"
   },
   "style": "v2",
   "lazyCodeLoading": "requiredComponents"

@@ -1,53 +1,74 @@
+/* 预约订座：白底/选中橙胶囊芯片、双列时段卡、白卡表单与橙色提交按钮。 */
 .page {
   min-height: 100vh;
-  padding: var(--co-space-page);
+  padding: 28rpx 32rpx 48rpx;
   box-sizing: border-box;
 }
 
 .banner {
-  margin-bottom: var(--co-space-card);
-  padding: 16rpx var(--co-space-card);
-  border-left: 4rpx solid var(--co-gold);
-  border-radius: var(--co-radius-tag);
-  background-color: var(--co-card);
-  color: var(--co-gold);
+  margin-bottom: 20rpx;
+  padding: 18rpx 24rpx;
+  border-left: none;
+  border-radius: var(--co-radius-sm);
+  background-color: var(--co-tint);
+  color: var(--co-orange-ink);
   font-size: 24rpx;
+  font-weight: 600;
 }
 
 .section-heading {
   display: block;
-  margin: 32rpx 0 12rpx;
-  color: var(--co-text-primary);
+  margin: 28rpx 4rpx 12rpx;
+  color: var(--co-ink);
   font-size: 28rpx;
   font-weight: 600;
-  letter-spacing: 1rpx;
+  letter-spacing: 0;
 }
 
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--co-space-gap);
+  gap: 12rpx;
   white-space: nowrap;
 }
 
+.chips--dates {
+  flex-wrap: nowrap;
+}
+
+.chips--dates .chip {
+  flex: none;
+}
+
 .chip {
-  padding: 10rpx 24rpx;
-  border: 1rpx solid var(--co-divider);
-  border-radius: var(--co-radius-button);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 64rpx;
+  padding: 0 24rpx;
+  border: 2rpx solid transparent;
+  border-radius: var(--co-radius-tag);
   background-color: var(--co-card);
   color: var(--co-text-secondary);
   font-size: 24rpx;
+  font-weight: 500;
+  box-shadow: var(--co-shadow-card);
+  box-sizing: border-box;
 }
 
 .chip--active {
-  border-color: var(--co-ink);
-  background-color: var(--co-ink);
+  border-color: var(--co-orange);
+  background-color: var(--co-orange);
   color: var(--co-card);
+  font-weight: 600;
+  box-shadow: none;
 }
 
 .chip--disabled {
-  color: var(--co-text-tertiary);
-  opacity: 0.5;
+  background-color: var(--co-done-soft);
+  color: var(--co-faint);
+  opacity: 1;
+  box-shadow: none;
 }
 
 .stepper {
@@ -57,86 +78,117 @@
 }
 
 .stepper-btn {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 64rpx;
   height: 64rpx;
-  line-height: 64rpx;
-  border: 1rpx solid var(--co-divider);
-  border-radius: var(--co-radius-button);
+  border: 2rpx solid var(--co-border);
+  border-radius: 50%;
   background-color: var(--co-card);
-  color: var(--co-text-primary);
-  font-size: 32rpx;
-  text-align: center;
+  color: var(--co-ink);
+  font-size: 28rpx;
+  line-height: 1;
+  box-sizing: border-box;
 }
 
 .stepper-input {
+  flex: none;
   width: 96rpx;
   height: 64rpx;
-  border: 1rpx solid var(--co-divider);
-  border-radius: var(--co-radius-button);
+  border: none;
+  border-radius: var(--co-radius-sm);
   background-color: var(--co-card);
-  color: var(--co-text-primary);
+  color: var(--co-ink);
   font-size: 28rpx;
+  font-weight: 600;
   text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .stepper-tip {
+  display: block;
+  flex: 1;
+  min-width: 0;
   color: var(--co-text-tertiary);
   font-size: 22rpx;
+  line-height: 1.5;
 }
 
 .slots {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--co-space-gap);
+  gap: 16rpx;
 }
 
 .slot {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  width: 132rpx;
-  padding: 12rpx 0;
-  border: 1rpx solid var(--co-divider);
-  border-radius: var(--co-radius-button);
+  justify-content: space-between;
+  width: calc((100% - 16rpx) / 2);
+  padding: 18rpx 20rpx;
+  border: 2rpx solid transparent;
+  border-radius: var(--co-radius-sm);
   background-color: var(--co-card);
+  box-shadow: var(--co-shadow-card);
+  box-sizing: border-box;
 }
 
 .slot--active {
-  border-color: var(--co-ink);
-  background-color: var(--co-ink);
+  border-color: var(--co-orange);
+  background-color: var(--co-tint);
+  box-shadow: none;
 }
 
 .slot--full {
-  opacity: 0.45;
+  background-color: var(--co-done-soft);
+  box-shadow: none;
+  opacity: 1;
 }
 
 .slot-time {
-  color: inherit;
+  color: var(--co-ink);
   font-size: 26rpx;
-}
-
-.slot--active .slot-time,
-.slot--active .slot-remain {
-  color: var(--co-card);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .slot-remain {
-  margin-top: 4rpx;
-  color: var(--co-text-tertiary);
+  margin-top: 0;
+  color: var(--co-orange-ink);
   font-size: 20rpx;
+  font-weight: 600;
+}
+
+.slot--active .slot-time {
+  color: var(--co-ink);
+}
+
+.slot--active .slot-remain {
+  color: var(--co-orange-ink);
+}
+
+.slot--full .slot-time,
+.slot--full .slot-remain {
+  color: var(--co-faint);
+  font-weight: 500;
 }
 
 .form {
-  border: 1rpx solid var(--co-divider);
+  border: none;
   border-radius: var(--co-radius-card);
   background-color: var(--co-card);
+  box-shadow: var(--co-shadow-card);
+  overflow: hidden;
 }
 
 .form-row {
   display: flex;
   align-items: center;
-  padding: 20rpx var(--co-space-card);
-  border-bottom: 1rpx solid var(--co-divider);
+  padding: 24rpx 28rpx;
+  border-bottom: 1rpx solid var(--co-hairline);
 }
 
 .form-row:last-child {
@@ -144,39 +196,53 @@
 }
 
 .form-label {
-  width: 120rpx;
-  color: var(--co-text-secondary);
+  flex: none;
+  width: 132rpx;
+  color: var(--co-text-tertiary);
   font-size: 24rpx;
 }
 
 .form-input {
   flex: 1;
-  color: var(--co-text-primary);
+  color: var(--co-ink);
   font-size: 26rpx;
+  font-weight: 500;
 }
 
 .rules {
-  margin-top: 32rpx;
+  margin-top: 24rpx;
+  padding: 0 4rpx;
 }
 
 .rule-text {
   display: block;
   color: var(--co-text-tertiary);
   font-size: 22rpx;
-  line-height: 1.8;
+  line-height: 1.7;
 }
 
 .submit {
-  margin-top: 40rpx;
+  width: 100%;
+  height: 88rpx;
+  line-height: 88rpx;
+  margin: 28rpx 0 0;
+  padding: 0;
+  border: none;
   border-radius: var(--co-radius-button);
-  background-color: var(--co-ink);
+  background-color: var(--co-orange);
   color: var(--co-card);
-  font-size: 30rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  box-sizing: border-box;
+}
+
+.submit::after {
+  border: none;
 }
 
 .tip {
-  padding: 24rpx 0;
-  color: var(--co-text-tertiary);
-  font-size: 24rpx;
+  padding: 20rpx 0;
+  color: var(--co-faint);
+  font-size: 22rpx;
   text-align: center;
 }

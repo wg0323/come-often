@@ -1,18 +1,21 @@
+/* 菜品详情：3:2 圆角首图 + 留白白卡；规格芯片选中实心橙；底部固定步进器与主按钮。 */
 .page {
   min-height: 100vh;
-  padding-bottom: 160rpx;
+  padding-bottom: 190rpx;
   box-sizing: border-box;
 }
 
 .gallery-wrap {
   position: relative;
-  width: 100%;
+  margin: 24rpx 32rpx 0;
+  border-radius: var(--co-radius-card);
+  overflow: hidden;
 }
 
-/* 3:2，详情首图统一比例 */
+/* 3:2，详情首图统一比例（宽 686rpx，高 458rpx） */
 .gallery {
   width: 100%;
-  height: 500rpx;
+  height: 458rpx;
 }
 
 .gallery-image {
@@ -22,142 +25,182 @@
 
 .gallery-badge {
   position: absolute;
-  left: var(--co-space-page);
-  top: var(--co-space-page);
-  padding: 8rpx 16rpx;
-  background-color: var(--co-gold);
+  left: 24rpx;
+  top: 24rpx;
+  z-index: 2;
+  padding: 6rpx 18rpx;
+  background-color: rgba(16, 24, 40, 0.84);
   color: var(--co-card);
-  font-size: 24rpx;
-  letter-spacing: 1rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+  line-height: 1.4;
   border-radius: var(--co-radius-tag);
 }
 
 .gallery-dots {
   position: absolute;
-  right: var(--co-space-page);
+  right: 0;
   bottom: 20rpx;
+  left: 0;
+  z-index: 2;
   display: flex;
+  justify-content: center;
   gap: 8rpx;
 }
 
 .dot {
   width: 12rpx;
   height: 12rpx;
-  background-color: var(--co-card);
-  border-radius: var(--co-radius-tag);
-  opacity: 0.6;
+  background-color: rgba(16, 24, 40, 0.24);
+  border-radius: 50%;
 }
 
 .dot--active {
-  background-color: var(--co-cinnabar);
-  opacity: 1;
+  width: 28rpx;
+  background-color: var(--co-ink);
+  border-radius: var(--co-radius-tag);
 }
 
 .detail-card,
 .option-card,
 .info-card,
 .quote-card {
-  margin: var(--co-space-gap) var(--co-space-page) 0;
-  padding: var(--co-space-card);
+  margin: 20rpx 32rpx 0;
+  padding: 28rpx 32rpx;
   background-color: var(--co-card);
   border-radius: var(--co-radius-card);
+  box-shadow: var(--co-shadow-card);
 }
 
 .title-row {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
+  gap: 16rpx;
 }
 
 .dish-name {
-  color: var(--co-text-primary);
-  font-size: 40rpx;
+  color: var(--co-ink);
+  font-size: 42rpx;
   font-weight: 600;
-  letter-spacing: 2rpx;
+  line-height: 1.25;
 }
 
 .soldout {
-  color: var(--co-danger);
-  font-size: 24rpx;
+  flex: none;
+  padding: 4rpx 16rpx;
+  border-radius: var(--co-radius-tag);
+  background-color: var(--co-done-soft);
+  color: var(--co-text-tertiary);
+  font-size: 22rpx;
 }
 
 .subtitle,
 .description {
   display: block;
-  margin-top: 10rpx;
-  color: var(--co-text-secondary);
+  margin-top: 8rpx;
+  color: var(--co-text-tertiary);
   font-size: 24rpx;
   line-height: 1.6;
 }
 
 .price-row {
   display: flex;
-  align-items: baseline;
-  gap: 6rpx;
-  margin-top: 16rpx;
-  color: var(--co-cinnabar);
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin-top: 14rpx;
+  color: var(--co-ink);
   font-variant-numeric: tabular-nums;
 }
 
 .price-symbol {
   font-size: 24rpx;
+  font-weight: 600;
 }
 
 .price-num {
-  font-size: 36rpx;
-  font-weight: 700;
+  font-size: 46rpx;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.5rpx;
 }
 
 .sales,
 .craft {
-  margin-left: 16rpx;
-  color: var(--co-text-tertiary);
-  font-size: 24rpx;
+  margin-left: 4rpx;
+  color: var(--co-faint);
+  font-size: 22rpx;
 }
 
 .craft {
-  color: var(--co-gold);
+  color: var(--co-orange-ink);
+  font-weight: 500;
+}
+
+.rating-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8rpx;
+  margin-top: 10rpx;
+}
+
+.rating-score {
+  color: var(--co-ink);
+  font-size: 26rpx;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.rating-count {
+  color: var(--co-text-tertiary);
+  font-size: 22rpx;
 }
 
 .preorder-note {
   display: flex;
   flex-direction: column;
-  gap: 8rpx;
-  margin-top: 20rpx;
-  padding: var(--co-space-card);
-  border: 2rpx solid var(--co-gold);
-  border-radius: var(--co-radius-button);
+  gap: 6rpx;
+  margin-top: 18rpx;
+  padding: 20rpx 24rpx;
+  border: none;
+  border-radius: var(--co-radius-sm);
+  background-color: var(--co-warning-soft);
 }
 
 .note-title {
-  color: var(--co-gold);
-  font-size: 28rpx;
+  color: var(--co-warning);
+  font-size: 26rpx;
   font-weight: 600;
 }
 
 .note-sub {
   color: var(--co-text-secondary);
-  font-size: 24rpx;
-  line-height: 1.6;
+  font-size: 22rpx;
+  line-height: 1.55;
 }
 
 .option-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   margin-bottom: 16rpx;
 }
 
 .option-title,
 .info-title {
-  color: var(--co-text-primary);
-  font-size: 32rpx;
-  font-weight: 600;
+  color: var(--co-ink);
+  font-size: 28rpx;
+  font-weight: 500;
 }
 
 .option-hint {
-  color: var(--co-text-tertiary);
-  font-size: 24rpx;
+  padding: 2rpx 14rpx;
+  border-radius: 10rpx;
+  background-color: var(--co-tint);
+  color: var(--co-orange-ink);
+  font-size: 20rpx;
+  font-weight: 600;
 }
 
 .option-row,
@@ -170,60 +213,140 @@
 .option-chip {
   display: flex;
   align-items: center;
-  gap: 8rpx;
-  min-height: 64rpx;
-  padding: 0 20rpx;
-  border: 1rpx solid var(--co-divider);
-  border-radius: var(--co-radius-button);
+  gap: 6rpx;
+  min-height: 68rpx;
+  padding: 0 24rpx;
+  border: 2rpx solid transparent;
+  border-radius: 24rpx;
+  background-color: var(--co-paper);
   color: var(--co-text-secondary);
   font-size: 24rpx;
+  font-weight: 500;
+  box-sizing: border-box;
 }
 
 .option-chip--active {
-  border-color: var(--co-cinnabar);
-  color: var(--co-cinnabar);
+  border-color: var(--co-orange);
+  background-color: var(--co-orange);
+  color: var(--co-card);
+  font-weight: 600;
 }
 
 .option-chip--hover,
 .quantity-btn--hover,
 .primary-btn--hover {
-  opacity: 0.8;
+  opacity: 0.82;
 }
 
 .option-delta {
-  color: var(--co-text-tertiary);
+  color: inherit;
   font-size: 20rpx;
+  opacity: 0.72;
 }
 
 .info-text {
   display: block;
-  margin: 12rpx 0 20rpx;
+  margin: 8rpx 0 0;
   color: var(--co-text-secondary);
   font-size: 24rpx;
-  line-height: 1.6;
+  line-height: 1.65;
+}
+
+.info-card .tag-row {
+  margin-top: 16rpx;
 }
 
 .tag {
-  padding: 4rpx 12rpx;
-  color: var(--co-cinnabar);
+  padding: 4rpx 16rpx;
+  color: var(--co-text-tertiary);
   font-size: 20rpx;
-  border: 1rpx solid var(--co-divider);
-  border-radius: var(--co-radius-tag);
+  background-color: var(--co-paper);
+  border: none;
+  border-radius: 10rpx;
 }
 
 .quote-row {
   display: flex;
   justify-content: space-between;
-  margin-top: 12rpx;
+  margin-top: 10rpx;
   color: var(--co-text-secondary);
   font-size: 24rpx;
   font-variant-numeric: tabular-nums;
 }
 
+.review-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.review-all {
+  color: var(--co-orange-ink);
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.review-all--hover {
+  opacity: 0.7;
+}
+
+.review-item {
+  margin-top: 20rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid var(--co-hairline);
+}
+
+.review-item-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.review-nickname {
+  color: var(--co-ink);
+  font-size: 26rpx;
+  font-weight: 500;
+}
+
+.review-time {
+  color: var(--co-faint);
+  font-size: 20rpx;
+}
+
+.review-stars {
+  display: block;
+  margin-top: 4rpx;
+  color: var(--co-orange);
+  font-size: 22rpx;
+}
+
+.review-content {
+  display: block;
+  margin-top: 8rpx;
+  color: var(--co-text-secondary);
+  font-size: 26rpx;
+  line-height: 1.65;
+}
+
+.review-images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 12rpx;
+}
+
+/* 评价图沿用 4:3，与列表图同比例 */
+.review-image {
+  width: 200rpx;
+  height: 150rpx;
+  border-radius: 20rpx;
+}
+
 .cart-fab {
   position: fixed;
-  right: var(--co-space-page);
+  right: 32rpx;
   bottom: 200rpx;
+  z-index: 20;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -231,7 +354,11 @@
   height: 88rpx;
   border-radius: 50%;
   background-color: var(--co-ink);
-  box-shadow: 0 2rpx 12rpx var(--co-divider);
+  box-shadow: 0 12rpx 28rpx rgba(16, 24, 40, 0.18);
+}
+
+.cart-fab--hover {
+  opacity: 0.86;
 }
 
 .cart-fab-icon {
@@ -244,13 +371,15 @@
   left: 0;
   right: 0;
   bottom: 0;
+  z-index: 10;
   display: flex;
   align-items: center;
-  gap: var(--co-space-gap);
-  padding: 16rpx var(--co-space-page);
+  gap: 20rpx;
+  padding: 16rpx 32rpx;
   padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
   background-color: var(--co-card);
-  box-shadow: 0 -2rpx 12rpx var(--co-divider);
+  border-top: 1rpx solid var(--co-hairline);
+  box-shadow: 0 -2rpx 8rpx rgba(16, 24, 40, 0.04);
   box-sizing: border-box;
 }
 
@@ -261,131 +390,62 @@
 }
 
 .quantity-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 56rpx;
   height: 56rpx;
-  line-height: 56rpx;
-  border: 1rpx solid var(--co-divider);
-  border-radius: var(--co-radius-button);
-  color: var(--co-text-primary);
-  text-align: center;
+  border: 2rpx solid var(--co-border);
+  border-radius: 50%;
+  color: var(--co-ink);
+  font-size: 28rpx;
+  line-height: 1;
+  box-sizing: border-box;
 }
 
 .quantity-value {
   min-width: 32rpx;
-  color: var(--co-text-primary);
+  color: var(--co-ink);
+  font-size: 26rpx;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
 
 .action-price {
+  display: flex;
   flex: 1;
-  color: var(--co-cinnabar);
+  align-items: baseline;
+  color: var(--co-ink);
   font-variant-numeric: tabular-nums;
 }
 
+.action-price .price-num {
+  font-size: 40rpx;
+}
+
 .primary-btn {
+  flex: none;
   min-width: 240rpx;
-  height: 88rpx;
-  line-height: 88rpx;
-  background-color: var(--co-ink);
+  height: 84rpx;
+  line-height: 84rpx;
+  padding: 0 24rpx;
+  border-radius: var(--co-radius-button);
+  background-color: var(--co-orange);
   color: var(--co-card);
   font-size: 28rpx;
   font-weight: 600;
   text-align: center;
-  border-radius: var(--co-radius-button);
+  box-sizing: border-box;
 }
 
 .primary-btn--gold {
-  background-color: var(--co-gold);
+  background-color: var(--co-ink);
 }
 
 .primary-btn--disabled {
-  background-color: var(--co-text-tertiary);
-}
-
-.rating-row {
-  display: flex;
-  align-items: baseline;
-  gap: 12rpx;
-  margin-top: 12rpx;
-}
-
-.rating-score {
-  color: var(--co-gold);
-  font-size: 28rpx;
-  font-weight: 600;
-}
-
-.rating-count {
-  color: var(--co-text-tertiary);
-  font-size: 24rpx;
-}
-
-.review-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-}
-
-.review-all {
-  color: var(--co-text-secondary);
-  font-size: 24rpx;
-}
-
-.review-all--hover {
-  opacity: 0.7;
-}
-
-.review-item {
-  margin-top: 20rpx;
-  padding-top: 20rpx;
-  border-top: 1rpx solid var(--co-divider);
-}
-
-.review-item-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-}
-
-.review-nickname {
-  color: var(--co-text-primary);
-  font-size: 26rpx;
-  font-weight: 600;
-}
-
-.review-time {
-  color: var(--co-text-tertiary);
-  font-size: 22rpx;
-}
-
-.review-stars {
-  display: block;
-  margin-top: 6rpx;
-  color: var(--co-gold);
-  font-size: 22rpx;
-}
-
-.review-content {
-  display: block;
-  margin-top: 10rpx;
-  color: var(--co-text-primary);
-  font-size: 26rpx;
-  line-height: 1.6;
-}
-
-.review-images {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12rpx;
-  margin-top: 12rpx;
-}
-
-/* 评价图沿用 4:3，与列表图同比例 */
-.review-image {
-  width: 160rpx;
-  height: 120rpx;
-  border-radius: var(--co-radius-tag);
+  background-color: #eaecf0;
+  color: var(--co-faint);
 }
 
 .loading {

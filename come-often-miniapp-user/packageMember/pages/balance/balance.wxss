@@ -1,14 +1,36 @@
+/* 我的储值：渐变余额 hero + 充值白卡（档位/金额/确认）+ 单卡余额流水。 */
 .page {
   min-height: 100vh;
-  padding: var(--co-space-page);
+  padding: 32rpx;
   box-sizing: border-box;
 }
 
 .account-card {
-  padding: var(--co-space-card);
-  background-color: var(--co-card);
-  border-radius: var(--co-radius-card);
-  border: 1rpx solid var(--co-divider);
+  position: relative;
+  padding: 32rpx;
+  border: none;
+  border-radius: 36rpx;
+  background: var(--co-gradient);
+  color: var(--co-ink);
+  overflow: hidden;
+  box-shadow: 0 16rpx 40rpx -20rpx rgba(248, 89, 0, 0.5);
+}
+
+.account-card::before {
+  content: '';
+  position: absolute;
+  top: -90rpx;
+  right: -80rpx;
+  width: 280rpx;
+  height: 280rpx;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.account-balance,
+.account-foot {
+  position: relative;
+  z-index: 1;
 }
 
 .account-balance {
@@ -17,163 +39,191 @@
 }
 
 .balance-label {
-  color: var(--co-text-secondary);
-  font-size: 24rpx;
+  color: rgba(16, 24, 40, 0.78);
+  font-size: 22rpx;
+  font-weight: 500;
 }
 
 .balance-row {
   display: flex;
   align-items: baseline;
-  margin-top: 8rpx;
+  margin-top: 4rpx;
 }
 
 .price-symbol {
-  color: var(--co-cinnabar);
-  font-size: 32rpx;
+  color: var(--co-ink);
+  font-size: 28rpx;
   font-weight: 600;
 }
 
 .balance-num {
-  margin-left: 4rpx;
-  color: var(--co-cinnabar);
-  font-size: 64rpx;
-  font-weight: 700;
-  line-height: 1.1;
+  margin-left: 2rpx;
+  color: var(--co-ink);
+  font-size: 68rpx;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -1rpx;
   font-variant-numeric: tabular-nums;
 }
 
 .account-foot {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--co-space-gap);
-  margin-top: var(--co-space-card);
-  padding-top: 16rpx;
-  border-top: 1rpx solid var(--co-divider);
+  gap: 8rpx 20rpx;
+  margin-top: 24rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.45);
 }
 
 .foot-item {
-  color: var(--co-text-tertiary);
-  font-size: 24rpx;
+  color: rgba(16, 24, 40, 0.76);
+  font-size: 22rpx;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
 .recharge-card {
-  margin-top: var(--co-space-gap);
-  padding: var(--co-space-card);
+  margin-top: 20rpx;
+  padding: 28rpx 32rpx;
   background-color: var(--co-card);
   border-radius: var(--co-radius-card);
-  border: 1rpx solid var(--co-divider);
+  border: none;
+  box-shadow: var(--co-shadow-card);
 }
 
 .card-title {
-  color: var(--co-text-primary);
+  color: var(--co-ink);
   font-size: 30rpx;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .tier-row {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--co-space-gap);
+  gap: 12rpx;
   margin-top: 16rpx;
 }
 
 .tier-chip {
   padding: 12rpx 20rpx;
-  border: 1rpx solid var(--co-divider);
-  border-radius: var(--co-radius-button);
+  border: 2rpx solid transparent;
+  border-radius: var(--co-radius-sm);
+  background-color: var(--co-paper);
   color: var(--co-text-secondary);
-  font-size: 24rpx;
+  font-size: 22rpx;
+  font-weight: 500;
 }
 
 .tier-chip--active {
-  border-color: var(--co-cinnabar);
-  color: var(--co-cinnabar);
+  border-color: var(--co-orange);
+  background-color: var(--co-orange);
+  color: var(--co-card);
+  font-weight: 600;
 }
 
 .amount-input-row {
   display: flex;
   align-items: center;
-  margin-top: 20rpx;
-  padding: 16rpx 20rpx;
-  background-color: var(--co-bg);
-  border-radius: var(--co-radius-button);
+  height: 84rpx;
+  margin-top: 16rpx;
+  padding: 0 24rpx;
+  background-color: var(--co-paper);
+  border-radius: var(--co-radius-sm);
 }
 
 .input-symbol {
-  color: var(--co-text-primary);
-  font-size: 30rpx;
+  color: var(--co-ink);
+  font-size: 28rpx;
+  font-weight: 600;
 }
 
 .amount-input {
   flex: 1;
+  height: 84rpx;
   margin-left: 8rpx;
-  font-size: 30rpx;
+  color: var(--co-ink);
+  font-size: 28rpx;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
 .primary-btn {
-  min-height: 88rpx;
+  height: 84rpx;
+  line-height: 84rpx;
+  min-height: 84rpx;
   margin-top: 20rpx;
-  line-height: 88rpx;
-  background-color: var(--co-ink);
+  background-color: var(--co-orange);
   color: var(--co-card);
   font-size: 28rpx;
+  font-weight: 600;
   text-align: center;
   border-radius: var(--co-radius-button);
 }
 
 .primary-btn--disabled {
-  opacity: 0.6;
+  background-color: #eaecf0;
+  color: var(--co-faint);
+  opacity: 1;
 }
 
 .tip {
   display: block;
   margin-top: 12rpx;
-  color: var(--co-text-tertiary);
+  color: var(--co-faint);
   font-size: 22rpx;
-  line-height: 1.6;
+  line-height: 1.55;
 }
 
 .section-heading {
   display: block;
-  margin-top: 40rpx;
-  color: var(--co-text-primary);
-  font-size: 32rpx;
+  margin-top: 32rpx;
+  color: var(--co-ink);
+  font-size: 34rpx;
   font-weight: 600;
-  letter-spacing: 1rpx;
 }
 
 .list {
-  margin-top: var(--co-space-gap);
+  margin-top: 16rpx;
+  padding: 4rpx 28rpx;
+  background-color: var(--co-card);
+  border-radius: var(--co-radius-card);
+  box-shadow: var(--co-shadow-card);
 }
 
 .record {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: var(--co-space-gap);
-  padding: var(--co-space-card);
-  background-color: var(--co-card);
-  border-radius: var(--co-radius-card);
-  border: 1rpx solid var(--co-divider);
+  gap: 16rpx;
+  margin-bottom: 0;
+  padding: 22rpx 0;
+  background-color: transparent;
+  border-radius: 0;
+  border: none;
+  border-bottom: 1rpx solid var(--co-hairline);
+}
+
+.record:last-child {
+  border-bottom: none;
 }
 
 .record-body {
   display: flex;
   flex: 1;
+  min-width: 0;
   flex-direction: column;
 }
 
 .record-title {
-  color: var(--co-text-primary);
-  font-size: 28rpx;
+  color: var(--co-ink);
+  font-size: 26rpx;
+  font-weight: 500;
 }
 
 .record-time {
-  margin-top: 8rpx;
-  color: var(--co-text-tertiary);
-  font-size: 24rpx;
+  margin-top: 2rpx;
+  color: var(--co-faint);
+  font-size: 20rpx;
   font-variant-numeric: tabular-nums;
 }
 
@@ -185,8 +235,9 @@
 }
 
 .record-num {
-  font-size: 32rpx;
+  font-size: 28rpx;
   font-weight: 600;
+  line-height: 1.3;
   font-variant-numeric: tabular-nums;
 }
 
@@ -195,18 +246,18 @@
 }
 
 .record-num--spend {
-  color: var(--co-text-secondary);
+  color: var(--co-ink);
 }
 
 .record-balance {
-  margin-top: 8rpx;
-  color: var(--co-text-tertiary);
-  font-size: 24rpx;
+  margin-top: 2rpx;
+  color: var(--co-faint);
+  font-size: 20rpx;
   font-variant-numeric: tabular-nums;
 }
 
 .entry--hover {
-  opacity: 0.86;
+  opacity: 0.84;
 }
 
 .empty {
@@ -223,14 +274,14 @@
 
 .empty-tip {
   margin-top: 12rpx;
-  color: var(--co-text-tertiary);
-  font-size: 24rpx;
+  color: var(--co-faint);
+  font-size: 22rpx;
 }
 
 .loading,
 .list-end {
   padding: 32rpx 0;
-  color: var(--co-text-tertiary);
-  font-size: 24rpx;
+  color: var(--co-faint);
+  font-size: 22rpx;
   text-align: center;
 }

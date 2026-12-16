@@ -1,77 +1,85 @@
+/* 确认订单：白卡分组 + 橙色开关；底部固定实付金额与提交按钮。 */
 .page {
   min-height: 100vh;
-  padding: var(--co-space-page) var(--co-space-page) 160rpx;
+  padding: 28rpx 32rpx 180rpx;
   box-sizing: border-box;
 }
 
 .amount-card,
 .preorder-card,
 .form-card {
-  margin-bottom: var(--co-space-gap);
-  padding: var(--co-space-card);
+  margin-bottom: 20rpx;
+  padding: 28rpx 32rpx;
   background-color: var(--co-card);
   border-radius: var(--co-radius-card);
+  box-shadow: var(--co-shadow-card);
 }
 
 .card-title {
-  color: var(--co-text-primary);
-  font-size: 32rpx;
-  font-weight: 600;
+  display: block;
+  color: var(--co-ink);
+  font-size: 30rpx;
+  font-weight: 500;
+  line-height: 1.4;
 }
 
 .amount-row {
   display: flex;
   justify-content: space-between;
-  margin-top: 12rpx;
+  margin-top: 10rpx;
   color: var(--co-text-secondary);
   font-size: 24rpx;
   font-variant-numeric: tabular-nums;
 }
 
 .amount-row--strong {
-  color: var(--co-cinnabar);
+  margin-top: 14rpx;
+  color: var(--co-ink);
+  font-size: 28rpx;
   font-weight: 600;
 }
 
 .preorder-card {
-  border: 2rpx solid var(--co-gold);
+  background-color: var(--co-warning-soft);
 }
 
 .preorder-title {
   display: block;
-  color: var(--co-gold);
+  color: var(--co-warning);
   font-size: 28rpx;
   font-weight: 600;
 }
 
 .preorder-desc {
   display: block;
-  margin-top: 12rpx;
+  margin-top: 8rpx;
   color: var(--co-text-secondary);
-  font-size: 24rpx;
+  font-size: 22rpx;
   line-height: 1.6;
 }
 
 .field-label {
   display: block;
-  margin-top: var(--co-space-card);
-  color: var(--co-text-secondary);
-  font-size: 24rpx;
+  margin-top: 20rpx;
+  color: var(--co-text-tertiary);
+  font-size: 22rpx;
 }
 
 .picker-row {
   display: flex;
-  gap: var(--co-space-gap);
+  gap: 16rpx;
   margin-top: 12rpx;
 }
 
 .picker {
   flex: 1;
-  padding: 16rpx;
-  border: 1rpx solid var(--co-divider);
-  border-radius: var(--co-radius-button);
-  color: var(--co-text-primary);
-  font-size: 28rpx;
+  padding: 20rpx 16rpx;
+  border: none;
+  border-radius: var(--co-radius-sm);
+  background-color: var(--co-paper);
+  color: var(--co-ink);
+  font-size: 26rpx;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
@@ -80,30 +88,45 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 16rpx;
+  gap: 16rpx;
+  margin-top: 12rpx;
   color: var(--co-text-secondary);
   font-size: 24rpx;
+  line-height: 1.5;
+}
+
+.switch-row switch {
+  flex: none;
+  transform: scale(0.82);
+  transform-origin: right center;
 }
 
 .coupon-value {
-  color: var(--co-cinnabar);
+  flex: none;
+  color: var(--co-orange-ink);
+  font-size: 24rpx;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .coupon-tip {
   display: block;
-  margin-top: 12rpx;
-  color: var(--co-text-tertiary);
-  font-size: 24rpx;
+  margin-top: 8rpx;
+  color: var(--co-faint);
+  font-size: 22rpx;
+  line-height: 1.55;
 }
 
 .remark-input {
-  margin-top: 16rpx;
-  padding: 16rpx;
-  border: 1rpx solid var(--co-divider);
-  border-radius: var(--co-radius-button);
-  color: var(--co-text-primary);
-  font-size: 28rpx;
+  height: 84rpx;
+  margin-top: 12rpx;
+  padding: 0 24rpx;
+  border: none;
+  border-radius: var(--co-radius-sm);
+  background-color: var(--co-paper);
+  color: var(--co-ink);
+  font-size: 26rpx;
+  box-sizing: border-box;
 }
 
 .action-bar {
@@ -111,55 +134,66 @@
   left: 0;
   right: 0;
   bottom: 0;
+  z-index: 10;
   display: flex;
   align-items: center;
-  gap: var(--co-space-gap);
-  padding: 16rpx var(--co-space-page);
+  gap: 20rpx;
+  padding: 16rpx 32rpx;
   padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
   background-color: var(--co-card);
-  box-shadow: 0 -2rpx 12rpx var(--co-divider);
+  border-top: 1rpx solid var(--co-hairline);
+  box-shadow: 0 -2rpx 8rpx rgba(16, 24, 40, 0.04);
   box-sizing: border-box;
 }
 
 .action-price {
   flex: 1;
-  color: var(--co-cinnabar);
+  min-width: 0;
+  color: var(--co-ink);
   font-variant-numeric: tabular-nums;
 }
 
 .action-label {
   display: block;
   color: var(--co-text-tertiary);
-  font-size: 24rpx;
+  font-size: 20rpx;
+  line-height: 1.4;
 }
 
 .price-symbol {
   font-size: 24rpx;
+  font-weight: 600;
 }
 
 .price-num {
-  font-size: 36rpx;
-  font-weight: 700;
+  font-size: 40rpx;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.5rpx;
 }
 
 .primary-btn {
+  flex: none;
   min-width: 260rpx;
-  height: 88rpx;
-  line-height: 88rpx;
-  background-color: var(--co-ink);
+  height: 84rpx;
+  line-height: 84rpx;
+  padding: 0 20rpx;
+  border-radius: var(--co-radius-button);
+  background-color: var(--co-orange);
   color: var(--co-card);
   font-size: 28rpx;
   font-weight: 600;
   text-align: center;
-  border-radius: var(--co-radius-button);
+  box-sizing: border-box;
 }
 
 .primary-btn--disabled {
-  background-color: var(--co-text-tertiary);
+  background-color: #eaecf0;
+  color: var(--co-faint);
 }
 
 .primary-btn--hover {
-  opacity: 0.8;
+  opacity: 0.82;
 }
 
 .loading {

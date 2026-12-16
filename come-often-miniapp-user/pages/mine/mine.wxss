@@ -1,83 +1,101 @@
+/* 我的：渐变会员卡 + 白卡资产；分区标题外置，入口统一浅橙底线性图标。 */
 .page {
   min-height: 100vh;
-  padding: var(--co-space-page);
+  padding: 32rpx;
   box-sizing: border-box;
 }
 
-/* 会员身份卡：深墨绿底 + 金色等级徽章 */
 .member-card {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: var(--co-space-gap);
-  padding: var(--co-space-card);
-  background-color: var(--co-ink);
-  border-radius: var(--co-radius-card);
-  color: var(--co-card);
+  gap: 20rpx;
+  padding: 32rpx;
+  border-radius: 36rpx;
+  background: var(--co-gradient);
+  color: var(--co-ink);
+  box-shadow: 0 16rpx 40rpx -20rpx rgba(248, 89, 0, 0.5);
+  overflow: hidden;
 }
 
 .member-head {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex: 1;
   align-items: center;
-  gap: var(--co-space-gap);
+  gap: 24rpx;
   min-width: 0;
 }
 
 .avatar {
+  display: flex;
   flex: none;
-  width: 96rpx;
-  height: 96rpx;
-  line-height: 96rpx;
-  border: 2rpx solid var(--co-gold);
+  align-items: center;
+  justify-content: center;
+  width: 100rpx;
+  height: 100rpx;
+  border: 4rpx solid rgba(255, 255, 255, 0.65);
   border-radius: 50%;
-  color: var(--co-gold);
-  font-size: 40rpx;
-  text-align: center;
+  background-color: rgba(255, 255, 255, 0.5);
+  color: var(--co-ink);
+  font-size: 38rpx;
+  font-weight: 600;
+  line-height: 1;
+  box-sizing: border-box;
 }
 
 .member-info {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 8rpx;
+  gap: 4rpx;
   min-width: 0;
 }
 
 .member-name {
-  font-size: 32rpx;
+  color: var(--co-ink);
+  font-size: 38rpx;
   font-weight: 600;
+  line-height: 1.25;
 }
 
 .member-phone {
-  color: var(--co-divider);
+  color: rgba(16, 24, 40, 0.75);
   font-size: 22rpx;
   font-variant-numeric: tabular-nums;
 }
 
 .level-badge {
+  position: relative;
+  z-index: 1;
   flex: none;
-  padding: 8rpx 16rpx;
-  border: 1rpx solid var(--co-gold);
+  padding: 8rpx 20rpx;
+  border: none;
   border-radius: var(--co-radius-tag);
-  color: var(--co-gold);
-  font-size: 22rpx;
+  background-color: var(--co-ink);
+  color: var(--co-card);
+  font-size: 20rpx;
+  font-weight: 600;
+  line-height: 1.4;
 }
 
-/* 资产卡：余额与充值入口 */
 .asset-card {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: var(--co-space-gap);
-  padding: var(--co-space-card);
+  gap: 16rpx;
+  margin-top: 20rpx;
+  padding: 28rpx 32rpx;
   background-color: var(--co-card);
   border-radius: var(--co-radius-card);
+  box-shadow: var(--co-shadow-card);
 }
 
 .asset-main {
   display: flex;
   flex-direction: column;
-  gap: 8rpx;
+  gap: 4rpx;
 }
 
 .asset-label {
@@ -88,86 +106,100 @@
 .asset-value {
   display: flex;
   align-items: baseline;
-  gap: 4rpx;
+  gap: 2rpx;
   color: var(--co-ink);
 }
 
 .asset-symbol {
-  font-size: 24rpx;
+  font-size: 26rpx;
+  font-weight: 600;
 }
 
 .asset-num {
-  font-size: 44rpx;
-  font-weight: 700;
+  font-size: 56rpx;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -1rpx;
   font-variant-numeric: tabular-nums;
 }
 
 .asset-action {
-  padding: 12rpx 28rpx;
-  border: 1rpx solid var(--co-gold);
+  flex: none;
+  height: 64rpx;
+  line-height: 64rpx;
+  padding: 0 28rpx;
+  border: none;
   border-radius: var(--co-radius-button);
-  color: var(--co-gold);
+  background-color: var(--co-orange);
+  color: var(--co-card);
   font-size: 24rpx;
+  font-weight: 600;
 }
 
-/* 双列快捷卡：券与积分 */
 .quick-row {
   display: flex;
-  gap: var(--co-space-gap);
-  margin-top: var(--co-space-gap);
+  gap: 20rpx;
+  margin-top: 20rpx;
 }
 
 .quick-card {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 8rpx;
-  padding: var(--co-space-card);
+  gap: 4rpx;
+  padding: 24rpx 28rpx;
   background-color: var(--co-card);
   border-radius: var(--co-radius-card);
+  box-shadow: var(--co-shadow-card);
 }
 
 .quick-label {
-  color: var(--co-text-secondary);
-  font-size: 24rpx;
+  color: var(--co-text-tertiary);
+  font-size: 22rpx;
 }
 
 .quick-value {
   color: var(--co-ink);
-  font-size: 32rpx;
+  font-size: 30rpx;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-/* 分组卡：标题 + 宫格入口 */
 .section {
-  margin-top: var(--co-space-gap);
-  padding: var(--co-space-card);
-  background-color: var(--co-card);
-  border-radius: var(--co-radius-card);
+  margin-top: 28rpx;
+  padding: 0;
+  background-color: transparent;
+  border-radius: 0;
 }
 
 .section-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding: 0 4rpx;
 }
 
 .section-title {
-  color: var(--co-text-primary);
-  font-size: 32rpx;
+  display: block;
+  color: var(--co-ink);
+  font-size: 34rpx;
   font-weight: 600;
 }
 
 .section-more {
-  color: var(--co-text-tertiary);
-  font-size: 22rpx;
+  color: var(--co-orange-ink);
+  font-size: 24rpx;
+  font-weight: 600;
 }
 
 .entry-grid {
   display: flex;
   flex-wrap: wrap;
-  margin-top: 12rpx;
+  margin-top: 16rpx;
+  padding: 12rpx 8rpx;
+  background-color: var(--co-card);
+  border-radius: var(--co-radius-card);
+  box-shadow: var(--co-shadow-card);
 }
 
 .entry-grid--four .entry {
@@ -179,30 +211,42 @@
   flex-direction: column;
   align-items: center;
   gap: 10rpx;
-  padding: 10rpx 0;
+  padding: 16rpx 0;
   box-sizing: border-box;
 }
 
 .entry-icon {
-  width: 56rpx;
-  height: 56rpx;
+  width: 68rpx;
+  height: 68rpx;
+  padding: 10rpx;
+  border-radius: 22rpx;
+  background-color: var(--co-tint);
+  box-sizing: border-box;
 }
 
 .entry-label {
   color: var(--co-text-secondary);
   font-size: 22rpx;
+  line-height: 1.2;
 }
 
 .section--logout {
   display: flex;
+  align-items: center;
   justify-content: center;
+  height: 88rpx;
+  margin-top: 28rpx;
+  background-color: var(--co-card);
+  border-radius: var(--co-radius-card);
+  box-shadow: var(--co-shadow-card);
 }
 
 .logout-text {
   color: var(--co-danger);
-  font-size: 28rpx;
+  font-size: 26rpx;
+  font-weight: 600;
 }
 
 .card--hover {
-  opacity: 0.86;
+  opacity: 0.84;
 }

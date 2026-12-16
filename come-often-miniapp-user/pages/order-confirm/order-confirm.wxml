@@ -39,7 +39,7 @@
     <text class="card-title">积分抵现</text>
     <view class="switch-row">
       <text>可用 {{preview.pointsBalance}} 分，本单最多抵 {{preview.maxUsablePoints}} 分</text>
-      <switch checked="{{usePointsEnabled}}" bindchange="onPointsToggle" />
+      <switch checked="{{usePointsEnabled}}" color="#f85900" bindchange="onPointsToggle" />
     </view>
     <text class="coupon-tip">{{preview.pointsExchangeRate}} 积分抵 ¥1，抵现后订单至少保留 ¥0.01</text>
   </view>
@@ -48,7 +48,7 @@
     <text class="card-title">储值余额</text>
     <view class="switch-row">
       <text>可用 ¥{{preview.balanceAvailable}}，本单抵扣 ¥{{preview.balanceDeductAmount}}</text>
-      <switch checked="{{useBalanceEnabled}}" bindchange="onBalanceToggle" />
+      <switch checked="{{useBalanceEnabled}}" color="#f85900" bindchange="onBalanceToggle" />
     </view>
     <text class="coupon-tip">余额抵扣后仍需在线支付至少 ¥0.01，抵扣金额由服务端计算</text>
   </view>

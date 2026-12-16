@@ -1,82 +1,90 @@
+/* 写评价：白卡表单 + 大号描边星（点亮橙色）+ 纸灰芯片；底部提交评价主按钮。 */
 .page {
   min-height: 100vh;
-  padding: var(--co-space-page) var(--co-space-page) 160rpx;
+  padding: 28rpx 32rpx 180rpx;
   box-sizing: border-box;
 }
 
 .form-card {
-  margin-bottom: var(--co-space-gap);
-  padding: var(--co-space-card);
+  margin-bottom: 20rpx;
+  padding: 28rpx 32rpx;
   background-color: var(--co-card);
   border-radius: var(--co-radius-card);
+  box-shadow: var(--co-shadow-card);
 }
 
 .card-title {
   display: block;
-  color: var(--co-text-primary);
-  font-size: 32rpx;
-  font-weight: 600;
+  color: var(--co-ink);
+  font-size: 30rpx;
+  font-weight: 500;
 }
 
 .form-desc {
   display: block;
-  margin-top: 12rpx;
-  color: var(--co-text-secondary);
-  font-size: 24rpx;
-  line-height: 1.6;
+  margin-top: 8rpx;
+  color: var(--co-text-tertiary);
+  font-size: 22rpx;
+  line-height: 1.55;
 }
 
 .rate-row {
   display: flex;
-  gap: 16rpx;
-  margin-top: 20rpx;
+  gap: 12rpx;
+  margin-top: 16rpx;
 }
 
 .rate-star {
-  color: var(--co-divider);
+  color: #d0d5dd;
   font-size: 56rpx;
   line-height: 1;
 }
 
 .rate-star--active {
-  color: var(--co-gold);
+  color: var(--co-orange);
 }
 
 .dish-row {
   display: flex;
   flex-wrap: wrap;
   gap: 12rpx;
-  margin-top: 16rpx;
+  margin-top: 14rpx;
 }
 
 .dish-chip {
-  padding: 10rpx 20rpx;
-  border: 1rpx solid var(--co-divider);
-  border-radius: var(--co-radius-tag);
+  padding: 10rpx 22rpx;
+  border: 2rpx solid transparent;
+  border-radius: 22rpx;
+  background-color: var(--co-paper);
   color: var(--co-text-secondary);
-  font-size: 26rpx;
+  font-size: 24rpx;
+  line-height: 1.3;
 }
 
 .dish-chip--active {
-  border-color: var(--co-ink);
-  color: var(--co-ink);
+  border-color: var(--co-orange);
+  background-color: var(--co-orange);
+  color: var(--co-card);
   font-weight: 600;
 }
 
 .content-input {
-  margin-top: 16rpx;
-  padding: 16rpx;
-  border: 1rpx solid var(--co-divider);
-  border-radius: var(--co-radius-button);
-  color: var(--co-text-primary);
-  font-size: 28rpx;
+  height: 100rpx;
+  margin-top: 12rpx;
+  padding: 20rpx 24rpx;
+  border: none;
+  border-radius: var(--co-radius-sm);
+  background-color: var(--co-paper);
+  color: var(--co-ink);
+  font-size: 26rpx;
+  box-sizing: border-box;
 }
 
 .image-row {
   display: flex;
   flex-wrap: wrap;
   gap: 16rpx;
-  margin-top: 16rpx;
+  margin-top: 14rpx;
 }
 
 .image-item {
@@ -87,7 +95,7 @@
 .image-thumb {
   width: 160rpx;
   height: 120rpx;
-  border-radius: var(--co-radius-tag);
+  border-radius: 20rpx;
 }
 
 .image-remove {
@@ -96,7 +104,7 @@
   top: -12rpx;
   width: 36rpx;
   height: 36rpx;
-  line-height: 32rpx;
+  line-height: 36rpx;
   background-color: var(--co-ink);
   color: var(--co-card);
   font-size: 24rpx;
@@ -108,11 +116,13 @@
   width: 160rpx;
   height: 120rpx;
   line-height: 120rpx;
-  border: 1rpx dashed var(--co-divider);
-  border-radius: var(--co-radius-tag);
-  color: var(--co-text-tertiary);
+  border: 2rpx dashed var(--co-border);
+  border-radius: 20rpx;
+  background-color: var(--co-card);
+  color: var(--co-faint);
   font-size: 40rpx;
   text-align: center;
+  box-sizing: border-box;
 }
 
 .image-add--hover {
@@ -124,17 +134,19 @@
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 16rpx var(--co-space-page);
+  z-index: 10;
+  padding: 16rpx 32rpx;
   padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
   background-color: var(--co-card);
-  box-shadow: 0 -2rpx 12rpx var(--co-divider);
+  border-top: 1rpx solid var(--co-hairline);
+  box-shadow: 0 -2rpx 8rpx rgba(16, 24, 40, 0.04);
   box-sizing: border-box;
 }
 
 .primary-btn {
-  height: 88rpx;
-  line-height: 88rpx;
-  background-color: var(--co-ink);
+  height: 84rpx;
+  line-height: 84rpx;
+  background-color: var(--co-orange);
   color: var(--co-card);
   font-size: 28rpx;
   font-weight: 600;
@@ -143,9 +155,10 @@
 }
 
 .primary-btn--disabled {
-  background-color: var(--co-text-tertiary);
+  background-color: #eaecf0;
+  color: var(--co-faint);
 }
 
 .primary-btn--hover {
-  opacity: 0.8;
+  opacity: 0.82;
 }

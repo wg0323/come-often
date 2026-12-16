@@ -1,6 +1,7 @@
+/* 选择门店：页头标题 + 右侧橙色链接；门店白卡 + 浅橙预约入口条。 */
 .page {
   min-height: 100vh;
-  padding: var(--co-space-page);
+  padding: 28rpx 32rpx 32rpx;
   box-sizing: border-box;
 }
 
@@ -8,68 +9,89 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  margin-bottom: var(--co-space-card);
+  margin-bottom: 20rpx;
+  padding: 0 4rpx;
 }
 
 .title {
-  color: var(--co-text-primary);
-  font-size: 40rpx;
+  color: var(--co-ink);
+  font-size: 38rpx;
   font-weight: 600;
-  letter-spacing: 2rpx;
+  letter-spacing: 0;
 }
 
 .link {
-  color: var(--co-cinnabar);
+  color: var(--co-orange-ink);
   font-size: 24rpx;
+  font-weight: 600;
 }
 
 .store-card {
   display: flex;
   flex-direction: column;
-  margin-bottom: var(--co-space-gap);
-  padding: var(--co-space-card);
-  border: 1rpx solid var(--co-divider);
+  margin-bottom: 20rpx;
+  padding: 28rpx 32rpx;
+  border: none;
   border-radius: var(--co-radius-card);
   background-color: var(--co-card);
+  box-shadow: var(--co-shadow-card);
 }
 
 .store-card--hover {
-  opacity: 0.88;
+  opacity: 0.86;
 }
 
 .store-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
+  gap: 12rpx;
 }
 
 .store-name {
-  color: var(--co-text-primary);
+  color: var(--co-ink);
   font-size: 32rpx;
   font-weight: 600;
 }
 
 .store-status {
+  flex: none;
+  padding: 4rpx 16rpx;
+  border-radius: var(--co-radius-tag);
+  background-color: var(--co-success-soft);
   color: var(--co-success);
-  font-size: 24rpx;
+  font-size: 20rpx;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.store-status--closed {
+  background-color: var(--co-done-soft);
+  color: var(--co-text-tertiary);
 }
 
 .store-address,
 .store-phone {
-  margin-top: 10rpx;
-  color: var(--co-text-secondary);
+  margin-top: 8rpx;
+  color: var(--co-text-tertiary);
   font-size: 24rpx;
+  line-height: 1.5;
 }
 
 .store-action {
-  margin-top: 16rpx;
-  color: var(--co-gold);
+  margin-top: 18rpx;
+  padding: 16rpx 20rpx;
+  border-radius: var(--co-radius-sm);
+  background-color: var(--co-tint);
+  color: var(--co-orange-ink);
   font-size: 24rpx;
+  font-weight: 600;
+  text-align: center;
 }
 
 .tip {
   padding: 48rpx 0;
-  color: var(--co-text-tertiary);
-  font-size: 24rpx;
+  color: var(--co-faint);
+  font-size: 22rpx;
   text-align: center;
 }

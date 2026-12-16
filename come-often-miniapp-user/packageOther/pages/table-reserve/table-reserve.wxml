@@ -5,7 +5,7 @@
   </view>
 
   <text class="section-heading">预约日期</text>
-  <scroll-view class="chips" scroll-x enhanced="{{true}}" show-scrollbar="{{false}}">
+  <scroll-view class="chips chips--dates" scroll-x enhanced="{{true}}" show-scrollbar="{{false}}">
     <view
       wx:for="{{dates}}"
       wx:key="*this"

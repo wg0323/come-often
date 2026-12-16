@@ -1,22 +1,49 @@
-/* 顾客端视觉 token。页面内禁止写死色值，与商家端各自独立维护。 */
+/* 顾客端视觉 token：与商家端同源 Styleguide，但独立以 --co-* 维护，不与 --mk-* 混用。 */
 page {
-  --co-ink: #22302a;
-  --co-paper: #faf7f2;
+  /* 品牌与底色 */
+  --co-orange: #f85900;
+  --co-orange-end: #fecb47;
+  --co-gradient: linear-gradient(135deg, #f85900 0%, #fecb47 100%);
+  --co-ink: #101828;
+  --co-paper: #f4f5f8;
   --co-card: #ffffff;
-  --co-cinnabar: #a3412e;
-  --co-gold: #b08a4b;
-  --co-text-primary: #1e1e1e;
-  --co-text-secondary: #6b6b6b;
-  --co-text-tertiary: #9a9a9a;
-  --co-divider: #ede7de;
-  --co-mask: rgba(34, 48, 42, 0.45);
-  --co-success: #3f7d58;
-  --co-warning: #c8873a;
-  --co-danger: #b23a36;
-  --co-radius-card: 12rpx;
-  --co-radius-button: 8rpx;
-  --co-radius-tag: 4rpx;
+
+  /* 文字 */
+  --co-text-primary: #101828;
+  --co-text-secondary: #475467;
+  --co-text-tertiary: #667085;
+  --co-faint: #98a2b3;
+
+  /* 线与语义色：状态色只用于状态，不挪作装饰 */
+  --co-divider: #eeeeee;
+  --co-border: #e4e7ec;
+  --co-hairline: #f2f4f7;
+  --co-tint: #fff1e6;
+  --co-orange-ink: #b84500;
+  --co-success: #187a50;
+  --co-success-soft: #e9f6ef;
+  --co-warning: #a16207;
+  --co-warning-soft: #fef6dc;
+  --co-danger: #d1432e;
+  --co-danger-soft: #fdeceb;
+  --co-done: #667085;
+  --co-done-soft: #f2f4f7;
+  --co-mask: rgba(16, 24, 40, 0.48);
+
+  /* 旧变量名保留兼容，页面样式均已改用新 token */
+  --co-cinnabar: #f85900;
+  --co-gold: #b84500;
+
+  /* 圆角与间距 */
+  --co-radius-card: 32rpx;
+  --co-radius-button: 999rpx;
+  --co-radius-tag: 999rpx;
+  --co-radius-sm: 24rpx;
   --co-space-page: 32rpx;
-  --co-space-card: 24rpx;
+  --co-space-card: 32rpx;
   --co-space-gap: 20rpx;
+
+  /* 字体：Poppins 只作用于数字与拉丁字母，中文回退系统黑体 */
+  --co-font: "Poppins", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
+  --co-shadow-card: 0 2rpx 4rpx rgba(16, 24, 40, 0.04);
 }

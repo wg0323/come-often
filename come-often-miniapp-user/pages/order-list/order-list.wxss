@@ -1,53 +1,73 @@
+/* 我的订单：下划线 Tab + 白卡订单；状态胶囊、取餐码标签、橙色去评价描边。 */
 .page {
   min-height: 100vh;
-  padding: var(--co-space-page);
+  padding: 28rpx 32rpx 32rpx;
   box-sizing: border-box;
 }
 
-/* 四个分组 Tab 均分整行，避免右侧留白 */
 .tabs {
   display: flex;
   align-items: center;
-  margin-bottom: var(--co-space-gap);
-  padding: 8rpx;
-  border-radius: var(--co-radius-button);
-  background-color: var(--co-card);
+  gap: 12rpx;
+  margin-bottom: 20rpx;
+  padding: 0 4rpx;
+  border-bottom: 1rpx solid var(--co-border);
+  background-color: transparent;
   box-sizing: border-box;
 }
 
 .tab {
+  position: relative;
   flex: 1;
-  padding: 12rpx 0;
-  border-radius: var(--co-radius-button);
-  color: var(--co-text-secondary);
-  font-size: 24rpx;
+  padding: 8rpx 0 18rpx;
+  border-radius: 0;
+  color: var(--co-faint);
+  font-size: 28rpx;
+  font-weight: 500;
   text-align: center;
 }
 
 .tab--active {
-  background-color: var(--co-ink);
-  color: var(--co-card);
+  background-color: transparent;
+  color: var(--co-ink);
   font-weight: 600;
+}
+
+.tab--active::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -1rpx;
+  width: 44rpx;
+  height: 6rpx;
+  border-radius: 6rpx;
+  background-color: var(--co-ink);
+  transform: translateX(-50%);
+}
+
+.list {
+  display: block;
 }
 
 .list-tip {
   padding: 24rpx 0;
-  color: var(--co-text-tertiary);
-  font-size: 24rpx;
+  color: var(--co-faint);
+  font-size: 22rpx;
   text-align: center;
 }
 
 .order-card {
-  margin-bottom: var(--co-space-gap);
-  padding: var(--co-space-card);
+  margin-bottom: 20rpx;
+  padding: 28rpx;
   background-color: var(--co-card);
   border-radius: var(--co-radius-card);
+  box-shadow: var(--co-shadow-card);
 }
 
 .order-card--hover,
 .empty-btn--hover,
 .review-btn--hover {
-  opacity: 0.8;
+  opacity: 0.82;
 }
 
 .head-row,
@@ -55,67 +75,93 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12rpx;
 }
 
 .order-no {
-  color: var(--co-text-primary);
-  font-size: 28rpx;
+  overflow: hidden;
+  color: var(--co-faint);
+  font-size: 22rpx;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font-variant-numeric: tabular-nums;
 }
 
 .order-status {
-  color: var(--co-cinnabar);
-  font-size: 24rpx;
+  flex: none;
+  padding: 4rpx 16rpx;
+  border-radius: var(--co-radius-tag);
+  background-color: var(--co-tint);
+  color: var(--co-orange-ink);
+  font-size: 20rpx;
+  font-weight: 600;
+  line-height: 1.4;
 }
 
 .summary {
   display: block;
-  margin-top: 16rpx;
-  color: var(--co-text-secondary);
-  font-size: 24rpx;
+  margin-top: 12rpx;
+  color: var(--co-ink);
+  font-size: 26rpx;
+  font-weight: 500;
+  line-height: 1.5;
 }
 
 .foot-row {
-  margin-top: 16rpx;
+  margin-top: 12rpx;
 }
 
 .type,
 .code,
 .time {
   color: var(--co-text-tertiary);
-  font-size: 24rpx;
+  font-size: 22rpx;
 }
 
 .code {
-  color: var(--co-gold);
+  padding: 2rpx 14rpx;
+  border-radius: 10rpx;
+  background-color: var(--co-paper);
+  color: var(--co-ink);
+  font-size: 22rpx;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .amount {
-  color: var(--co-cinnabar);
+  color: var(--co-ink);
+  font-family: var(--co-font);
   font-variant-numeric: tabular-nums;
 }
 
 .price-symbol {
-  font-size: 24rpx;
+  font-size: 22rpx;
+  font-weight: 600;
 }
 
 .price-num {
-  font-size: 36rpx;
-  font-weight: 700;
+  font-size: 34rpx;
+  font-weight: 600;
+  line-height: 1.1;
 }
 
 .time {
+  color: var(--co-faint);
+  font-size: 20rpx;
   font-variant-numeric: tabular-nums;
 }
 
 .review-btn {
-  padding: 6rpx 20rpx;
-  border: 1rpx solid var(--co-ink);
+  height: 56rpx;
+  line-height: 52rpx;
+  padding: 0 24rpx;
+  border: 2rpx solid rgba(248, 89, 0, 0.4);
   border-radius: var(--co-radius-button);
-  color: var(--co-ink);
-  font-size: 24rpx;
+  background-color: var(--co-card);
+  color: var(--co-orange-ink);
+  font-size: 22rpx;
   font-weight: 600;
+  box-sizing: border-box;
 }
 
 .empty {
@@ -132,10 +178,13 @@
 }
 
 .empty-btn {
-  margin-top: var(--co-space-gap);
-  padding: 16rpx 48rpx;
+  margin-top: 24rpx;
+  height: 80rpx;
+  line-height: 80rpx;
+  padding: 0 48rpx;
   border-radius: var(--co-radius-button);
-  background-color: var(--co-ink);
+  background-color: var(--co-orange);
   color: var(--co-card);
   font-size: 28rpx;
+  font-weight: 600;
 }

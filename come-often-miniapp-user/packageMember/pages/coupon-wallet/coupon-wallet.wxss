@@ -1,108 +1,181 @@
+/* 我的卡包：下划线 Tab + 缺口票券；已使用 / 已过期整体置灰。 */
 .page {
   min-height: 100vh;
-  padding: var(--co-space-page);
+  padding: 28rpx 32rpx 32rpx;
   box-sizing: border-box;
 }
 
 .tabs {
   display: flex;
-  gap: var(--co-space-gap);
-  padding-bottom: 12rpx;
-  border-bottom: 1rpx solid var(--co-divider);
+  gap: 12rpx;
+  margin-bottom: 20rpx;
+  padding: 0 4rpx;
+  border-bottom: 1rpx solid var(--co-border);
 }
 
 .tab {
+  position: relative;
   flex: 1;
-  padding: 12rpx 0;
-  color: var(--co-text-secondary);
+  padding: 8rpx 0 18rpx;
+  border: none;
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--co-faint);
   font-size: 28rpx;
+  font-weight: 500;
   text-align: center;
-  border-radius: var(--co-radius-button);
 }
 
 .tab--active {
-  color: var(--co-cinnabar);
+  color: var(--co-ink);
   font-weight: 600;
-  border-bottom: 4rpx solid var(--co-cinnabar);
-  border-radius: 0;
+  border-bottom: none;
+}
+
+.tab--active::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -1rpx;
+  width: 44rpx;
+  height: 6rpx;
+  border-radius: 6rpx;
+  background-color: var(--co-ink);
+  transform: translateX(-50%);
 }
 
 .list {
-  margin-top: var(--co-space-gap);
+  margin-top: 20rpx;
 }
 
 .coupon {
+  position: relative;
   display: flex;
-  align-items: center;
-  gap: var(--co-space-gap);
-  margin-bottom: var(--co-space-gap);
-  padding: var(--co-space-card);
+  align-items: stretch;
+  gap: 0;
+  margin-bottom: 20rpx;
+  padding: 0;
   background-color: var(--co-card);
+  border: none;
   border-radius: var(--co-radius-card);
-  border: 1rpx solid var(--co-divider);
+  overflow: hidden;
+  box-shadow: var(--co-shadow-card);
+}
+
+.coupon::before,
+.coupon::after {
+  content: '';
+  position: absolute;
+  left: 178rpx;
+  z-index: 2;
+  width: 28rpx;
+  height: 28rpx;
+  border-radius: 50%;
+  background-color: var(--co-paper);
+}
+
+.coupon::before {
+  top: -14rpx;
+}
+
+.coupon::after {
+  bottom: -14rpx;
 }
 
 .coupon--hover {
-  opacity: 0.86;
+  opacity: 0.84;
 }
 
 .coupon--inactive {
-  opacity: 0.56;
+  opacity: 0.58;
 }
 
 .coupon-face {
   display: flex;
   flex: none;
   flex-direction: column;
+  align-items: center;
   justify-content: center;
-  width: 180rpx;
-  padding: 16rpx 0;
-  border-right: 1rpx solid var(--co-divider);
+  gap: 2rpx;
+  width: 192rpx;
+  padding: 28rpx 8rpx;
+  border-right: 2rpx dashed var(--co-border);
+  background: linear-gradient(160deg, #fff4ea 0%, #ffe7d2 100%);
+  box-sizing: border-box;
+  text-align: center;
 }
 
 .coupon-face-value {
-  color: var(--co-cinnabar);
-  font-size: 36rpx;
-  font-weight: 700;
+  color: var(--co-orange-ink);
+  font-size: 44rpx;
+  font-weight: 600;
+  line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
 
 .coupon-face-cond {
-  margin-top: 8rpx;
+  margin-top: 2rpx;
   color: var(--co-text-tertiary);
-  font-size: 24rpx;
+  font-size: 20rpx;
 }
 
 .coupon-body {
   display: flex;
   flex: 1;
   flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 24rpx 16rpx 24rpx 24rpx;
+  box-sizing: border-box;
 }
 
 .coupon-name {
-  color: var(--co-text-primary);
-  font-size: 32rpx;
-  font-weight: 600;
-  letter-spacing: 1rpx;
+  overflow: hidden;
+  color: var(--co-ink);
+  font-size: 28rpx;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .coupon-type {
-  margin-top: 8rpx;
-  color: var(--co-text-secondary);
-  font-size: 24rpx;
+  margin-top: 4rpx;
+  color: var(--co-text-tertiary);
+  font-size: 22rpx;
 }
 
 .coupon-expire {
-  margin-top: 8rpx;
-  color: var(--co-text-tertiary);
-  font-size: 24rpx;
+  margin-top: 4rpx;
+  color: var(--co-faint);
+  font-size: 20rpx;
   font-variant-numeric: tabular-nums;
 }
 
 .coupon-state {
   flex: none;
+  align-self: center;
+  margin-right: 24rpx;
+  padding: 4rpx 14rpx;
+  border-radius: var(--co-radius-tag);
+  background-color: var(--co-tint);
+  color: var(--co-orange-ink);
+  font-size: 20rpx;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.coupon--inactive .coupon-face {
+  background: #f2f4f7;
+}
+
+.coupon--inactive .coupon-face-value,
+.coupon--inactive .coupon-name {
   color: var(--co-text-tertiary);
-  font-size: 24rpx;
+}
+
+.coupon--inactive .coupon-state {
+  background-color: var(--co-done-soft);
+  color: var(--co-text-tertiary);
 }
 
 .empty {
@@ -119,14 +192,14 @@
 
 .empty-tip {
   margin-top: 12rpx;
-  color: var(--co-text-tertiary);
-  font-size: 24rpx;
+  color: var(--co-faint);
+  font-size: 22rpx;
 }
 
 .loading,
 .list-end {
   padding: 32rpx 0;
-  color: var(--co-text-tertiary);
-  font-size: 24rpx;
+  color: var(--co-faint);
+  font-size: 22rpx;
   text-align: center;
 }

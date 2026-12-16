@@ -1,39 +1,44 @@
+/* 申请退款：白卡说明 + 浅灰原因输入；底部返回 / 提交并排。 */
 .page {
   min-height: 100vh;
-  padding: var(--co-space-page) var(--co-space-page) 160rpx;
+  padding: 28rpx 32rpx 180rpx;
   box-sizing: border-box;
 }
 
 .form-card {
-  margin-bottom: var(--co-space-gap);
-  padding: var(--co-space-card);
+  margin-bottom: 20rpx;
+  padding: 28rpx 32rpx;
   background-color: var(--co-card);
   border-radius: var(--co-radius-card);
+  box-shadow: var(--co-shadow-card);
 }
 
 .card-title {
   display: block;
-  margin-bottom: 12rpx;
-  color: var(--co-text-primary);
-  font-size: 32rpx;
-  font-weight: 600;
+  margin-bottom: 10rpx;
+  color: var(--co-ink);
+  font-size: 30rpx;
+  font-weight: 500;
 }
 
 .form-desc {
   display: block;
-  margin-top: 12rpx;
+  margin-top: 10rpx;
   color: var(--co-text-secondary);
   font-size: 24rpx;
-  line-height: 1.6;
+  line-height: 1.7;
 }
 
 .reason-input {
-  margin-top: 16rpx;
-  padding: 16rpx;
-  border: 1rpx solid var(--co-divider);
-  border-radius: var(--co-radius-button);
-  color: var(--co-text-primary);
-  font-size: 28rpx;
+  height: 100rpx;
+  margin-top: 12rpx;
+  padding: 20rpx 24rpx;
+  border: none;
+  border-radius: var(--co-radius-sm);
+  background-color: var(--co-paper);
+  color: var(--co-ink);
+  font-size: 26rpx;
+  box-sizing: border-box;
 }
 
 .action-bar {
@@ -41,43 +46,52 @@
   left: 0;
   right: 0;
   bottom: 0;
+  z-index: 10;
   display: flex;
   align-items: center;
-  gap: var(--co-space-gap);
-  padding: 16rpx var(--co-space-page);
+  gap: 16rpx;
+  padding: 16rpx 32rpx;
   padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
   background-color: var(--co-card);
-  box-shadow: 0 -2rpx 12rpx var(--co-divider);
+  border-top: 1rpx solid var(--co-hairline);
+  box-shadow: 0 -2rpx 8rpx rgba(16, 24, 40, 0.04);
   box-sizing: border-box;
 }
 
 .ghost-btn {
-  height: 88rpx;
-  line-height: 88rpx;
-  padding: 0 32rpx;
-  border: 1rpx solid var(--co-divider);
+  flex: 1;
+  height: 84rpx;
+  line-height: 80rpx;
+  padding: 0 24rpx;
+  border: 2rpx solid var(--co-border);
   border-radius: var(--co-radius-button);
-  color: var(--co-text-secondary);
-  font-size: 28rpx;
+  background-color: var(--co-card);
+  color: var(--co-ink);
+  font-size: 26rpx;
+  font-weight: 500;
+  text-align: center;
+  box-sizing: border-box;
 }
 
 .primary-btn {
   flex: 1;
-  height: 88rpx;
-  line-height: 88rpx;
-  background-color: var(--co-ink);
+  height: 84rpx;
+  line-height: 84rpx;
+  padding: 0 24rpx;
+  background-color: var(--co-orange);
   color: var(--co-card);
-  font-size: 28rpx;
+  font-size: 26rpx;
   font-weight: 600;
   text-align: center;
   border-radius: var(--co-radius-button);
 }
 
 .primary-btn--disabled {
-  background-color: var(--co-text-tertiary);
+  background-color: #eaecf0;
+  color: var(--co-faint);
 }
 
 .primary-btn--hover,
 .ghost-btn--hover {
-  opacity: 0.8;
+  opacity: 0.82;
 }

@@ -1,60 +1,90 @@
+/* 我的预约：下划线 Tab + 白卡预约；操作改并排药丸，签到码浮层沿用白卡。 */
 .page {
   min-height: 100vh;
-  padding: var(--co-space-page);
+  padding: 28rpx 32rpx 32rpx;
   box-sizing: border-box;
 }
 
 .tabs {
   display: flex;
-  gap: var(--co-space-gap);
-  margin-bottom: var(--co-space-card);
+  gap: 12rpx;
+  margin-bottom: 20rpx;
+  padding: 0 4rpx;
+  border-bottom: 1rpx solid var(--co-border);
 }
 
 .tab {
-  padding: 12rpx 28rpx;
-  border: 1rpx solid var(--co-divider);
-  border-radius: var(--co-radius-button);
-  background-color: var(--co-card);
-  color: var(--co-text-secondary);
-  font-size: 24rpx;
+  position: relative;
+  flex: 1;
+  padding: 8rpx 0 18rpx;
+  border: none;
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--co-faint);
+  font-size: 28rpx;
+  font-weight: 500;
+  text-align: center;
 }
 
 .tab--active {
-  border-color: var(--co-ink);
+  border-color: transparent;
+  background-color: transparent;
+  color: var(--co-ink);
+  font-weight: 600;
+}
+
+.tab--active::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -1rpx;
+  width: 44rpx;
+  height: 6rpx;
+  border-radius: 6rpx;
   background-color: var(--co-ink);
-  color: var(--co-card);
+  transform: translateX(-50%);
 }
 
 .card {
-  margin-bottom: var(--co-space-gap);
-  padding: var(--co-space-card);
-  border: 1rpx solid var(--co-divider);
+  margin-bottom: 20rpx;
+  padding: 28rpx 32rpx;
+  border: none;
   border-radius: var(--co-radius-card);
   background-color: var(--co-card);
+  box-shadow: var(--co-shadow-card);
 }
 
 .card-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
+  gap: 12rpx;
 }
 
 .card-date {
-  color: var(--co-text-primary);
-  font-size: 32rpx;
+  color: var(--co-ink);
+  font-size: 30rpx;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .card-status {
-  color: var(--co-cinnabar);
-  font-size: 24rpx;
+  flex: none;
+  padding: 4rpx 16rpx;
+  border-radius: var(--co-radius-tag);
+  background-color: var(--co-tint);
+  color: var(--co-orange-ink);
+  font-size: 20rpx;
+  font-weight: 600;
+  line-height: 1.4;
 }
 
 .card-line {
   display: block;
-  margin-top: 10rpx;
+  margin-top: 8rpx;
   color: var(--co-text-secondary);
   font-size: 24rpx;
+  line-height: 1.5;
 }
 
 .card-remark {
@@ -66,42 +96,56 @@
 
 .card-no {
   display: block;
-  margin-top: 8rpx;
-  color: var(--co-text-tertiary);
-  font-size: 22rpx;
+  margin-top: 6rpx;
+  color: var(--co-faint);
+  font-size: 20rpx;
+  font-variant-numeric: tabular-nums;
 }
 
 .card-actions {
   display: flex;
-  gap: 16rpx;
+  gap: 12rpx;
   margin-top: 20rpx;
   padding-top: 16rpx;
-  border-top: 1rpx solid var(--co-divider);
+  border-top: 1rpx solid var(--co-hairline);
+}
+
+.card-actions .action {
+  flex: 1;
+  padding: 12rpx 0;
+  text-align: center;
+  font-size: 24rpx;
+  font-weight: 500;
 }
 
 .action {
-  padding: 8rpx 24rpx;
-  border: 1rpx solid var(--co-divider);
+  padding: 10rpx 24rpx;
+  border: 2rpx solid var(--co-border);
   border-radius: var(--co-radius-button);
-  color: var(--co-text-secondary);
+  background-color: var(--co-card);
+  color: var(--co-ink);
   font-size: 24rpx;
+  font-weight: 500;
+  line-height: 1.4;
 }
 
 .action--primary {
-  border-color: var(--co-ink);
-  background-color: var(--co-ink);
+  border-color: var(--co-orange);
+  background-color: var(--co-orange);
   color: var(--co-card);
+  font-weight: 600;
 }
 
 .action--danger {
-  border-color: var(--co-danger);
+  border-color: rgba(209, 67, 46, 0.45);
+  background-color: var(--co-card);
   color: var(--co-danger);
 }
 
 .tip {
   padding: 32rpx 0;
-  color: var(--co-text-tertiary);
-  font-size: 24rpx;
+  color: var(--co-faint);
+  font-size: 22rpx;
   text-align: center;
 }
 
@@ -119,11 +163,14 @@
 }
 
 .empty-action {
-  padding: 12rpx 36rpx;
+  height: 76rpx;
+  line-height: 76rpx;
+  padding: 0 40rpx;
   border-radius: var(--co-radius-button);
-  background-color: var(--co-ink);
+  background-color: var(--co-orange);
   color: var(--co-card);
   font-size: 26rpx;
+  font-weight: 600;
 }
 
 .overlay {
@@ -132,10 +179,11 @@
   right: 0;
   bottom: 0;
   left: 0;
+  z-index: 100;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: rgba(34, 48, 42, 0.72);
+  background-color: var(--co-mask);
 }
 
 .code-card {
@@ -143,49 +191,58 @@
   flex-direction: column;
   align-items: center;
   width: 560rpx;
-  padding: 40rpx var(--co-space-card);
-  border-radius: var(--co-radius-card);
+  padding: 36rpx 32rpx;
+  border-radius: 36rpx;
   background-color: var(--co-card);
+  box-shadow: 0 24rpx 60rpx -24rpx rgba(16, 24, 40, 0.35);
+  box-sizing: border-box;
 }
 
 .code-title {
-  color: var(--co-text-secondary);
-  font-size: 26rpx;
-  letter-spacing: 2rpx;
+  color: var(--co-ink);
+  font-size: 28rpx;
+  font-weight: 600;
+  letter-spacing: 0;
 }
 
 /* 固定 CSS 宽高，须与 reservation-list.js 的 QR_SIZE 一致；禁止改回 {{}} 动态绑定 */
 .code-qr {
   width: 200px;
   height: 200px;
-  margin-top: 24rpx;
+  margin-top: 20rpx;
   background-color: var(--co-card);
 }
 
 .code-value {
-  margin-top: 24rpx;
+  margin-top: 20rpx;
   color: var(--co-ink);
   font-size: 34rpx;
-  font-weight: 700;
-  letter-spacing: 2rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
   word-break: break-all;
   text-align: center;
 }
 
 .code-tip {
-  margin-top: 16rpx;
+  margin-top: 12rpx;
   color: var(--co-text-tertiary);
   font-size: 22rpx;
 }
 
 .code-meta {
-  margin-top: 8rpx;
-  color: var(--co-text-secondary);
+  margin-top: 6rpx;
+  color: var(--co-faint);
   font-size: 22rpx;
 }
 
 .code-actions {
   display: flex;
-  gap: 24rpx;
-  margin-top: 32rpx;
+  gap: 16rpx;
+  margin-top: 24rpx;
+}
+
+.code-actions .action {
+  padding: 14rpx 32rpx;
+  font-size: 24rpx;
+  font-weight: 600;
 }

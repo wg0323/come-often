@@ -1,92 +1,134 @@
+/* 会员等级：渐变等级 hero + 单卡等级列表，当前等级浅橙底高亮。 */
 .page {
   min-height: 100vh;
-  padding: var(--co-space-page);
+  padding: 32rpx;
   box-sizing: border-box;
 }
 
 .level-card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  padding: var(--co-space-card);
-  background-color: var(--co-card);
-  border-radius: var(--co-radius-card);
-  border: 2rpx solid var(--co-gold);
+  padding: 32rpx;
+  background: var(--co-gradient);
+  border: none;
+  border-radius: 36rpx;
+  color: var(--co-ink);
+  overflow: hidden;
+  box-shadow: 0 16rpx 40rpx -20rpx rgba(248, 89, 0, 0.5);
+}
+
+.level-card::before {
+  content: '';
+  position: absolute;
+  top: -90rpx;
+  right: -80rpx;
+  width: 280rpx;
+  height: 280rpx;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.level-code,
+.level-name,
+.level-metrics,
+.level-next {
+  position: relative;
+  z-index: 1;
 }
 
 .level-code {
-  color: var(--co-text-tertiary);
-  font-size: 24rpx;
-  letter-spacing: 2rpx;
+  color: rgba(16, 24, 40, 0.72);
+  font-size: 22rpx;
+  font-weight: 500;
+  letter-spacing: 1rpx;
 }
 
 .level-name {
-  margin-top: 8rpx;
-  color: var(--co-gold);
-  font-size: 40rpx;
+  margin-top: 4rpx;
+  color: var(--co-ink);
+  font-size: 44rpx;
   font-weight: 600;
-  letter-spacing: 2rpx;
+  line-height: 1.15;
 }
 
 .level-metrics {
   display: flex;
-  gap: var(--co-space-gap);
-  margin-top: var(--co-space-card);
-  padding-top: 16rpx;
-  border-top: 1rpx solid var(--co-divider);
+  gap: 12rpx;
+  margin-top: 20rpx;
+  padding-top: 0;
+  border-top: none;
 }
 
 .metric {
   display: flex;
   flex: 1;
   flex-direction: column;
+  padding: 18rpx 20rpx;
+  border-radius: var(--co-radius-sm);
+  background-color: rgba(255, 255, 255, 0.42);
 }
 
 .metric-num {
-  color: var(--co-text-primary);
+  color: var(--co-ink);
   font-size: 36rpx;
-  font-weight: 700;
+  font-weight: 600;
+  line-height: 1.15;
   font-variant-numeric: tabular-nums;
 }
 
 .metric-label {
-  margin-top: 8rpx;
-  color: var(--co-text-tertiary);
-  font-size: 24rpx;
+  margin-top: 2rpx;
+  color: rgba(16, 24, 40, 0.72);
+  font-size: 20rpx;
 }
 
 .level-next {
-  margin-top: var(--co-space-card);
+  margin-top: 16rpx;
+  padding: 16rpx 20rpx;
+  border-radius: var(--co-radius-sm);
+  background-color: rgba(255, 255, 255, 0.42);
 }
 
 .next-text {
-  color: var(--co-text-secondary);
-  font-size: 24rpx;
-  line-height: 1.6;
+  color: var(--co-ink);
+  font-size: 22rpx;
+  font-weight: 600;
+  line-height: 1.5;
 }
 
 .section-heading {
   display: block;
-  margin-top: 40rpx;
-  color: var(--co-text-primary);
-  font-size: 32rpx;
+  margin-top: 32rpx;
+  color: var(--co-ink);
+  font-size: 34rpx;
   font-weight: 600;
-  letter-spacing: 1rpx;
 }
 
 .level-list {
-  margin-top: var(--co-space-gap);
+  margin-top: 16rpx;
+  padding: 8rpx 20rpx;
+  background-color: var(--co-card);
+  border-radius: var(--co-radius-card);
+  box-shadow: var(--co-shadow-card);
 }
 
 .level-row {
-  margin-bottom: var(--co-space-gap);
-  padding: var(--co-space-card);
-  background-color: var(--co-card);
-  border-radius: var(--co-radius-card);
-  border: 1rpx solid var(--co-divider);
+  margin-bottom: 0;
+  padding: 22rpx 12rpx;
+  background-color: transparent;
+  border-radius: var(--co-radius-sm);
+  border: none;
+  border-bottom: 1rpx solid var(--co-hairline);
+}
+
+.level-row:last-child {
+  border-bottom: none;
 }
 
 .level-row--current {
-  border-color: var(--co-gold);
+  border-color: transparent;
+  background-color: var(--co-tint);
 }
 
 .row-head {
@@ -96,46 +138,50 @@
 }
 
 .row-name {
-  color: var(--co-text-primary);
-  font-size: 32rpx;
-  font-weight: 600;
+  color: var(--co-ink);
+  font-size: 28rpx;
+  font-weight: 500;
 }
 
 .row-code {
-  color: var(--co-text-tertiary);
-  font-size: 24rpx;
+  color: var(--co-faint);
+  font-size: 20rpx;
 }
 
 .row-body {
   display: flex;
-  gap: var(--co-space-gap);
-  margin-top: 12rpx;
+  flex-wrap: wrap;
+  gap: 4rpx 20rpx;
+  margin-top: 4rpx;
 }
 
 .row-cond {
-  color: var(--co-text-secondary);
-  font-size: 24rpx;
+  color: var(--co-text-tertiary);
+  font-size: 22rpx;
   font-variant-numeric: tabular-nums;
 }
 
 .row-benefit {
   display: block;
-  margin-top: 12rpx;
-  color: var(--co-text-tertiary);
-  font-size: 24rpx;
+  margin-top: 4rpx;
+  color: var(--co-orange-ink);
+  font-size: 22rpx;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .loading {
   padding: 32rpx 0;
-  color: var(--co-text-tertiary);
-  font-size: 24rpx;
+  color: var(--co-faint);
+  font-size: 22rpx;
   text-align: center;
 }
 
 .level-tip {
   display: block;
-  padding: 24rpx 0;
-  color: var(--co-text-tertiary);
-  font-size: 24rpx;
-  line-height: 1.6;
+  padding: 20rpx 4rpx 0;
+  color: var(--co-faint);
+  font-size: 22rpx;
+  line-height: 1.55;
+  text-align: center;
 }

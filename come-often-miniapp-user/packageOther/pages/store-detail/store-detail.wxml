@@ -3,7 +3,7 @@
   <view wx:if="{{store}}" class="store-card">
     <view class="store-head">
       <text class="store-name">{{store.storeName}}</text>
-      <text class="store-status">{{store.businessStatusText}}</text>
+      <text class="store-status {{store.businessStatusText === '营业中' ? '' : 'store-status--closed'}}">{{store.businessStatusText}}</text>
     </view>
     <text class="store-address">{{store.address}}</text>
     <text class="store-phone">{{store.phone}}</text>

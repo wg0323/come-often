@@ -17,7 +17,7 @@
       </view>
     </scroll-view>
 
-    <scroll-view class="dish-rail" scroll-y enhanced="{{true}}" show-scrollbar="{{false}}">
+    <scroll-view class="dish-rail" scroll-y enhanced="{{true}}" show-scrollbar="{{false}}" scroll-top="{{dishScrollTop}}">
       <view wx:if="{{loading}}" class="state">加载中…</view>
       <view wx:elif="{{empty}}" class="state">该分类暂无上架菜品</view>
       <view

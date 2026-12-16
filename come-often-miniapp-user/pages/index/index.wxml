@@ -11,6 +11,7 @@
   </view>
 
   <view class="search-entry" bindtap="onTapSearch" hover-class="search-entry--hover">
+    <image class="search-icon" src="/static/icons/search.png" mode="aspectFit" />
     <text class="search-entry-text">搜索菜品、标签</text>
   </view>
 
@@ -37,17 +38,17 @@
   </view>
 
   <view class="sections">
-    <view class="section section--accent" bindtap="onTapQueue" hover-class="section--hover">
+    <view class="section" bindtap="onTapQueue" hover-class="section--hover">
+      <image class="section-icon" src="/static/icons/queue.png" mode="aspectFit" />
       <text class="section-title">取号</text>
-      <text class="section-desc">到店取号，随时看叫号</text>
     </view>
-    <view class="section section--gold" bindtap="onTapReserve" hover-class="section--hover">
+    <view class="section" bindtap="onTapReserve" hover-class="section--hover">
+      <image class="section-icon" src="/static/icons/reserve-table.png" mode="aspectFit" />
       <text class="section-title">预约</text>
-      <text class="section-desc">订座 / 包厢，按时段来</text>
     </view>
-    <view class="section section--accent" bindtap="onTapBundle" hover-class="section--hover">
+    <view class="section" bindtap="onTapBundle" hover-class="section--hover">
+      <image class="section-icon" src="/static/icons/bundle.png" mode="aspectFit" />
       <text class="section-title">套餐</text>
-      <text class="section-desc">团购套餐按份下单</text>
     </view>
   </view>
 

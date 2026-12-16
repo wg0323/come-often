@@ -1,57 +1,85 @@
+/* 每日签到：渐变主卡 + 白色药丸签到按钮；规则白卡。 */
 .page {
   min-height: 100vh;
-  padding: var(--co-space-page);
+  padding: 32rpx;
   box-sizing: border-box;
 }
 
 .sign-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 48rpx var(--co-space-card);
-  background-color: var(--co-card);
-  border-radius: var(--co-radius-card);
-  border: 1rpx solid var(--co-divider);
+  padding: 40rpx 32rpx;
+  background: var(--co-gradient);
+  border: none;
+  border-radius: 36rpx;
+  color: var(--co-ink);
+  overflow: hidden;
+  box-shadow: 0 16rpx 40rpx -20rpx rgba(248, 89, 0, 0.5);
+}
+
+.sign-card::before {
+  content: '';
+  position: absolute;
+  top: -90rpx;
+  right: -80rpx;
+  width: 280rpx;
+  height: 280rpx;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.sign-title,
+.sign-balance,
+.sign-label,
+.primary-btn,
+.sign-tip {
+  position: relative;
+  z-index: 1;
 }
 
 .sign-title {
-  color: var(--co-text-primary);
+  color: var(--co-ink);
   font-size: 32rpx;
   font-weight: 600;
-  letter-spacing: 1rpx;
 }
 
 .sign-balance {
-  margin-top: 24rpx;
-  color: var(--co-cinnabar);
-  font-size: 72rpx;
-  font-weight: 700;
-  line-height: 1.1;
+  margin-top: 12rpx;
+  color: var(--co-ink);
+  font-size: 84rpx;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -1rpx;
   font-variant-numeric: tabular-nums;
 }
 
 .sign-label {
-  margin-top: 8rpx;
-  color: var(--co-text-tertiary);
-  font-size: 24rpx;
+  margin-top: 4rpx;
+  color: rgba(16, 24, 40, 0.78);
+  font-size: 22rpx;
+  font-weight: 500;
 }
 
 .primary-btn {
   width: 100%;
-  min-height: 88rpx;
-  margin-top: 40rpx;
-  line-height: 88rpx;
-  background-color: var(--co-ink);
-  color: var(--co-card);
-  font-size: 28rpx;
+  min-height: 84rpx;
+  height: 84rpx;
+  line-height: 84rpx;
+  margin-top: 24rpx;
+  background-color: var(--co-card);
+  color: var(--co-ink);
+  font-size: 26rpx;
+  font-weight: 600;
   text-align: center;
   border-radius: var(--co-radius-button);
 }
 
 .primary-btn--done {
-  background-color: var(--co-card);
-  color: var(--co-text-tertiary);
-  border: 1rpx solid var(--co-divider);
+  background-color: rgba(255, 255, 255, 0.55);
+  color: rgba(16, 24, 40, 0.7);
+  border: none;
 }
 
 .primary-btn--disabled {
@@ -63,38 +91,50 @@
 }
 
 .sign-tip {
-  margin-top: 20rpx;
-  color: var(--co-text-tertiary);
-  font-size: 24rpx;
+  margin-top: 14rpx;
+  color: rgba(16, 24, 40, 0.74);
+  font-size: 22rpx;
   text-align: center;
 }
 
 .rule-card {
-  margin-top: var(--co-space-gap);
-  padding: var(--co-space-card);
+  margin-top: 20rpx;
+  padding: 28rpx 32rpx;
   background-color: var(--co-card);
   border-radius: var(--co-radius-card);
-  border: 1rpx solid var(--co-divider);
+  border: none;
+  box-shadow: var(--co-shadow-card);
 }
 
 .card-title {
-  color: var(--co-text-primary);
-  font-size: 32rpx;
-  font-weight: 600;
-  letter-spacing: 1rpx;
+  color: var(--co-ink);
+  font-size: 30rpx;
+  font-weight: 500;
 }
 
 .rule-row {
   display: flex;
   justify-content: space-between;
-  margin-top: var(--co-space-gap);
+  margin-top: 12rpx;
   color: var(--co-text-secondary);
-  font-size: 28rpx;
+  font-size: 26rpx;
+}
+
+.rule-row + .rule-row {
+  padding-top: 12rpx;
+  border-top: 1rpx solid var(--co-hairline);
+}
+
+.rule-row text:last-child {
+  color: var(--co-ink);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
 .rule-tip {
   display: block;
-  margin-top: var(--co-space-card);
-  color: var(--co-text-tertiary);
-  font-size: 24rpx;
+  margin-top: 20rpx;
+  color: var(--co-faint);
+  font-size: 22rpx;
+  line-height: 1.55;
 }
