@@ -83,19 +83,19 @@
 
 | 首页 | 点餐 |
 | --- | --- |
-| <img src="assets/screenshots/customer-01-home.png" width="240" alt="顾客端首页：按星期营业时间、取号与预约入口" /> | <img src="assets/screenshots/customer-02-menu.png" width="240" alt="点餐页：菜品分类与售卖状态" /> |
+| <img src="assets/screenshots/customer-01-home.png" width="240" alt="顾客端首页：营业时间、搜索、取号与套餐入口" /> | <img src="assets/screenshots/customer-02-menu.png" width="240" alt="点餐页：用餐方式选择与菜品分类" /> |
 
 | 菜品详情 | 领券中心 |
 | --- | --- |
-| <img src="assets/screenshots/customer-03-dish-detail.png" width="240" alt="菜品详情：规格、加料与评价入口" /> | <img src="assets/screenshots/customer-04-coupon.png" width="240" alt="领券中心：可领取的优惠券列表" /> |
+| <img src="assets/screenshots/customer-03-dish-detail.png" width="240" alt="菜品详情：菜品信息、食材与评价" /> | <img src="assets/screenshots/customer-04-coupon.png" width="240" alt="领券中心：可领取的优惠券列表" /> |
 
 | 储值 | 会员等级 |
 | --- | --- |
-| <img src="assets/screenshots/customer-05-balance.png" width="240" alt="储值页：充值档位与余额" /> | <img src="assets/screenshots/customer-06-member-level.png" width="240" alt="会员等级页：等级权益与成长值" /> |
+| <img src="assets/screenshots/customer-05-balance.png" width="240" alt="储值页：充值档位与余额" /> | <img src="assets/screenshots/customer-06-member-level.png" width="240" alt="会员等级页：当前等级、成长值与等级列表" /> |
 
 | 预约订座 | 排队取号 |
 | --- | --- |
-| <img src="assets/screenshots/customer-07-reservation.png" width="240" alt="预约订座页：门店、时段与桌型选择" /> | <img src="assets/screenshots/customer-08-queue.png" width="240" alt="排队取号页：当前号与前面等待人数" /> |
+| <img src="assets/screenshots/customer-07-reservation.png" width="240" alt="预约订座页：日期、时段与桌型选择" /> | <img src="assets/screenshots/customer-08-queue.png" width="240" alt="排队取号页：当前号与前面等待人数" /> |
 
 ### 管理后台
 
