@@ -32,12 +32,18 @@
   white-space: nowrap;
 }
 
+/* scroll-view 内 gap 不生效，日期芯片改用相邻左边距 */
 .chips--dates {
   flex-wrap: nowrap;
+  gap: 0;
 }
 
 .chips--dates .chip {
   flex: none;
+}
+
+.chips--dates .chip + .chip {
+  margin-left: 12rpx;
 }
 
 .chip {
