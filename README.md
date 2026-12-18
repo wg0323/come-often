@@ -119,7 +119,7 @@
 | ORM | MyBatis-Plus | 3.5.19 |
 | 数据库 | MySQL | 8.0.37 |
 | 缓存 | Redis | 6.2.6 |
-| 消息队列 | RabbitMQ | 3.8.19（含延迟消息插件） |
+| 消息队列 | RabbitMQ | 3.8.16（含延迟消息插件） |
 | 对象存储 | MinIO Java SDK | 8.5.7 |
 | 接口文档 | Knife4j（OpenAPI3） | 4.5.0 |
 | 构建工具 | Maven | 3.9.8 |
@@ -171,21 +171,40 @@ come-often/
 ## 环境要求
 
 - Windows 11，JDK 17.0.21.1（`%LOCALAPPDATA%\Toolbox\runtime\jdk\store\17.0.21.1+2`），Maven 3.9.8
-- Docker 27.1.1，已运行的 `mysql-8.0`、`redis-6.2.6`、`rabbitmq`、`minio` 四个容器
-- RabbitMQ 已启用 `rabbitmq_delayed_message_exchange` 插件
+- Docker 27.1.1；中间件由根目录 `docker compose up -d` 启动（`come-often-*` 容器，独立端口 23306 / 26379 / 25672 / 29000，不改动旧共享容器）
+- RabbitMQ 已启用 `rabbitmq_delayed_message_exchange` 插件（compose 已挂载并启用）
 - Node.js 22.22.2，微信开发者工具（开发期可用游客模式 `touristappid`）
 - VSCode Java 扩展的语言服务器需 JDK 25，Spring Boot Tools 需 JDK 21，均已写入 `.vscode/settings.json`
 
 ## 快速开始
 
-### 初始化中间件
+### 启动中间件
 
-只新建项目专用的 `come_often` / `come_often_test` 库、`/come-often` / `/come-often-test` vhost，不改动其他项目数据：
+项目根目录 `docker-compose.yml` 用 `come-often-*` 专属容器、独立端口与独立数据目录（`D:/docker/come-often/...`）编排四个中间件，不改动原有共享容器 `mysql-8.0` / `redis-6.2.6` / `rabbitmq` / `minio`：
+
+| 中间件 | 容器 | 宿主机端口 | 本项目占用 |
+| --- | --- | --- | --- |
+| MySQL 8.0.37 | `come-often-mysql` | 23306 | `come_often`、`come_often_test` |
+| Redis 6.2.6 | `come-often-redis` | 26379 | 库 `1`（`REDIS_DATABASE`），业务键前缀 `comeoften:` |
+| RabbitMQ 3.8.16 + 延迟插件 | `come-often-rabbitmq` | 25672 / 25673 | vhost `/come-often`、`/come-often-test` |
+| MinIO | `come-often-minio` | 29000 / 29001 | 桶 `come-often`（私有） |
 
 ```powershell
-# 一键建库、建 vhost、导入 M1~M2 种子与 M13/M14 增量迁移；可重复执行
-.\deploy\init.cmd
+docker compose up -d          # 启动（4 个常驻容器，无临时容器）
+docker compose ps             # 查看状态
+docker compose stop           # 只停容器；恢复用 docker compose up -d
 ```
+
+4 个常驻容器设置了内存上限：MySQL 2G、Redis 2.5G、RabbitMQ 1.5G、MinIO 1G，合计 7G（≤ 8G，仅开发使用）。
+
+首次启动会自动初始化（幂等，不创建额外容器，日志在主容器 `docker logs`）：
+
+- `come-often-mysql`：首次初始化空数据目录时自动执行迁移脚本，优先从旧 `mysql-8.0`（`host.docker.internal:3306`）导出 `come_often` / `come_often_test` 迁移；旧库不可达时按 `docs/db` 的 schema、M1/M2 种子与 M13~M16 迁移建库。日志见 `docker logs come-often-mysql`。
+- `come-often-minio`：启动入口脚本在数据目录为空时从 `D:/docker/minio/data` 拷贝 `come-often` 桶与 `.minio.sys`（首次执行前旧 `minio` 需处于停止状态）。日志见 `docker logs come-often-minio`。
+- `come-often-rabbitmq`：启动时加载 `deploy/compose/rabbitmq/definitions.json`，自动创建 `admin` 用户、`/come-often`、`/come-often-test` vhost 与权限（账号固定 `admin` / `123456`）；交换机与队列由后端启动声明。日志见 `docker logs come-often-rabbitmq`。
+- Redis 不迁移：缓存与库存键由后端按 DB 重建，登录态在 MySQL 的 `auth_*` 表。
+
+若首次 `up` 时旧 MySQL 未启动，新库会按 `docs/db` 建种子库；之后要补迁旧测试数据，可清空本项目独立数据目录 `D:/docker/come-often/mysql/data` 后重新 `docker compose up -d`（不影响旧库）。旧共享容器时代的 `deploy/init.cmd` 仅作历史参考。
 
 导入的三个初始账号密码均为 `Come@2026`：
 
@@ -195,22 +214,7 @@ come-often/
 | `manager` | 店长 |
 | `waiter` | 服务员 |
 
-`init.cmd` 共 8 步，第 5 步对两个库各导入一次 `docs/db/migration-m13.sql`（给 `queue_ticket` 补 `is_deleted`、播种 3 张团餐券模板），第 6 步再各导一次 `docs/db/migration-m14.sql`（M14 B1 的 6 张新表、既有表加列、4 个菜单权限点）。两份脚本用 `CREATE TABLE IF NOT EXISTS`、`INSERT IGNORE` 和加列前的 `information_schema` 判断，重复执行不会重复插入或报重复列。已建库的机器直接重跑 `.\deploy\init.cmd` 即可，**顺序必须是先迁移再启动后端**：旧库缺列时实体查询会报 `Unknown column`。
-
-只在单独排查迁移脚本时才手工导入，两库都要执行：
-
-```powershell
-docker cp docs\db\migration-m13.sql mysql-8.0:/tmp/migration-m13.sql
-docker exec mysql-8.0 sh -c "mysql -uroot -p123456 come_often < /tmp/migration-m13.sql"
-docker exec mysql-8.0 sh -c "mysql -uroot -p123456 come_often_test < /tmp/migration-m13.sql"
-docker cp docs\db\migration-m14.sql mysql-8.0:/tmp/migration-m14.sql
-docker exec mysql-8.0 sh -c "mysql -uroot -p123456 come_often < /tmp/migration-m14.sql"
-docker exec mysql-8.0 sh -c "mysql -uroot -p123456 come_often_test < /tmp/migration-m14.sql"
-```
-
-脚本说明与验证命令见 [deploy/init.md](deploy/init.md)。MinIO 私有桶由后端首次上传时自动创建。
-
-`init.cmd` 会一并导入 `seed-m2.sql`（6 分类 33 道菜、99 条图片记录、当日库存、Banner/公告、营业时间与桌台）。这份 SQL 从 `docs/菜品/菜品.xlsx` 生成，改了 Excel 要先重新生成再初始化：
+MinIO 私有桶 `come-often` 的旧数据由 `come-often-minio` 启动入口拷贝；全新环境无旧桶时由后端首次上传时自动创建。`docs/db/seed-m2.sql`（6 分类 33 道菜、99 条图片记录、当日库存、Banner/公告、营业时间与桌台）同样在种子初始化时导入，这份 SQL 从 `docs/菜品/菜品.xlsx` 生成，改了 Excel 要先重新生成再初始化：
 
 ```powershell
 python deploy\image-pipeline\generate_seed.py
@@ -262,8 +266,8 @@ npm run build
 | 配置项 | 说明 | 默认值 |
 | --- | --- | --- |
 | `spring.profiles.active` | 激活的 Profile | `dev` |
-| `spring.datasource.url` | MySQL 连接 | `jdbc:mysql://127.0.0.1:3306/come_often` |
-| `spring.redis.host` / `spring.redis.port` | Redis 连接 | `127.0.0.1` / `6379` |
+| `spring.datasource.url` | MySQL 连接 | `jdbc:mysql://127.0.0.1:23306/come_often` |
+| `spring.redis.host` / `spring.redis.port` | Redis 连接 | `127.0.0.1` / `26379` |
 | `spring.rabbitmq.virtual-host` | 项目专用 vhost | `/come-often` |
 | `spring.rabbitmq.publisher-confirm-type` | 发布确认 | `correlated` |
 | `spring.rabbitmq.listener.simple.acknowledge-mode` | 消费确认；`rabbitmq-reliability` 禁止 manual | `auto` |
@@ -273,7 +277,7 @@ npm run build
 | `comeoften.mq.pending-timeout-seconds` | PENDING 超过该秒数进入重发；`MQ_PENDING_TIMEOUT_SECONDS` 覆盖 | `60` |
 | `comeoften.mq.max-retry` | 最大重发次数，超过转 FAILED + 告警；`MQ_MAX_RETRY` 覆盖 | `3` |
 | `mybatis-plus.global-config.db-config.id-type` | 主键策略 | `ASSIGN_ID` |
-| `comeoften.minio.*` | MinIO 端点、凭据、桶 | 见 `deploy/init.md` 环境变量表 |
+| `comeoften.minio.*` | MinIO 端点、凭据、桶 | `http://127.0.0.1:29000` / `admin` / `12345678` / `come-often` |
 | `app.auth.secret` | 三端共用的 HS256 密钥，不少于 32 字节；由 `AUTH_SECRET` 注入，缺失或过短启动即失败 | dev 内置占位串 |
 | `app.auth.clients.*` | 三个端的认证路径、登录方式与有效期：admin 30m/2h/8h，app 与 merchant 30m/7d/7d | 见 `application.yml` |
 | `app.auth.permit-paths` | 免认证回调路径，正式只放 `/api/pay/notify`，dev 额外放 `/api/mock/pay/**`；验签仍由业务保证 | 见配置 |
@@ -334,10 +338,10 @@ java -Dfile.encoding=UTF-8 -jar come-often-server/target/come-often-server-0.0.1
 A: 只看 `mvn -v` 输出的 `Java version`，必须是 17。`.vscode/settings.json` 里给语言服务器保留的 JDK 21/25 与构建无关，二者是不同进程。
 
 **Q: 启动日志报 RabbitMQ vhost 不存在，或连不上 `come_often` 库？**
-A: 说明还没执行 `.\deploy\init.cmd`。该脚本只新建项目专用资源，可重复执行。
+A: 先在仓库根执行 `docker compose up -d`，确认 `docker compose ps` 里 4 个 `come-often-*` 容器均为 healthy，再看主容器日志 `docker logs come-often-mysql` / `docker logs come-often-rabbitmq`。
 
 **Q: 直接把 `schema.sql` 通过 PowerShell 管道喂给 `mysql` 出现中文乱码？**
-A: 用 `deploy\init.cmd`，它把文件 `docker cp` 进容器后用容器内重定向导入，绕开宿主终端编码。
+A: 走 `come-often-mysql` 首次启动的自动初始化（日志见 `docker logs come-often-mysql`），或把 SQL `docker cp` 进 `come-often-mysql` 后用容器内重定向导入，绕开宿主终端编码。
 
 **Q: 商家端小程序和顾客端能共用一个 AppID 吗？**
 A: 开发期可以，openid 相同不影响功能验证。上线前商家端必须换成独立 AppID（企业主体，内部管理工具类目）。

@@ -1,7 +1,7 @@
 spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}/come_often?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+    url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:23306}/come_often?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
     username: ${MYSQL_USERNAME:root}
     password: ${MYSQL_PASSWORD:123456}
     hikari:
@@ -11,7 +11,7 @@ spring:
   data:
     redis:
       host: ${REDIS_HOST:127.0.0.1}
-      port: ${REDIS_PORT:6379}
+      port: ${REDIS_PORT:26379}
       # 认证 starter 的键不带项目前缀，独立库与同实例的其他项目隔离
       database: ${REDIS_DATABASE:1}
       timeout: 3s
@@ -21,7 +21,7 @@ spring:
           max-idle: 8
   rabbitmq:
     host: ${RABBITMQ_HOST:127.0.0.1}
-    port: ${RABBITMQ_PORT:5672}
+    port: ${RABBITMQ_PORT:25672}
     username: ${RABBITMQ_USERNAME:admin}
     password: ${RABBITMQ_PASSWORD:123456}
     virtual-host: ${RABBITMQ_VHOST:/come-often}
@@ -96,7 +96,7 @@ comeoften:
     pending-timeout-seconds: ${MQ_PENDING_TIMEOUT_SECONDS:60}
     max-retry: ${MQ_MAX_RETRY:3}
   minio:
-    endpoint: ${MINIO_ENDPOINT:http://127.0.0.1:9000}
+    endpoint: ${MINIO_ENDPOINT:http://127.0.0.1:29000}
     access-key: ${MINIO_ACCESS_KEY:admin}
     secret-key: ${MINIO_SECRET_KEY:12345678}
     bucket: come-often

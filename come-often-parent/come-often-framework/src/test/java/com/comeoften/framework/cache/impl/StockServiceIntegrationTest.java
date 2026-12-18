@@ -33,7 +33,7 @@ class StockServiceIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        connectionFactory = new LettuceConnectionFactory("127.0.0.1", 6379);
+        connectionFactory = new LettuceConnectionFactory("127.0.0.1", 26379);
         connectionFactory.afterPropertiesSet();
         redisTemplate = new StringRedisTemplate(connectionFactory);
         redisTemplate.afterPropertiesSet();
