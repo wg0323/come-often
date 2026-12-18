@@ -53,7 +53,6 @@ Page({
   data: {
     nickname: '微信用户',
     phone: '手机号未获取',
-    avatarText: '客',
     levelName: '普通会员',
     balanceAmount: 0,
     points: 0,
@@ -82,10 +81,9 @@ Page({
       this.setData({
         nickname,
         phone: member.phone || '手机号未获取',
-        avatarText: nickname.slice(0, 1),
       });
     } catch (error) {
-      this.setData({ nickname: '微信用户', phone: '手机号未获取', avatarText: '客' });
+      this.setData({ nickname: '微信用户', phone: '手机号未获取' });
       wx.showToast({ title: error.message ?? '会员信息加载失败', icon: 'none' });
     }
   },

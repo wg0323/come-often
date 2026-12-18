@@ -2,7 +2,6 @@
 <view class="page">
   <view class="member-card">
     <view class="member-head">
-      <view class="avatar">{{avatarText}}</view>
       <view class="member-info">
         <text class="member-name">{{nickname}}</text>
         <text class="member-phone">已登录 · {{phone}}</text>
