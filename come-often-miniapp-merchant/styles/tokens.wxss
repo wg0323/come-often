@@ -1,24 +1,70 @@
-/* 商家端视觉 token，独立维护，不与顾客端共用。
- * 计划 4.8：浅灰底 + 纯白卡片 + 近黑文字；四状态色只用于订单状态，不挪作装饰。
+/* 商家端视觉 token：依据《商家端小程序样式改版稿》(docs/design/merchant-restyle-draft.html)
+ * 橙色渐变主视觉、白卡大圆角、浅灰页面底；状态色只用于状态，不挪作装饰。
  */
 page {
-  --mk-bg: #f2f3f5;
-  --mk-card: #ffffff;
-  --mk-text: #1a1a1a;
-  --mk-text-secondary: #6b6b6b;
+  /* 品牌与渐变 */
+  --mk-orange: #f85900;
+  --mk-orange-end: #fecb47;
+  --mk-gradient: linear-gradient(135deg, #f85900 0%, #fecb47 100%);
+  --mk-gradient-h: linear-gradient(90deg, #f85900 0%, #ff9318 100%);
+  --mk-tint: #fff1e6;
+  --mk-orange-ink: #b84500;
+
+  /* 文字 */
+  --mk-ink: #101828;
+  --mk-ink-2: #475467;
+  --mk-ink-soft: #344054;
+  --mk-muted: #667085;
+  --mk-faint: #98a2b3;
   --mk-text-inverse: #ffffff;
-  --mk-divider: #e5e6e8;
-  --mk-press: #eceef0;
-  --mk-status-pending: #d9480f;
-  --mk-status-cooking: #c8873a;
-  --mk-status-ready: #3f7d58;
-  --mk-status-done: #9a9a9a;
+
+  /* 底色与线 */
+  --mk-paper: #f4f5f8;
+  --mk-card: #ffffff;
+  --mk-line: #eeeeee;
+  --mk-line-2: #e4e7ec;
+  --mk-line-soft: #f2f4f7;
+  --mk-notch: #f7f8fa;
+  --mk-press: #f9fafb;
+  --mk-grey: #b9b9b9;
+  --mk-soft-grey: #cacaca;
+
+  /* 语义状态色（四态 + 失败整屏底色） */
+  --mk-success: #187a50;
+  --mk-success-soft: #e9f6ef;
+  --mk-warning: #a16207;
+  --mk-warning-soft: #fef6dc;
+  --mk-danger: #d1432e;
+  --mk-danger-soft: #fdeceb;
+  --mk-danger-border: rgba(209, 67, 46, 0.45);
+  --mk-danger-bg: #ed714d;
+  --mk-done: #667085;
+  --mk-done-soft: #f2f4f7;
+  --mk-disabled-bg: #eaecf0;
+
+  /* 兼容旧变量名：值统一指向新色板 */
+  --mk-bg: #f4f5f8;
+  --mk-text: #101828;
+  --mk-text-secondary: #667085;
+  --mk-divider: #eeeeee;
+  --mk-status-pending: #f85900;
+  --mk-status-cooking: #a16207;
+  --mk-status-ready: #187a50;
+  --mk-status-done: #667085;
+
+  /* 圆角与间距 */
+  --mk-radius-card: 32rpx;
+  --mk-radius-sm: 24rpx;
+  --mk-radius-button: 999rpx;
+  --mk-radius-tag: 999rpx;
+  --mk-space-page: 32rpx;
+  --mk-space-card: 32rpx;
+  --mk-space-gap: 20rpx;
+  --mk-space-stack: 24rpx;
   --mk-touch-min: 88rpx;
-  --mk-button-height: 96rpx;
-  --mk-radius-card: 8rpx;
-  --mk-radius-button: 8rpx;
-  --mk-radius-tag: 4rpx;
-  --mk-space-page: 24rpx;
-  --mk-space-card: 20rpx;
-  --mk-space-gap: 12rpx;
+  --mk-button-height: 88rpx;
+
+  /* 字体与投影：Poppins 只负责数字与拉丁字母，中文回退系统黑体 */
+  --mk-font: "Poppins", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
+  --mk-shadow-card: 0 2rpx 4rpx rgba(16, 24, 40, 0.04);
 }

@@ -2,7 +2,10 @@
 <view class="page">
   <view class="filters">
     <picker mode="date" value="{{date}}" bindchange="onDateChange">
-      <view class="filter">{{date}}</view>
+      <view class="filter">
+        <image class="filter-icon" src="/static/icons/calendar-muted.png" mode="aspectFit" />
+        <text>{{date}}</text>
+      </view>
     </picker>
     <view class="legend">
       <text class="legend-item legend-item--idle">空闲</text>

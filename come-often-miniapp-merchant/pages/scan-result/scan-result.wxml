@@ -1,6 +1,20 @@
 <scroll-view class="page-scroll" scroll-y enhanced="{{true}}" show-scrollbar="{{false}}">
 <view class="result {{resultClass}}">
   <view class="result-head">
+    <view class="result-icon">
+      <image
+        wx:if="{{resultClass === 'result--success'}}"
+        class="result-icon-img"
+        src="/static/icons/check-white.png"
+        mode="aspectFit"
+      />
+      <image
+        wx:else
+        class="result-icon-img"
+        src="/static/icons/close-ink.png"
+        mode="aspectFit"
+      />
+    </view>
     <text class="result-title">{{result.resultTitle}}</text>
     <text class="result-message">{{result.resultMessage}}</text>
     <text class="result-type">{{result.codeTypeText}}</text>

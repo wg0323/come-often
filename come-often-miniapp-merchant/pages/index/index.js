@@ -28,7 +28,6 @@ Page({
     todayRevenueText: '0',
     grids: [],
     employeeName: '',
-    roleText: '',
     storeText: '',
     loading: false,
     refresherTriggered: false,
@@ -43,11 +42,9 @@ Page({
       return;
     }
     const { permissions, userInfo } = app.globalData;
-    const roles = userInfo?.roles ?? [];
     this.setData({
       grids: ALL_GRIDS.filter((grid) => (permissions ?? []).includes(grid.perm)),
       employeeName: userInfo?.realName ?? '',
-      roleText: roles.join(' / '),
     });
     await this.loadSummary();
   },

@@ -3,7 +3,14 @@
   <view wx:for="{{categories}}" wx:key="key" class="card category">
     <view class="category-head" data-categoryid="{{item.categoryId}}" bindtap="onTapCategory">
       <text class="category-name">{{item.categoryName}}</text>
-      <text class="muted">{{item.expanded ? '收起' : '展开'}}（{{item.dishes.length}}）</text>
+      <view class="category-toggle">
+        <text class="category-toggle-text">{{item.expanded ? '收起' : '展开'}}（{{item.dishes.length}}）</text>
+        <image
+          class="category-chevron {{item.expanded ? 'category-chevron--open' : ''}}"
+          src="/static/icons/chevron-down-muted.png"
+          mode="aspectFit"
+        />
+      </view>
     </view>
 
     <view wx:if="{{item.expanded}}">

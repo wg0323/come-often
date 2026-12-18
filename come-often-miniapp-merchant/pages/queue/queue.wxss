@@ -1,47 +1,60 @@
+/* 排队叫号：下划线筛选 Tab + 白卡排队号（大号数字、浅底状态胶囊、橙色通栏操作） */
 .ticket-no {
-  font-size: 40rpx;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  color: var(--mk-ink);
+  font-size: 44rpx;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.6rpx;
 }
 
-.tag {
-  padding: 4rpx 16rpx;
-  border-radius: var(--mk-radius-tag);
-  font-size: 24rpx;
+.card + .card {
+  margin-top: var(--mk-space-gap);
+}
+
+.card > .row:first-child {
+  align-items: center;
+  padding-top: 0;
 }
 
 .tag--WAITING {
-  background-color: var(--mk-status-pending);
-  color: var(--mk-text-inverse);
+  background-color: var(--mk-tint);
+  color: var(--mk-orange-ink);
 }
 
 .tag--CALLED {
-  background-color: var(--mk-status-cooking);
-  color: var(--mk-text-inverse);
+  background-color: var(--mk-warning-soft);
+  color: var(--mk-warning);
 }
 
 .tag--SEATED {
-  background-color: var(--mk-status-ready);
-  color: var(--mk-text-inverse);
+  background-color: var(--mk-success-soft);
+  color: var(--mk-success);
 }
 
 .tag--CANCELLED,
 .tag--EXPIRED {
-  background-color: var(--mk-divider);
-  color: var(--mk-text-secondary);
+  background-color: var(--mk-done-soft);
+  color: var(--mk-done);
 }
 
 .actions {
   display: flex;
   gap: var(--mk-space-gap);
-  margin-top: var(--mk-space-card);
+  margin-top: var(--mk-space-stack);
 }
 
 .actions .btn {
   flex: 1;
+  height: 80rpx;
+  min-height: 80rpx;
+  font-size: 26rpx;
+}
+
+.actions .btn + .btn {
+  margin-top: 0;
 }
 
 .refresh,
 .retry {
-  margin-top: var(--mk-space-card);
+  margin-top: var(--mk-space-stack);
 }

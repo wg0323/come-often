@@ -1,76 +1,153 @@
+/* 核销结果：整屏色块反馈，成功深绿白字，失败橙红墨字；白色明细卡 + 双按钮 */
 .result {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  padding: var(--mk-space-page);
+  padding: 40rpx 32rpx calc(48rpx + env(safe-area-inset-bottom));
+  overflow: hidden;
   box-sizing: border-box;
   color: var(--mk-text-inverse);
 }
 
 .result--success {
-  background-color: var(--mk-status-ready);
+  background-color: var(--mk-success);
+  color: var(--mk-text-inverse);
 }
 
 .result--fail {
-  background-color: var(--mk-status-pending);
+  background-color: var(--mk-danger-bg);
+  color: var(--mk-ink);
+}
+
+.result::before {
+  content: '';
+  position: absolute;
+  top: -180rpx;
+  right: -200rpx;
+  width: 520rpx;
+  height: 520rpx;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+
+.result::after {
+  content: '';
+  position: absolute;
+  top: 80rpx;
+  right: -128rpx;
+  width: 340rpx;
+  height: 340rpx;
+  border: 48rpx solid rgba(255, 255, 255, 0.08);
+  border-radius: 50%;
+  pointer-events: none;
 }
 
 .result-head {
-  padding: 64rpx 0 48rpx;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-top: 16rpx;
+}
+
+.result-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.18);
+}
+
+.result--fail .result-icon {
+  background-color: rgba(255, 255, 255, 0.35);
+}
+
+.result-icon-img {
+  width: 56rpx;
+  height: 56rpx;
 }
 
 .result-title {
   display: block;
-  font-size: 64rpx;
+  margin-top: 28rpx;
+  font-size: 68rpx;
   font-weight: 700;
-  letter-spacing: 2rpx;
+  line-height: 1.2;
+  letter-spacing: -1rpx;
 }
 
 .result-message {
   display: block;
-  margin-top: 20rpx;
-  font-size: 30rpx;
+  margin-top: 16rpx;
+  font-size: 28rpx;
   line-height: 1.5;
+  opacity: 0.92;
 }
 
 .result-type {
-  display: inline-block;
-  margin-top: 20rpx;
-  padding: 4rpx 16rpx;
+  display: inline-flex;
+  align-self: flex-start;
+  margin-top: 24rpx;
+  padding: 8rpx 20rpx;
+  border: 2rpx solid currentColor;
   border-radius: var(--mk-radius-tag);
-  border: 1rpx solid var(--mk-text-inverse);
-  font-size: 24rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+  line-height: 1.4;
 }
 
 .result-body {
-  padding: var(--mk-space-card);
+  position: relative;
+  z-index: 1;
+  margin-top: 44rpx;
+  padding: 32rpx;
   border-radius: var(--mk-radius-card);
   background-color: var(--mk-card);
-  color: var(--mk-text);
+  color: var(--mk-ink);
 }
 
 .result-row {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
+  gap: 24rpx;
   padding: 12rpx 0;
 }
 
+.result-row:first-child {
+  padding-top: 0;
+}
+
+.result-row:last-child {
+  padding-bottom: 0;
+}
+
 .result-label {
-  color: var(--mk-text-secondary);
+  flex-shrink: 0;
+  color: var(--mk-muted);
   font-size: 26rpx;
+  line-height: 1.5;
 }
 
 .result-value {
-  max-width: 420rpx;
-  color: var(--mk-text);
-  font-size: 28rpx;
+  color: var(--mk-ink);
+  font-size: 26rpx;
+  font-weight: 500;
+  line-height: 1.5;
   text-align: right;
+  overflow-wrap: anywhere;
 }
 
 .result-actions {
+  position: relative;
+  z-index: 1;
   margin-top: auto;
-  padding-top: 48rpx;
+  padding-top: 56rpx;
 }
 
 .result-btn {
@@ -78,20 +155,25 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  min-height: var(--mk-button-height);
+  height: 92rpx;
   border-radius: var(--mk-radius-button);
   background-color: var(--mk-card);
-  color: var(--mk-text);
+  box-sizing: border-box;
+  color: var(--mk-ink);
   font-size: 32rpx;
   font-weight: 600;
 }
 
 .result-btn + .result-btn {
-  margin-top: var(--mk-space-card);
+  margin-top: var(--mk-space-gap);
 }
 
 .result-btn--ghost {
-  border: 1rpx solid var(--mk-text-inverse);
+  border: 2rpx solid currentColor;
   background-color: transparent;
-  color: var(--mk-text-inverse);
+  color: inherit;
+}
+
+.result-btn:active {
+  opacity: 0.86;
 }

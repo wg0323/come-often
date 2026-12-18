@@ -1,41 +1,99 @@
+/* 菜品售罄：分类白卡折叠头（灰字 + 箭头），菜品行小号药丸操作：售罄为白底描边、开售为橙色主按钮 */
 .category + .category {
-  margin-top: var(--mk-space-card);
+  margin-top: var(--mk-space-gap);
 }
 
 .category-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: var(--mk-touch-min);
+  gap: 24rpx;
+  min-height: 64rpx;
+  padding-bottom: 4rpx;
 }
 
 .category-name {
-  color: var(--mk-text);
-  font-size: 30rpx;
-  font-weight: 600;
+  color: var(--mk-ink);
+  font-size: 32rpx;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.category-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  flex: none;
+}
+
+.category-toggle-text {
+  color: var(--mk-muted);
+  font-size: 22rpx;
+  line-height: 1.4;
+}
+
+.category-chevron {
+  width: 28rpx;
+  height: 28rpx;
+  transition: transform 0.2s;
+}
+
+.category-chevron--open {
+  transform: rotate(180deg);
 }
 
 .dish-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--mk-space-gap) 0;
-  border-top: 1rpx solid var(--mk-divider);
+  gap: 24rpx;
+  padding: 24rpx 0;
+  border-top: 2rpx solid var(--mk-line-soft);
+}
+
+.dish-row:last-child {
+  padding-bottom: 0;
 }
 
 .dish-main {
   display: flex;
   flex: 1;
   flex-direction: column;
+  min-width: 0;
 }
 
 .dish-name {
-  color: var(--mk-text);
+  color: var(--mk-ink);
   font-size: 28rpx;
+  font-weight: 500;
+  line-height: 1.4;
 }
 
+.dish-main .muted {
+  margin-top: 6rpx;
+  color: var(--mk-muted);
+  font-size: 22rpx;
+  line-height: 1.4;
+}
+
+/* 小号药丸按钮：JS 仍按原语义给 btn--danger（售罄）/ btn--ghost（开售），视觉在样式层对调 */
 .dish-action {
-  width: 160rpx;
-  min-height: var(--mk-touch-min);
-  font-size: 26rpx;
+  flex: none;
+  width: auto;
+  height: 64rpx;
+  min-height: 64rpx;
+  padding: 0 28rpx;
+  font-size: 24rpx;
+}
+
+.dish-action.btn--danger {
+  border: 2rpx solid var(--mk-line-2);
+  background-color: var(--mk-card);
+  color: var(--mk-ink);
+}
+
+.dish-action.btn--ghost {
+  border: 2rpx solid var(--mk-orange);
+  background-color: var(--mk-orange);
+  color: var(--mk-text-inverse);
 }

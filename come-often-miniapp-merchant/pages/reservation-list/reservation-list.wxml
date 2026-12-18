@@ -1,6 +1,6 @@
 <scroll-view class="page-scroll" scroll-y enhanced="{{true}}" show-scrollbar="{{false}}" refresher-enabled="{{true}}" refresher-triggered="{{refresherTriggered}}" bindrefresherrefresh="onRefresherRefresh" bindscrolltolower="onReachBottom">
 <view class="page">
-  <view class="tabs">
+  <view class="tabs tabs--tight">
     <view
       wx:for="{{tabs}}"
       wx:key="status"
@@ -14,23 +14,24 @@
 
   <view class="filters">
     <picker mode="date" value="{{date}}" bindchange="onDateChange">
-      <view class="filter">{{date || '全部日期'}}</view>
+      <view class="filter">
+        <image class="filter-icon" src="/static/icons/calendar-muted.png" mode="aspectFit" />
+        <text>{{date || '全部日期'}}</text>
+      </view>
     </picker>
-    <view wx:if="{{date}}" class="filter" bindtap="onClearDate">清除</view>
+    <view wx:if="{{date}}" class="filter filter--outline" bindtap="onClearDate">清除</view>
   </view>
 
   <view wx:for="{{reservations}}" wx:key="key" class="card">
-    <view class="row">
+    <view class="row reserve-head">
       <text class="reserve-name">{{item.contactName}}</text>
-      <text class="tag {{item.status === 'PENDING' ? 'tag--pending' : (item.status === 'CONFIRMED' ? 'tag--ready' : 'tag--done')}}">
-        {{item.statusText}}
-      </text>
+      <text class="tag {{item.status === 'PENDING' ? 'tag--pending' : (item.status === 'CONFIRMED' ? 'tag--ready' : 'tag--done')}}">{{item.statusText}}</text>
     </view>
-    <view class="row">
-      <text class="value">{{item.timeText}}</text>
-      <text class="value">{{item.tableTypeText}} · {{item.peopleText}}</text>
+    <view class="row reserve-when">
+      <text class="value reserve-time">{{item.timeText}}</text>
+      <text class="value reserve-sub">{{item.tableTypeText}} · {{item.peopleText}}</text>
     </view>
-    <view class="row">
+    <view class="row reserve-meta">
       <text class="label">{{item.contactPhone}}</text>
       <text class="label">{{item.reserveNo}}</text>
     </view>

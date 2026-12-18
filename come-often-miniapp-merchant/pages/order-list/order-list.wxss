@@ -1,26 +1,41 @@
+/* 订单看板：下划线 Tab + 渐变新单提示条 + 白卡订单（取餐码大数字、状态胶囊、橙色接单药丸） */
 .notice {
-  margin-bottom: var(--mk-space-card);
-  padding: 16rpx var(--mk-space-card);
-  border-radius: var(--mk-radius-card);
-  background-color: var(--mk-status-pending);
-  color: var(--mk-text-inverse);
-  font-size: 26rpx;
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  margin-bottom: var(--mk-space-stack);
+  padding: 18rpx 24rpx;
+  border-radius: var(--mk-radius-sm);
+  background: var(--mk-gradient-h);
+  color: var(--mk-ink);
+  font-size: 24rpx;
+  font-weight: 600;
+  line-height: 1.4;
 }
 
-.order-card {
-  margin-bottom: var(--mk-space-card);
+.notice-icon {
+  flex: none;
+  width: 30rpx;
+  height: 30rpx;
+}
+
+.order-card + .order-card {
+  margin-top: var(--mk-space-gap);
 }
 
 .order-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16rpx;
 }
 
 .pickup-code {
-  color: var(--mk-text);
+  color: var(--mk-ink);
   font-size: 48rpx;
   font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.4rpx;
   font-variant-numeric: tabular-nums;
 }
 
@@ -28,28 +43,42 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: var(--mk-space-gap);
+  gap: 16rpx;
+  margin-top: 20rpx;
+}
+
+.order-meta .muted {
+  color: var(--mk-muted);
+  font-size: 24rpx;
+}
+
+.order-meta .value {
+  flex: none;
+  color: var(--mk-ink);
+  font-size: 30rpx;
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 .order-items {
   display: block;
-  margin-top: var(--mk-space-gap);
-  color: var(--mk-text);
+  margin-top: 16rpx;
+  color: var(--mk-ink-soft);
   font-size: 26rpx;
+  line-height: 1.5;
 }
 
 .order-remark {
   display: block;
   margin-top: 8rpx;
-  color: var(--mk-text-secondary);
-  font-size: 26rpx;
+  color: var(--mk-muted);
+  font-size: 24rpx;
+  line-height: 1.5;
 }
 
 .order-action {
-  margin-top: var(--mk-space-card);
-}
-
-.list-end {
-  margin-top: var(--mk-space-card);
-  text-align: center;
+  height: 80rpx;
+  min-height: 80rpx;
+  margin-top: 24rpx;
+  font-size: 26rpx;
 }

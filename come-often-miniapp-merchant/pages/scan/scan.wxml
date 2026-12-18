@@ -3,7 +3,8 @@
   <view class="scan-tip">券码 / 预约签到码 / 取餐码统一扫，系统自动判断并核销</view>
 
   <view class="scan-button" bindtap="onTapScan">
-    <text class="scan-icon">扫码</text>
+    <image class="scan-icon" src="/static/icons/scan-ink.png" mode="aspectFit" />
+    <text class="scan-label">扫码</text>
     <text class="scan-text">扫一扫</text>
   </view>
 

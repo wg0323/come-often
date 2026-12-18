@@ -2,6 +2,6 @@
   "navigationBarTitleText": "核销结果",
   "enablePullDownRefresh": false,
   "disableScroll": true,
-  "navigationBarBackgroundColor": "#f2f3f5",
+  "navigationBarBackgroundColor": "#f4f5f8",
   "navigationBarTextStyle": "black"
 }

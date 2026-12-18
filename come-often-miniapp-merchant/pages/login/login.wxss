@@ -1,42 +1,107 @@
+/* 员工登录：渐变 Logo 品牌区 + 白卡表单 + 浅灰圆角输入框 + 橙色药丸提交 */
 .login-page {
   min-height: 100vh;
-  padding: var(--mk-space-page);
+  padding: 56rpx 40rpx 48rpx;
   box-sizing: border-box;
-  background-color: var(--mk-bg);
+  background-color: var(--mk-paper);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+}
+
+.brand-logo {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 92rpx;
+  height: 92rpx;
+  border-radius: 28rpx;
+  background: var(--mk-gradient);
+  box-shadow: 0 20rpx 40rpx -24rpx rgba(248, 89, 0, 0.6);
+}
+
+.brand-logo-icon {
+  width: 48rpx;
+  height: 48rpx;
 }
 
 .login-title {
-  margin-top: 80rpx;
-  color: var(--mk-text);
-  font-size: 44rpx;
-  font-weight: 600;
+  color: var(--mk-ink);
+  font-size: 48rpx;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.6rpx;
 }
 
 .login-subtitle {
-  margin-top: 12rpx;
-  color: var(--mk-text-secondary);
-  font-size: 26rpx;
+  display: block;
+  margin-top: 24rpx;
+  color: var(--mk-muted);
+  font-size: 24rpx;
+  line-height: 1.6;
 }
 
 .form-card {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
   margin-top: 48rpx;
-  padding: var(--mk-space-card);
-  border-radius: var(--mk-radius-card);
+  padding: 32rpx;
+  border-radius: 40rpx;
+  background-color: var(--mk-card);
+  box-shadow: var(--mk-shadow-card);
+}
+
+.form-field {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  height: 96rpx;
+  padding: 0 28rpx;
+  border: 3rpx solid transparent;
+  border-radius: var(--mk-radius-sm);
+  background-color: var(--mk-paper);
+  box-sizing: border-box;
+}
+
+.form-field:focus-within {
+  border-color: var(--mk-orange);
   background-color: var(--mk-card);
 }
 
+.field-icon {
+  flex: none;
+  width: 36rpx;
+  height: 36rpx;
+}
+
 .form-input {
-  min-height: var(--mk-touch-min);
-  padding: 0 16rpx;
-  border-bottom: 1rpx solid var(--mk-divider);
-  color: var(--mk-text);
-  font-size: 30rpx;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: none;
+  outline: none;
+  background-color: transparent;
+  color: var(--mk-ink);
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.form-placeholder {
+  color: var(--mk-faint);
+  font-weight: 400;
 }
 
 .error-text {
-  margin-top: 20rpx;
-  color: var(--mk-status-pending);
-  font-size: 26rpx;
+  margin-top: 4rpx;
+  color: var(--mk-danger);
+  font-size: 24rpx;
+  line-height: 1.5;
 }
 
 .submit {
@@ -44,20 +109,30 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: var(--mk-button-height);
-  margin-top: 32rpx;
+  height: 92rpx;
+  margin-top: 8rpx;
   padding: 0;
-  box-sizing: border-box;
-  background-color: var(--mk-text);
-  color: var(--mk-card);
+  border: none;
+  border-radius: var(--mk-radius-button);
+  background-color: var(--mk-orange);
+  color: var(--mk-text-inverse);
   font-size: 30rpx;
+  font-weight: 600;
   line-height: 1;
-  text-align: center;
+}
+
+.submit::after {
+  border: none;
+}
+
+.submit:active {
+  opacity: 0.86;
 }
 
 .hint {
-  margin-top: 32rpx;
-  color: var(--mk-text-secondary);
-  font-size: 24rpx;
+  margin-top: 36rpx;
+  color: var(--mk-muted);
+  font-size: 22rpx;
+  line-height: 1.6;
   text-align: center;
 }

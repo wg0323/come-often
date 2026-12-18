@@ -24,6 +24,12 @@ Page({
       details: this.buildDetails(result),
       resultClass: success ? 'result--success' : 'result--fail',
     });
+    // 仅视觉：让原生导航栏与整屏结果色块同色，成功白字、失败墨字
+    wx.setNavigationBarColor({
+      frontColor: success ? '#ffffff' : '#000000',
+      backgroundColor: success ? '#187a50' : '#ed714d',
+      animation: { duration: 0, timingFunc: 'linear' },
+    });
     if (success) {
       wx.vibrateShort({ type: 'medium' });
     } else {

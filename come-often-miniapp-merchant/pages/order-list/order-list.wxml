@@ -12,7 +12,10 @@
     </view>
   </view>
 
-  <view wx:if="{{newOrderHint}}" class="notice">{{newOrderHint}}</view>
+  <view wx:if="{{newOrderHint}}" class="notice">
+    <image class="notice-icon" src="/static/icons/bell-ink.png" mode="aspectFit" />
+    <text>{{newOrderHint}}</text>
+  </view>
 
   <view
     wx:for="{{orders}}"

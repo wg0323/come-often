@@ -1,54 +1,88 @@
+/* 订单详情：渐变核销码头卡 + 白卡信息 / 菜品明细 / 状态日志 + 底部主次药丸操作 */
 .code-card {
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-bottom: var(--mk-space-card);
+  gap: 12rpx;
+  padding: 40rpx 32rpx;
+  border-radius: 36rpx;
+  background: var(--mk-gradient);
+  box-shadow: 0 24rpx 48rpx -28rpx rgba(248, 89, 0, 0.55);
+  color: var(--mk-ink);
 }
 
 .code-label {
-  color: var(--mk-text-secondary);
-  font-size: 26rpx;
+  color: rgba(16, 24, 40, 0.75);
+  font-size: 24rpx;
+  font-weight: 500;
+  line-height: 1.4;
 }
 
 .code-value {
-  margin: 12rpx 0;
-  color: var(--mk-text);
-  font-size: 72rpx;
+  color: var(--mk-ink);
+  font-size: 76rpx;
   font-weight: 700;
+  line-height: 1.1;
   letter-spacing: 4rpx;
   font-variant-numeric: tabular-nums;
 }
 
+.code-card .tag {
+  margin-top: 8rpx;
+  background-color: rgba(255, 255, 255, 0.58);
+  color: var(--mk-ink);
+}
+
 .section-title {
-  margin-bottom: var(--mk-space-gap);
-  color: var(--mk-text);
-  font-size: 28rpx;
-  font-weight: 600;
+  display: block;
+  margin-bottom: 16rpx;
+  color: var(--mk-ink);
+  font-size: 30rpx;
+  font-weight: 700;
+  line-height: 1.3;
 }
 
 .remark {
   max-width: 460rpx;
-  text-align: right;
 }
 
 .item-row {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  padding: 12rpx 0;
+  gap: 24rpx;
+  padding: 14rpx 0;
 }
 
 .item-main {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .item-name {
-  color: var(--mk-text);
-  font-size: 28rpx;
+  color: var(--mk-ink);
+  font-size: 26rpx;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.item-main .muted {
+  margin-top: 4rpx;
+  color: var(--mk-muted);
+  font-size: 22rpx;
+  line-height: 1.4;
+}
+
+.item-row .value {
+  flex: none;
+  font-size: 26rpx;
+  font-weight: 600;
 }
 
 .strong {
+  color: var(--mk-ink);
+  font-size: 30rpx;
   font-weight: 700;
 }
 
@@ -56,14 +90,30 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10rpx 0;
+  gap: 16rpx;
+  padding: 12rpx 0;
+}
+
+.log-row:first-of-type {
+  padding-top: 0;
+}
+
+.log-row:last-child {
+  padding-bottom: 0;
 }
 
 .log-status {
-  color: var(--mk-text);
+  color: var(--mk-ink);
   font-size: 26rpx;
+  line-height: 1.5;
+}
+
+.log-row .muted {
+  color: var(--mk-faint);
+  font-size: 22rpx;
+  font-variant-numeric: tabular-nums;
 }
 
 .actions {
-  margin-top: var(--mk-space-card);
+  margin-top: var(--mk-space-stack);
 }

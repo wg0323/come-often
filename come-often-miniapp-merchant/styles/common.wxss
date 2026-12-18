@@ -1,159 +1,244 @@
-/* 商家端公共样式：只放多页复用的容器、卡片、按钮与状态标签。
- * 颜色全部取自 tokens.wxss，页面内不写死色值。
+/* 商家端公共样式：页面容器、卡片、行信息、下划线 Tab、药丸按钮、状态标签与空态。
+ * 颜色全部取自 tokens.wxss，页面内不写死品牌色值。
  */
 .page {
   min-height: 100vh;
   padding: var(--mk-space-page);
   box-sizing: border-box;
-  background-color: var(--mk-bg);
+  background-color: var(--mk-paper);
 }
 
 .page-title {
   display: block;
-  margin-bottom: var(--mk-space-card);
-  color: var(--mk-text);
-  font-size: 36rpx;
-  font-weight: 600;
+  margin: 4rpx 4rpx var(--mk-space-stack);
+  color: var(--mk-ink);
+  font-size: 44rpx;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.6rpx;
 }
 
+/* 白卡：无描边、大圆角、极轻投影 */
 .card {
   padding: var(--mk-space-card);
-  border: 1rpx solid var(--mk-divider);
+  border: none;
   border-radius: var(--mk-radius-card);
   background-color: var(--mk-card);
+  box-shadow: var(--mk-shadow-card);
   box-sizing: border-box;
 }
 
 .card + .card {
-  margin-top: var(--mk-space-card);
+  margin-top: var(--mk-space-stack);
 }
 
 .row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
+  gap: 24rpx;
+  padding: 10rpx 0;
 }
 
-.row + .row {
-  margin-top: var(--mk-space-gap);
+.row:first-child {
+  padding-top: 0;
+}
+
+.row:last-child {
+  padding-bottom: 0;
 }
 
 .label {
-  color: var(--mk-text-secondary);
+  flex-shrink: 0;
+  color: var(--mk-muted);
   font-size: 26rpx;
+  line-height: 1.5;
 }
 
 .value {
-  color: var(--mk-text);
-  font-size: 28rpx;
+  color: var(--mk-ink);
+  font-size: 26rpx;
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: right;
+  overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
 }
 
 .muted {
-  color: var(--mk-text-secondary);
+  color: var(--mk-muted);
   font-size: 24rpx;
+  line-height: 1.5;
 }
 
 .divider {
-  height: 1rpx;
-  margin: var(--mk-space-card) 0;
-  background-color: var(--mk-divider);
+  height: 2rpx;
+  margin: 16rpx 0;
+  background-color: var(--mk-line);
 }
 
+/* 下划线式 Tab：选中黑字加粗 + 底部黑条 */
 .tabs {
   display: flex;
-  margin-bottom: var(--mk-space-card);
-  padding: 6rpx;
-  border-radius: var(--mk-radius-card);
-  background-color: var(--mk-card);
+  gap: 44rpx;
+  margin-bottom: var(--mk-space-stack);
+  padding: 4rpx 4rpx 0;
+  overflow-x: auto;
+  border-bottom: 2rpx solid var(--mk-disabled-bg);
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tabs--tight {
+  gap: 30rpx;
 }
 
 .tab {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--mk-touch-min);
-  border-radius: var(--mk-radius-button);
-  color: var(--mk-text-secondary);
+  position: relative;
+  flex-shrink: 0;
+  padding: 8rpx 0 20rpx;
+  color: var(--mk-faint);
+  font-size: 28rpx;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.tabs--tight .tab {
   font-size: 26rpx;
 }
 
 .tab--active {
-  background-color: var(--mk-text);
-  color: var(--mk-text-inverse);
-  font-weight: 600;
+  color: var(--mk-ink);
+  font-weight: 700;
 }
 
+.tab--active::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -2rpx;
+  left: 0;
+  height: 6rpx;
+  border-radius: 6rpx 6rpx 0 0;
+  background-color: var(--mk-ink);
+}
+
+/* 药丸按钮：主操作实心橙，次操作白底描边或浅灰 */
 .btn {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
   min-height: var(--mk-button-height);
+  height: var(--mk-button-height);
+  padding: 0 36rpx;
+  border: none;
   border-radius: var(--mk-radius-button);
   box-sizing: border-box;
   font-size: 30rpx;
+  font-weight: 600;
   line-height: 1;
+  white-space: nowrap;
 }
 
 .btn--primary {
-  background-color: var(--mk-text);
+  background-color: var(--mk-orange);
   color: var(--mk-text-inverse);
 }
 
 .btn--ghost {
-  border: 1rpx solid var(--mk-divider);
+  border: 2rpx solid var(--mk-line-2);
   background-color: var(--mk-card);
-  color: var(--mk-text);
+  color: var(--mk-ink);
+}
+
+.btn--soft {
+  background-color: var(--mk-paper);
+  color: var(--mk-ink);
 }
 
 .btn--danger {
-  border: 1rpx solid var(--mk-status-pending);
+  border: 2rpx solid var(--mk-danger-border);
   background-color: var(--mk-card);
-  color: var(--mk-status-pending);
+  color: var(--mk-danger);
 }
 
 .btn--disabled {
-  background-color: var(--mk-divider);
-  color: var(--mk-text-secondary);
+  background-color: var(--mk-disabled-bg);
+  color: var(--mk-faint);
+}
+
+.btn--sm {
+  width: auto;
+  min-height: 64rpx;
+  height: 64rpx;
+  padding: 0 28rpx;
+  font-size: 24rpx;
+}
+
+.btn:active {
+  opacity: 0.86;
 }
 
 .btn + .btn {
   margin-top: var(--mk-space-gap);
 }
 
+/* 状态胶囊：浅底深字，四态色只表状态 */
 .tag {
-  display: inline-block;
-  padding: 4rpx 12rpx;
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 6rpx 20rpx;
+  border: none;
   border-radius: var(--mk-radius-tag);
-  font-size: 24rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+  line-height: 32rpx;
+  white-space: nowrap;
 }
 
 .tag--pending {
-  color: var(--mk-status-pending);
-  border: 1rpx solid var(--mk-status-pending);
+  background-color: var(--mk-tint);
+  color: var(--mk-orange-ink);
 }
 
 .tag--cooking {
-  color: var(--mk-status-cooking);
-  border: 1rpx solid var(--mk-status-cooking);
+  background-color: var(--mk-warning-soft);
+  color: var(--mk-warning);
 }
 
 .tag--ready {
-  color: var(--mk-status-ready);
-  border: 1rpx solid var(--mk-status-ready);
+  background-color: var(--mk-success-soft);
+  color: var(--mk-success);
 }
 
 .tag--done {
-  color: var(--mk-status-done);
-  border: 1rpx solid var(--mk-status-done);
+  background-color: var(--mk-done-soft);
+  color: var(--mk-done);
+}
+
+.tag--xs {
+  padding: 4rpx 16rpx;
+  font-size: 20rpx;
+  line-height: 28rpx;
 }
 
 .empty {
   margin-top: 48rpx;
-  color: var(--mk-text-secondary);
+  color: var(--mk-muted);
   font-size: 26rpx;
+  text-align: center;
+}
+
+.list-end {
+  padding-top: 4rpx;
+  color: var(--mk-faint);
+  font-size: 22rpx;
+  line-height: 1.5;
   text-align: center;
 }
 

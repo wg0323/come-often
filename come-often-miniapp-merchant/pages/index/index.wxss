@@ -1,11 +1,45 @@
+/* 工作台：渐变身份卡 + 白卡三态统计 + 浅橙底图标宫格 */
 .header-card {
+  position: relative;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  margin-bottom: var(--mk-space-card);
+  margin-bottom: var(--mk-space-stack);
+  padding: 36rpx;
+  overflow: hidden;
+  border-radius: 36rpx;
+  background: var(--mk-gradient);
+  box-shadow: 0 24rpx 48rpx -28rpx rgba(248, 89, 0, 0.55);
+  color: var(--mk-ink);
+}
+
+.header-card::before {
+  content: '';
+  position: absolute;
+  right: 24rpx;
+  bottom: -116rpx;
+  width: 224rpx;
+  height: 224rpx;
+  border: 36rpx solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.header-card::after {
+  content: '';
+  position: absolute;
+  top: -88rpx;
+  right: -72rpx;
+  width: 304rpx;
+  height: 304rpx;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.22);
+  pointer-events: none;
 }
 
 .header-main {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -13,102 +47,109 @@
 
 .employee {
   display: block;
-  color: var(--mk-text);
-  font-size: 34rpx;
+  color: var(--mk-ink);
+  font-size: 52rpx;
   font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.6rpx;
+}
+
+.store-row {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  margin-top: 16rpx;
+}
+
+.store-icon {
+  flex: none;
+  width: 28rpx;
+  height: 28rpx;
+  opacity: 0.78;
 }
 
 .store {
   display: block;
-  margin-top: 6rpx;
-  color: var(--mk-text-secondary);
+  color: rgba(16, 24, 40, 0.78);
   font-size: 24rpx;
+  font-weight: 500;
+  line-height: 1.4;
 }
 
-.role-tag {
-  flex-shrink: 0;
-  margin-left: var(--mk-space-gap);
-  padding: 6rpx 14rpx;
-  border: 1rpx solid var(--mk-divider);
-  border-radius: var(--mk-radius-tag);
-  color: var(--mk-text-secondary);
-  font-size: 22rpx;
-}
-
+/* 三态数字：白卡 + 状态色圆点，数字保持墨色 */
 .stats {
   display: flex;
-  gap: var(--mk-space-card);
+  gap: var(--mk-space-gap);
 }
 
 .stat-card {
-  position: relative;
   display: flex;
   flex: 1;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--mk-touch-min);
-  padding: var(--mk-space-card) 0;
-  overflow: hidden;
-  border: 1rpx solid var(--mk-divider);
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  min-width: 0;
+  min-height: 120rpx;
+  padding: 24rpx 26rpx;
+  border: none;
   border-radius: var(--mk-radius-card);
   background-color: var(--mk-card);
-}
-
-.stat-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  height: 4rpx;
-  background-color: var(--mk-status-done);
-}
-
-.stat-card--pending::before {
-  background-color: var(--mk-status-pending);
-}
-
-.stat-card--cooking::before {
-  background-color: var(--mk-status-cooking);
-}
-
-.stat-card--ready::before {
-  background-color: var(--mk-status-ready);
+  box-shadow: var(--mk-shadow-card);
+  box-sizing: border-box;
+  transition: background-color 0.15s;
 }
 
 .stat-card:active {
   background-color: var(--mk-press);
 }
 
+.stat-label {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  color: var(--mk-muted);
+  font-size: 22rpx;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.stat-label::before {
+  content: '';
+  flex: none;
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background-color: var(--mk-done);
+}
+
+.stat-card--pending .stat-label::before {
+  background-color: var(--mk-orange);
+}
+
+.stat-card--cooking .stat-label::before {
+  background-color: var(--mk-warning);
+}
+
+.stat-card--ready .stat-label::before {
+  background-color: var(--mk-success);
+}
+
 .stat-count {
-  font-size: 48rpx;
+  display: block;
+  margin-top: 12rpx;
+  color: var(--mk-ink);
+  font-size: 56rpx;
   font-weight: 700;
+  line-height: 1;
+  letter-spacing: -1rpx;
   font-variant-numeric: tabular-nums;
 }
 
-.stat-count--pending {
-  color: var(--mk-status-pending);
-}
-
-.stat-count--cooking {
-  color: var(--mk-status-cooking);
-}
-
-.stat-count--ready {
-  color: var(--mk-status-ready);
-}
-
-.stat-label {
-  margin-top: 8rpx;
-  color: var(--mk-text-secondary);
-  font-size: 24rpx;
-}
-
+/* 今日预约 / 今日营收 */
 .today-card {
   display: flex;
   align-items: stretch;
-  margin-top: var(--mk-space-card);
+  margin-top: var(--mk-space-stack);
+  padding: 28rpx 32rpx;
 }
 
 .today-item {
@@ -116,54 +157,82 @@
   flex: 1;
   flex-direction: column;
   align-items: center;
+  gap: 8rpx;
 }
 
 .today-split {
-  width: 1rpx;
+  width: 2rpx;
   margin: 4rpx 0;
-  background-color: var(--mk-divider);
+  background-color: var(--mk-line);
 }
 
 .today-value {
-  color: var(--mk-text);
-  font-size: 40rpx;
+  color: var(--mk-ink);
+  font-size: 44rpx;
   font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.6rpx;
   font-variant-numeric: tabular-nums;
 }
 
 .today-label {
-  margin-top: 6rpx;
-  color: var(--mk-text-secondary);
-  font-size: 24rpx;
+  color: var(--mk-muted);
+  font-size: 22rpx;
+  line-height: 1.4;
 }
 
+/* 常用操作宫格 */
 .grid-title {
-  margin: 32rpx 0 16rpx;
-  color: var(--mk-text);
-  font-size: 30rpx;
-  font-weight: 600;
+  margin: 32rpx 4rpx 0;
+  color: var(--mk-ink);
+  font-size: 34rpx;
+  font-weight: 700;
+  line-height: 1.3;
 }
 
 .grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--mk-space-card);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--mk-space-gap);
+  margin-top: var(--mk-space-stack);
 }
 
 .grid-item {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  width: calc((100% - var(--mk-space-card) * 2) / 3);
-  min-height: calc(var(--mk-touch-min) + 8rpx);
-  border: 1rpx solid var(--mk-divider);
+  gap: 16rpx;
+  padding: 24rpx 8rpx 20rpx;
   border-radius: var(--mk-radius-card);
   background-color: var(--mk-card);
+  box-shadow: var(--mk-shadow-card);
   box-sizing: border-box;
-  color: var(--mk-text);
-  font-size: 28rpx;
 }
 
 .grid-item:active {
-  background-color: var(--mk-press);
+  opacity: 0.86;
+}
+
+.grid-icon-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: var(--mk-radius-sm);
+  background-color: var(--mk-tint);
+}
+
+.grid-icon {
+  width: 40rpx;
+  height: 40rpx;
+}
+
+.grid-label {
+  display: block;
+  color: var(--mk-ink-soft);
+  font-size: 24rpx;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: center;
 }

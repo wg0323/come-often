@@ -14,15 +14,15 @@
     "pages/mine/mine"
   ],
   "window": {
-    "navigationBarBackgroundColor": "#f2f3f5",
+    "navigationBarBackgroundColor": "#f4f5f8",
     "navigationBarTextStyle": "black",
     "navigationBarTitleText": "商家工作台",
-    "backgroundColor": "#f2f3f5",
+    "backgroundColor": "#f4f5f8",
     "backgroundTextStyle": "dark"
   },
   "tabBar": {
-    "color": "#6b6b6b",
-    "selectedColor": "#1a1a1a",
+    "color": "#98a2b3",
+    "selectedColor": "#f85900",
     "backgroundColor": "#ffffff",
     "borderStyle": "white",
     "list": [

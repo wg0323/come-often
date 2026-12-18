@@ -1,42 +1,114 @@
+/* 预约管理：五态下划线 Tab + 白色药丸日期筛选 + 白卡预约（确认 / 拒绝并排药丸，签到通栏） */
 .filters {
   display: flex;
-  margin-bottom: var(--mk-space-card);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mk-space-gap);
+  margin-bottom: var(--mk-space-stack);
 }
 
 .filter {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-height: var(--mk-touch-min);
-  padding: 0 var(--mk-space-card);
-  border-radius: var(--mk-radius-card);
+  gap: 12rpx;
+  height: 72rpx;
+  padding: 0 24rpx;
+  border: 2rpx solid transparent;
+  border-radius: var(--mk-radius-tag);
   background-color: var(--mk-card);
-  color: var(--mk-text);
-  font-size: 26rpx;
-}
-
-.reserve-name {
-  color: var(--mk-text);
-  font-size: 30rpx;
+  box-shadow: var(--mk-shadow-card);
+  box-sizing: border-box;
+  color: var(--mk-ink);
+  font-size: 24rpx;
   font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
 }
 
-.reserve-remark {
-  display: block;
-  margin-top: var(--mk-space-gap);
-  color: var(--mk-text-secondary);
-  font-size: 26rpx;
+.filter--outline {
+  border-color: var(--mk-line-2);
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--mk-ink-2);
+  font-weight: 500;
 }
 
-.actions {
-  margin-top: var(--mk-space-card);
-}
-
-.list-end {
-  margin-top: var(--mk-space-card);
-  text-align: center;
+.filter-icon {
+  flex: none;
+  width: 30rpx;
+  height: 30rpx;
 }
 
 .card + .card {
   margin-top: var(--mk-space-gap);
+}
+
+.reserve-head {
+  align-items: center;
+  padding: 0;
+}
+
+.reserve-name {
+  color: var(--mk-ink);
+  font-size: 32rpx;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.reserve-when {
+  align-items: center;
+  margin-top: 16rpx;
+  padding: 0;
+}
+
+.reserve-time {
+  color: var(--mk-ink);
+  font-size: 28rpx;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.reserve-sub {
+  color: var(--mk-muted);
+  font-size: 24rpx;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.reserve-meta {
+  align-items: center;
+  margin-top: 8rpx;
+  padding: 0;
+}
+
+.reserve-meta .label {
+  color: var(--mk-faint);
+  font-size: 22rpx;
+  font-weight: 400;
+}
+
+.reserve-remark {
+  display: block;
+  margin-top: 16rpx;
+  color: var(--mk-muted);
+  font-size: 24rpx;
+  line-height: 1.5;
+}
+
+.actions {
+  display: flex;
+  gap: var(--mk-space-gap);
+  margin-top: var(--mk-space-stack);
+}
+
+.actions .btn {
+  flex: 1;
+  height: 76rpx;
+  min-height: 76rpx;
+  padding: 0 20rpx;
+  font-size: 26rpx;
+}
+
+.actions .btn + .btn {
+  margin-top: 0;
 }

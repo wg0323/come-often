@@ -10,10 +10,9 @@ import { clearToken, getToken } from '../../utils/request';
 Page({
   data: {
     realName: '',
+    avatarText: '员',
     username: '',
-    roleText: '',
     storeText: '',
-    permissionCount: 0,
     loading: false,
   },
   async onShow() {
@@ -25,12 +24,12 @@ Page({
     try {
       const info = await getInfo();
       const summary = await getSummary().catch(() => null);
+      const realName = info?.realName ?? '';
       this.setData({
-        realName: info?.realName ?? '',
+        realName,
+        avatarText: (realName || '员').slice(0, 1),
         username: info?.username ?? '',
-        roleText: (info?.roles ?? []).join(' / '),
         storeText: summary?.storeName ?? '',
-        permissionCount: (info?.permissions ?? []).length,
       });
       const app = getApp();
       app.applyUserInfo(info);

@@ -1,43 +1,82 @@
+/* 扫码核销：居中大渐变扫码块 + 白色药丸返回 */
 .scan-page {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 32rpx 32rpx 56rpx;
+  box-sizing: border-box;
 }
 
 .scan-tip {
-  margin: 32rpx 0 48rpx;
-  color: var(--mk-text-secondary);
-  font-size: 28rpx;
+  margin: 0 16rpx;
+  color: var(--mk-ink-2);
+  font-size: 26rpx;
+  line-height: 1.6;
   text-align: center;
 }
 
 .scan-button {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 420rpx;
-  height: 420rpx;
-  border-radius: var(--mk-radius-card);
-  background-color: var(--mk-text);
-  color: var(--mk-text-inverse);
+  gap: 10rpx;
+  width: 432rpx;
+  height: 432rpx;
+  margin-top: 56rpx;
+  overflow: hidden;
+  border-radius: 88rpx;
+  background: var(--mk-gradient);
+  box-shadow: 0 36rpx 68rpx -32rpx rgba(248, 89, 0, 0.6);
+  color: var(--mk-ink);
+  box-sizing: border-box;
+}
+
+.scan-button::before {
+  content: '';
+  position: absolute;
+  top: 28rpx;
+  right: 28rpx;
+  bottom: 28rpx;
+  left: 28rpx;
+  border: 3rpx solid rgba(255, 255, 255, 0.45);
+  border-radius: 64rpx;
+  pointer-events: none;
 }
 
 .scan-icon {
-  font-size: 32rpx;
-  letter-spacing: 4rpx;
+  position: relative;
+  z-index: 1;
+  width: 116rpx;
+  height: 116rpx;
+}
+
+.scan-label {
+  position: relative;
+  z-index: 1;
+  color: rgba(16, 24, 40, 0.75);
+  font-size: 24rpx;
+  font-weight: 500;
+  line-height: 1.4;
 }
 
 .scan-text {
-  margin-top: 16rpx;
-  font-size: 52rpx;
+  position: relative;
+  z-index: 1;
+  color: var(--mk-ink);
+  font-size: 48rpx;
   font-weight: 700;
+  line-height: 1;
 }
 
 .scan-note {
-  margin-top: 48rpx;
-  color: var(--mk-text-secondary);
-  font-size: 24rpx;
+  margin: 48rpx 12rpx 0;
+  color: var(--mk-muted);
+  font-size: 22rpx;
+  line-height: 1.6;
   text-align: center;
 }
 
@@ -46,10 +85,17 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  min-height: var(--mk-button-height);
+  height: 92rpx;
   margin-top: 48rpx;
+  border: 2rpx solid var(--mk-line-2);
   border-radius: var(--mk-radius-button);
   background-color: var(--mk-card);
-  color: var(--mk-text);
+  box-sizing: border-box;
+  color: var(--mk-ink);
   font-size: 30rpx;
+  font-weight: 600;
+}
+
+.scan-back:active {
+  opacity: 0.86;
 }

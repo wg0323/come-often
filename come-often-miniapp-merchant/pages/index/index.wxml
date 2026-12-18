@@ -3,9 +3,11 @@
   <view class="card header-card">
     <view class="header-main">
       <text class="employee">{{employeeName}}</text>
-      <text class="store">{{storeText}}</text>
+      <view class="store-row">
+        <image class="store-icon" src="/static/icons/pin-ink.png" mode="aspectFit" />
+        <text class="store">{{storeText}}</text>
+      </view>
     </view>
-    <text class="role-tag" wx:if="{{roleText}}">{{roleText}}</text>
   </view>
 
   <view class="stats">
@@ -42,7 +44,10 @@
       data-url="{{item.url}}"
       bindtap="onTapGrid"
     >
-      {{item.label}}
+      <view class="grid-icon-wrap">
+        <image class="grid-icon" src="/static/icons/{{item.key}}.png" mode="aspectFit" />
+      </view>
+      <text class="grid-label">{{item.label}}</text>
     </view>
   </view>
   <view wx:if="{{grids.length === 0}}" class="empty">当前角色暂无可用功能，请联系管理员</view>
