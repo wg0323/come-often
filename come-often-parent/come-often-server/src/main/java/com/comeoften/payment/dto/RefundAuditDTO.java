@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Size;
 import java.io.Serializable;
 
 /**
- * 退款审核。通过则订单 REFUNDING→REFUNDED，驳回则 REFUNDING→ACCEPTED 回到制作中。
+ * 退款审核。通过则订单 REFUNDING→REFUND_PROCESSING 并提交渠道，驳回则 REFUNDING→ACCEPTED 回到制作中。
  */
 @Data
 @Schema(description = "退款审核请求")

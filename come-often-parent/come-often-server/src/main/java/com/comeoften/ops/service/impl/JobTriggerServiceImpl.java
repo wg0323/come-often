@@ -8,6 +8,7 @@ import com.comeoften.ops.job.CouponRuleJob;
 import com.comeoften.ops.job.MemberTagJob;
 import com.comeoften.ops.job.MqRetryJob;
 import com.comeoften.ops.job.OrderAutoCompleteJob;
+import com.comeoften.ops.job.PaymentCompensateJob;
 import com.comeoften.ops.job.PointsExpireJob;
 import com.comeoften.ops.job.PresaleShelfJob;
 import com.comeoften.ops.job.QueueExpireJob;
@@ -61,6 +62,8 @@ public class JobTriggerServiceImpl implements JobTriggerService {
 
     private final SensitiveWordReloadJob sensitiveWordReloadJob;
 
+    private final PaymentCompensateJob paymentCompensateJob;
+
     private final Map<String, Supplier<JobResult>> handlers = new LinkedHashMap<>();
 
     @PostConstruct
@@ -77,6 +80,7 @@ public class JobTriggerServiceImpl implements JobTriggerService {
         handlers.put(CouponRuleJob.JOB_NAME, couponRuleJob::grant);
         handlers.put(PresaleShelfJob.JOB_NAME, presaleShelfJob::refresh);
         handlers.put(SensitiveWordReloadJob.JOB_NAME, sensitiveWordReloadJob::reload);
+        handlers.put(PaymentCompensateJob.JOB_NAME, paymentCompensateJob::compensate);
     }
 
     @Override

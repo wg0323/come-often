@@ -1,10 +1,11 @@
 package com.comeoften.balance.service;
 
-import com.comeoften.common.PageResult;
 import com.comeoften.balance.dto.BalanceRechargeDTO;
 import com.comeoften.balance.vo.BalanceAccountVO;
 import com.comeoften.balance.vo.BalanceRechargeVO;
 import com.comeoften.balance.vo.BalanceRecordVO;
+import com.comeoften.common.PageResult;
+import com.comeoften.framework.integration.pay.model.PayNotifyResult;
 
 import java.math.BigDecimal;
 
@@ -19,9 +20,14 @@ public interface BalanceService {
     BalanceAccountVO account(Long memberId);
 
     /**
-     * 充值入账（当前为 Mock 渠道）：本金 + 档位赠送，两条流水。
+     * 创建充值单并预下单，返回小程序调起支付参数；支付成功回调后入账。
      */
     BalanceRechargeVO recharge(Long memberId, BalanceRechargeDTO dto);
+
+    /**
+     * 查询本人充值单状态，用于小程序轮询支付结果。
+     */
+    BalanceRechargeVO rechargeStatus(Long memberId, String rechargeNo);
 
     /**
      * 顾客端储值流水。
@@ -47,4 +53,24 @@ public interface BalanceService {
      * 整单退款把余额抵扣部分退回，幂等。
      */
     void refundForOrder(Long memberId, String orderNo, BigDecimal orderBalanceAmount);
+
+    /**
+     * 判断商户单号是否为储值充值单。
+     */
+    boolean isRechargeOrder(String rechargeNo);
+
+    /**
+     * 处理充值成功回调：校验金额、CAS 置已支付并写本金/赠送两条幂等流水。
+     */
+    void applyRechargeNotify(PayNotifyResult notify);
+
+    /**
+     * dev 仿真推进充值单支付并等待回调入账。
+     */
+    Object simulateRechargeSuccess(String rechargeNo);
+
+    /**
+     * 充值单查单/关单补偿，返回本次状态变更条数。
+     */
+    int compensatePendingRecharges();
 }

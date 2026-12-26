@@ -52,7 +52,7 @@ public interface OrderService {
                                             String status, String keyword);
 
     /**
-     * 发起支付：委托 PaymentService 走 PayGateway 预下单与回调入账，保持 CREATED→PAID 的返回契约。
+     * 发起支付：委托 PaymentService 走 PayGateway 预下单，返回小程序调起参数；入账由异步回调或查单补偿完成。
      */
     OrderVO pay(Long memberId, Long storeId, String orderNo, OrderPayDTO dto);
 

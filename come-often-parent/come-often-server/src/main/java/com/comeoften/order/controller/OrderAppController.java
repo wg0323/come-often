@@ -29,7 +29,7 @@ import jakarta.validation.Valid;
 /**
  * 顾客端订单。会员 ID 取登录态、门店 ID 由服务端覆盖，金额一律由服务端试算。
  */
-@Tag(name = "顾客端-订单", description = "确认订单、下单、模拟支付、取消与订单查询")
+@Tag(name = "顾客端-订单", description = "确认订单、下单、发起支付、取消与订单查询")
 @RestController
 @RequestMapping("/api/app/order")
 @RequiredArgsConstructor
@@ -87,7 +87,7 @@ public class OrderAppController {
     }
 
     @Operation(summary = "发起支付",
-            description = "M4：走 PayGateway 预下单，Mock 网关同步确认收款后由回调入账；含预定菜付定金，普通单付实付额")
+            description = "微信支付 V3 预下单返回 payParams，订单保持 CREATED 等异步回调入账；渠道已支付时查单确认并幂等入账；含预定菜付定金，普通单付实付额")
     @ApiResponse(responseCode = "200", description = "返回支付后的订单详情")
     @PostMapping("/{orderNo}/pay")
     public Result<OrderVO> pay(

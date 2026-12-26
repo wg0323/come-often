@@ -7,8 +7,8 @@ import { cancelOrder, getOrderDetail, getOrderQrCode, payOrder } from '../../../
 import { buildImageUrl } from '../../../utils/image';
 import { requestPayment } from '../../../utils/pay';
 
-const PAY_POLL_TIMES = 10;
-const PAY_POLL_INTERVAL_MS = 400;
+const PAY_POLL_TIMES = 20;
+const PAY_POLL_INTERVAL_MS = 500;
 
 Page({
   data: {

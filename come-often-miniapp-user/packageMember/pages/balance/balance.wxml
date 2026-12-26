@@ -16,7 +16,7 @@
   </view>
 
   <view wx:if="{{account}}" class="recharge-card">
-    <text class="card-title">充值（当前为本地 Mock 渠道）</text>
+    <text class="card-title">充值（微信支付）</text>
     <view class="tier-row">
       <view
         wx:for="{{account.giftTiers}}"

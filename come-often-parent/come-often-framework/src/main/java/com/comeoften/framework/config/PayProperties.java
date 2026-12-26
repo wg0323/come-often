@@ -50,6 +50,9 @@ public class PayProperties {
         /** 支付结果回调地址，需仿真网关可访问且端口在白名单内。 */
         private String notifyUrl;
 
+        /** 退款结果回调地址，留空时不向渠道传退款 notify_url。 */
+        private String refundNotifyUrl;
+
         /** 仿真网关控制面项目标识，仅 dev 手动推进支付使用。 */
         private String simProjectKey;
 

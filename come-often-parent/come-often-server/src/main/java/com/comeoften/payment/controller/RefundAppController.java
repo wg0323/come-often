@@ -33,7 +33,9 @@ public class RefundAppController {
 
     private final StoreService storeService;
 
-    @Operation(summary = "申请退款", description = "PAID 制作前直接退；ACCEPTED/READY 制作中进 REFUNDING 等审核")
+    @Operation(summary = "申请退款",
+            description = "PAID 制作前自动受理进入 REFUND_PROCESSING；ACCEPTED/READY 制作中进 REFUNDING 等审核；"
+                    + "渠道结果由 REFUND.* 回调或 compensation 任务确认")
     @ApiResponse(responseCode = "200", description = "返回退款单")
     @PostMapping("/{orderNo}/refund")
     public Result<RefundVO> apply(

@@ -4,9 +4,12 @@
  * @author come-often
  * @date 2026-11-10
  */
-import { getBalanceAccount, getBalanceRecords, rechargeBalance } from '../../../api/balanceApi';
+import { getBalanceAccount, getBalanceRecords, getRechargeStatus, rechargeBalance } from '../../../api/balanceApi';
+import { requestPayment } from '../../../utils/pay';
 
 const PAGE_SIZE = 20;
+const PAY_POLL_TIMES = 15;
+const PAY_POLL_INTERVAL_MS = 400;
 
 Page({
   data: {
@@ -78,6 +81,8 @@ Page({
     this.setData({ submitting: true });
     try {
       const result = await rechargeBalance(value.toFixed(2));
+      await requestPayment(result.rechargeNo, result.payParams);
+      await this.waitRechargePaid(result.rechargeNo);
       wx.showToast({
         title: result.gift > 0 ? `充值成功，赠 ¥${result.gift}` : '充值成功',
         icon: 'none',
@@ -90,6 +95,20 @@ Page({
     } finally {
       this.setData({ submitting: false });
     }
+  },
+
+  async waitRechargePaid(rechargeNo) {
+    for (let i = 0; i < PAY_POLL_TIMES; i += 1) {
+      const recharge = await getRechargeStatus(rechargeNo);
+      if (recharge?.status === 1) {
+        return;
+      }
+      if (recharge?.status === 2) {
+        throw new Error('充值单已关闭，请重新发起');
+      }
+      await new Promise((resolve) => { setTimeout(resolve, PAY_POLL_INTERVAL_MS); });
+    }
+    throw new Error('充值结果确认超时，请稍后刷新余额');
   },
 
   onReachBottom() {

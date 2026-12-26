@@ -29,6 +29,8 @@ const REFUND_TABS: StatusTab[] = [
   { label: '待审核', value: '0' },
   { label: '已退款', value: '1' },
   { label: '已拒绝', value: '2' },
+  { label: '退款处理中', value: '3' },
+  { label: '退款异常', value: '4' },
 ];
 
 const activeTab = ref('orders');
@@ -304,7 +306,7 @@ onMounted(async () => {
                   <el-button link type="primary" @click="auditRefund(row, true)">通过</el-button>
                   <el-button link type="primary" @click="auditRefund(row, false)">驳回</el-button>
                 </template>
-                <span v-else class="muted">已处理</span>
+                <span v-else class="muted">{{ row.status === 3 ? '退款处理中' : (row.status === 4 ? '退款异常' : '已处理') }}</span>
               </template>
             </el-table-column>
           </el-table>

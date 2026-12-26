@@ -47,7 +47,7 @@ public class RefundAdminController {
                 current, size, status));
     }
 
-    @Operation(summary = "审核退款", description = "通过则 REFUNDING→REFUNDED，驳回则 REFUNDING→ACCEPTED")
+    @Operation(summary = "审核退款", description = "通过则 REFUNDING→REFUND_PROCESSING 并提交渠道退款，驳回则 REFUNDING→ACCEPTED")
     @ApiResponse(responseCode = "200", description = "返回审核后的退款单")
     @RequirePerm("order:manage")
     @PostMapping("/{refundNo}/audit")

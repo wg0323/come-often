@@ -28,10 +28,14 @@ public final class OrderStatusTransition {
                 EnumSet.of(OrderStatusEnum.ACCEPTED, OrderStatusEnum.CANCELLED, OrderStatusEnum.REFUNDING));
         table.put(OrderStatusEnum.ACCEPTED, EnumSet.of(OrderStatusEnum.READY, OrderStatusEnum.REFUNDING));
         table.put(OrderStatusEnum.READY, EnumSet.of(OrderStatusEnum.COMPLETED, OrderStatusEnum.REFUNDING));
-        table.put(OrderStatusEnum.REFUNDING, EnumSet.of(OrderStatusEnum.REFUNDED, OrderStatusEnum.ACCEPTED));
+        table.put(OrderStatusEnum.REFUNDING,
+                EnumSet.of(OrderStatusEnum.REFUND_PROCESSING, OrderStatusEnum.ACCEPTED));
+        table.put(OrderStatusEnum.REFUND_PROCESSING,
+                EnumSet.of(OrderStatusEnum.REFUNDED, OrderStatusEnum.REFUND_ABNORMAL));
         table.put(OrderStatusEnum.COMPLETED, EnumSet.noneOf(OrderStatusEnum.class));
         table.put(OrderStatusEnum.CANCELLED, EnumSet.noneOf(OrderStatusEnum.class));
         table.put(OrderStatusEnum.REFUNDED, EnumSet.noneOf(OrderStatusEnum.class));
+        table.put(OrderStatusEnum.REFUND_ABNORMAL, EnumSet.noneOf(OrderStatusEnum.class));
         Map<OrderStatusEnum, Set<OrderStatusEnum>> immutable = new EnumMap<>(OrderStatusEnum.class);
         table.forEach((status, targets) ->
                 immutable.put(status, Collections.unmodifiableSet(EnumSet.copyOf(targets))));

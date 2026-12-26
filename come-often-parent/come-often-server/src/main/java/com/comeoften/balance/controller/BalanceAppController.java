@@ -14,6 +14,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -41,12 +42,21 @@ public class BalanceAppController {
     }
 
     @Operation(summary = "储值充值",
-            description = "当前为 Mock 渠道直接入账（payChannel=MOCK）；金额超出 30065 区间或小数位返回 30065，"
+            description = "创建充值单并微信支付 V3 预下单，返回 payParams；支付成功回调后入账，金额区间或小数位非法返回 30065，"
                     + "赠送额按 comeoften.balance.recharge-tiers 的最高命中档位计算")
-    @ApiResponse(responseCode = "200", description = "返回充值单号、本金、赠送与充值后余额")
+    @ApiResponse(responseCode = "200", description = "返回充值单号、本金、赠送、当前余额与调起支付参数")
     @PostMapping("/recharge")
     public Result<BalanceRechargeVO> recharge(@Valid @RequestBody BalanceRechargeDTO dto) {
         return Result.ok(balanceService.recharge(LoginUserHolder.getRequired().getUserId(), dto));
+    }
+
+    @Operation(summary = "充值单状态", description = "用于支付后轮询充值单状态；仅本人可查")
+    @ApiResponse(responseCode = "200", description = "返回充值单状态与当前余额")
+    @GetMapping("/recharge/{rechargeNo}")
+    public Result<BalanceRechargeVO> rechargeStatus(
+            @Parameter(description = "充值单号", required = true) @PathVariable String rechargeNo) {
+        return Result.ok(balanceService.rechargeStatus(
+                LoginUserHolder.getRequired().getUserId(), rechargeNo));
     }
 
     @Operation(summary = "储值流水", description = "按发生时间倒序分页")

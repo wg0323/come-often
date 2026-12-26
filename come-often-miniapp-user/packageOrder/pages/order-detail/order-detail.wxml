@@ -13,7 +13,9 @@
     <text class="code-status">{{order.statusText}}</text>
     <text wx:if="{{order.depositNote}}" class="code-note">{{order.depositNote}}</text>
     <text wx:if="{{order.status === 'REFUNDING'}}" class="code-note">退款审核中，请等待商家处理</text>
+    <text wx:if="{{order.status === 'REFUND_PROCESSING'}}" class="code-note">退款处理中，请等待支付渠道结果</text>
     <text wx:if="{{order.status === 'REFUNDED'}}" class="code-note">已退款，款项按原渠道退回</text>
+    <text wx:if="{{order.status === 'REFUND_ABNORMAL'}}" class="code-note">退款异常，请联系门店处理</text>
     <text wx:if="{{order.containsPreorder && (order.status === 'PAID' || order.status === 'ACCEPTED' || order.status === 'READY')}}" class="code-note">定金订单如需退款请联系门店处理</text>
   </view>
 

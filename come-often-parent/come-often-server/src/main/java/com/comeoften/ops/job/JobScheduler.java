@@ -108,6 +108,14 @@ public class JobScheduler {
     }
 
     /**
+     * 支付域补偿：待支付查单、退款中查单/重试、待支付充值单查单关单，默认每分钟。
+     */
+    @Scheduled(cron = "${comeoften.job.payment-compensate-cron:0 * * * * ?}")
+    public void paymentCompensate() {
+        trigger(PaymentCompensateJob.JOB_NAME);
+    }
+
+    /**
      * 敏感词库版本兜底刷新，默认每分钟；Redis 广播丢失时由它补齐。
      */
     @Scheduled(fixedDelayString = "${comeoften.content.reload-interval-ms:60000}")

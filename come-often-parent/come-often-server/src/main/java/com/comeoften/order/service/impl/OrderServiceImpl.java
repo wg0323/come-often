@@ -80,6 +80,8 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.util.StringUtils;
@@ -196,6 +198,8 @@ public class OrderServiceImpl implements OrderService {
     private final StoreTableMapper storeTableMapper;
 
     private final StoreService storeService;
+
+    private final PlatformTransactionManager transactionManager;
 
     @Value("${comeoften.order.pay-timeout-seconds:900}")
     private long payTimeoutSeconds;
@@ -549,20 +553,42 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public OrderVO pay(Long memberId, Long storeId, String orderNo, OrderPayDTO dto) {
-        // M4：模拟支付已换成 PayGateway 预下单 + 支付成功回调入账，规则只保留在 PaymentService 一份。
+        // 统一委托 PaymentService：预下单返回调起参数，入账由回调/查单补偿完成。
         return paymentService.prepay(memberId, storeId, orderNo, dto);
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public OrderVO cancel(Long memberId, Long storeId, String orderNo) {
         TradeOrder order = requireOwned(memberId, storeId, orderNo);
         OrderStatusEnum from = OrderStatusEnum.of(order.getStatus());
-        if (!doCancel(order, from, OperatorTypeEnum.MEMBER, memberId, "顾客主动取消")) {
+        if (from == OrderStatusEnum.CREATED) {
+            // 先关渠道再取消本地：避免渠道仍可支付而本地已取消；渠道已支付则按查单结果入账后禁止取消
+            boolean safeToCancel = paymentService.closeChannelForCancel(orderNo);
+            if (!safeToCancel) {
+                TradeOrder latest = requireByOrderNo(orderNo);
+                if (OrderStatusEnum.PAID.name().equals(latest.getStatus())) {
+                    return toVO(latest);
+                }
+                throw new BizException(ErrorCode.ORDER_STATUS_INVALID, "订单已支付，无法取消");
+            }
+        }
+        Boolean cancelled = tx().execute(status -> {
+            TradeOrder fresh = requireByOrderNo(orderNo);
+            OrderStatusEnum current = OrderStatusEnum.of(fresh.getStatus());
+            if (!canCancelByMember(current)) {
+                return Boolean.FALSE;
+            }
+            return doCancel(fresh, current, OperatorTypeEnum.MEMBER, memberId, "顾客主动取消");
+        });
+        if (!Boolean.TRUE.equals(cancelled)) {
             // 并发下取消已被其它路径处理（超时消息或重复点击），不能再报成功
             throw new BizException(ErrorCode.ORDER_STATUS_INVALID, "订单状态已变更，请刷新后重试");
         }
-        return toVO(order);
+        return toVO(requireByOrderNo(orderNo));
+    }
+
+    private static boolean canCancelByMember(OrderStatusEnum status) {
+        return OrderStatusTransition.canTransition(status, OrderStatusEnum.CANCELLED);
     }
 
     @Override
@@ -596,19 +622,30 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public boolean cancelOnTimeout(String orderNo, String messageId) {
         TradeOrder order = findByOrderNo(orderNo);
         if (order == null || !OrderStatusEnum.CREATED.name().equals(order.getStatus())) {
             log.info("超时取消跳过（订单不存在或已非待支付）: orderNo={}, messageId={}", orderNo, messageId);
             return false;
         }
-        boolean cancelled = doCancel(order, OrderStatusEnum.CREATED, OperatorTypeEnum.SYSTEM, null,
-                "待支付超时自动取消，messageId=" + messageId);
-        if (cancelled) {
-            log.info("订单超时已取消并回补库存: orderNo={}, messageId={}", orderNo, messageId);
+        boolean safeToCancel = paymentService.closeChannelForCancel(orderNo);
+        if (!safeToCancel) {
+            log.info("渠道订单已支付，超时取消跳过并已按查单入账: orderNo={}, messageId={}", orderNo, messageId);
+            return false;
         }
-        return cancelled;
+        Boolean cancelled = tx().execute(status -> {
+            TradeOrder fresh = findByOrderNo(orderNo);
+            if (fresh == null || !OrderStatusEnum.CREATED.name().equals(fresh.getStatus())) {
+                return Boolean.FALSE;
+            }
+            return doCancel(fresh, OrderStatusEnum.CREATED, OperatorTypeEnum.SYSTEM, null,
+                    "待支付超时自动取消，messageId=" + messageId);
+        });
+        if (Boolean.TRUE.equals(cancelled)) {
+            log.info("订单超时已取消并回补库存: orderNo={}, messageId={}", orderNo, messageId);
+            return true;
+        }
+        return false;
     }
 
     @Override
@@ -1021,6 +1058,18 @@ public class OrderServiceImpl implements OrderService {
         logRecord.setOperatorId(operatorId);
         logRecord.setRemark(remark);
         orderStatusLogMapper.insert(logRecord);
+    }
+
+    private TransactionTemplate tx() {
+        return new TransactionTemplate(transactionManager);
+    }
+
+    private TradeOrder requireByOrderNo(String orderNo) {
+        TradeOrder order = findByOrderNo(orderNo);
+        if (order == null) {
+            throw new BizException(ErrorCode.ORDER_NOT_FOUND);
+        }
+        return order;
     }
 
     private boolean doCancel(TradeOrder order, OrderStatusEnum from, OperatorTypeEnum operatorType,

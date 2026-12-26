@@ -11,7 +11,7 @@ const TABS = [
   { key: '', label: '全部' },
   { key: 'CREATED,PAID,ACCEPTED,READY', label: '进行中' },
   { key: 'COMPLETED,CANCELLED', label: '已完成' },
-  { key: 'REFUNDING,REFUNDED', label: '退款售后' },
+  { key: 'REFUNDING,REFUND_PROCESSING,REFUNDED,REFUND_ABNORMAL', label: '退款售后' },
 ];
 
 const REVIEW_TAB_KEY = 'COMPLETED,CANCELLED';

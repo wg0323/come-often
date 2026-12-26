@@ -31,7 +31,7 @@ const ORDER_ENTRIES = [
     key: 'refund',
     icon: '/static/icons/order-refund.png',
     label: '退款售后',
-    url: '/pages/order-list/order-list?tab=REFUNDING%2CREFUNDED',
+    url: '/pages/order-list/order-list?tab=REFUNDING%2CREFUND_PROCESSING%2CREFUNDED%2CREFUND_ABNORMAL',
   },
 ];
 

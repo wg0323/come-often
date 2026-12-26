@@ -109,6 +109,44 @@ class WxPayV3GatewayTest {
     }
 
     @Test
+    void should_decrypt_refund_notification() throws Exception {
+        Map<String, Object> refund = new LinkedHashMap<>();
+        refund.put("mchid", MCH_ID);
+        refund.put("out_trade_no", "CO202612260001");
+        refund.put("transaction_id", "4200000000000000000000000001");
+        refund.put("out_refund_no", "RF202612260001");
+        refund.put("refund_id", "50331722254395801145383255276419");
+        refund.put("refund_status", "SUCCESS");
+        refund.put("success_time", "2026-12-26T13:30:12+08:00");
+        refund.put("amount", Map.of("total", 6800, "refund", 6800,
+                "payer_total", 6800, "payer_refund", 6800));
+        String body = notification("REFUND.SUCCESS", "refund", refund);
+        Map<String, String> headers = signedHeaders(body);
+
+        PayNotifyResult result = gateway.parseNotify(body, headers);
+
+        assertThat(result.getEventType()).isEqualTo("REFUND.SUCCESS");
+        assertThat(result.getOutRefundNo()).isEqualTo("RF202612260001");
+        assertThat(result.getChannelRefundNo()).isEqualTo("50331722254395801145383255276419");
+        assertThat(result.getRefundStatus()).isEqualTo("SUCCESS");
+        assertThat(result.getRefundAmount()).isEqualByComparingTo("68.00");
+        assertThat(result.getSuccess()).isTrue();
+    }
+
+    @Test
+    void should_reject_notification_when_merchant_does_not_match() throws Exception {
+        Map<String, Object> transaction = transaction("CO202612260001", 6800);
+        transaction.put("mchid", "1900009999");
+        String body = notification("TRANSACTION.SUCCESS", "transaction", transaction);
+        Map<String, String> headers = signedHeaders(body);
+
+        assertThatThrownBy(() -> gateway.parseNotify(body, headers))
+                .isInstanceOf(BizException.class)
+                .extracting(e -> ((BizException) e).getErrorCode())
+                .isEqualTo(ErrorCode.PAY_NOTIFY_INVALID);
+    }
+
+    @Test
     void should_reject_tampered_body_or_wrong_serial() throws Exception {
         String body = transactionNotification("TRANSACTION.SUCCESS", "CO202612260001", 6800);
         Map<String, String> headers = signedHeaders(body);
@@ -125,6 +163,10 @@ class WxPayV3GatewayTest {
     }
 
     private String transactionNotification(String eventType, String outTradeNo, int total) throws Exception {
+        return notification(eventType, "transaction", transaction(outTradeNo, total));
+    }
+
+    private Map<String, Object> transaction(String outTradeNo, int total) {
         Map<String, Object> transaction = new LinkedHashMap<>();
         transaction.put("appid", APP_ID);
         transaction.put("mchid", MCH_ID);
@@ -133,14 +175,19 @@ class WxPayV3GatewayTest {
         transaction.put("trade_state", "SUCCESS");
         transaction.put("success_time", "2026-12-26T13:29:36+08:00");
         transaction.put("amount", Map.of("total", total, "payer_total", total, "currency", "CNY"));
-        String plaintext = MAPPER.writeValueAsString(transaction);
+        return transaction;
+    }
+
+    private String notification(String eventType, String originalType, Map<String, Object> resourceData)
+            throws Exception {
+        String plaintext = MAPPER.writeValueAsString(resourceData);
         String resourceNonce = "resourceNonce1";
-        String ciphertext = encrypt(plaintext, "transaction", resourceNonce);
+        String ciphertext = encrypt(plaintext, originalType, resourceNonce);
         Map<String, Object> resource = new LinkedHashMap<>();
-        resource.put("original_type", "transaction");
+        resource.put("original_type", originalType);
         resource.put("algorithm", "AEAD_AES_256_GCM");
         resource.put("ciphertext", ciphertext);
-        resource.put("associated_data", "transaction");
+        resource.put("associated_data", originalType);
         resource.put("nonce", resourceNonce);
         Map<String, Object> outer = new LinkedHashMap<>();
         outer.put("id", "evt-1");

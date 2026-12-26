@@ -22,4 +22,7 @@ public class RefundResult implements Serializable {
 
     @Schema(description = "渠道是否受理成功")
     private Boolean success;
+
+    @Schema(description = "渠道退款状态：PROCESSING/SUCCESS/ABNORMAL/CLOSED")
+    private String refundStatus;
 }

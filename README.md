@@ -18,7 +18,7 @@
 
 项目按 [docs/development-plan.md](docs/development-plan.md) 分阶段实施、每阶段独立验收。M0~M11 及 M12 登录体系、M13 首页改版与排队叫号已交付，M13 未完项按 [docs/milestone-m14.md](docs/milestone-m14.md) 分六个批次（B0~B4）补齐，当前 M0~M14 B4 全部完成，覆盖门店与菜品、购物车与自提订单、支付退款、优惠券、积分等级、预约订座、评价搜索、商家端、数据报表与团购储值。与开发计划的逐条差异见 [deploy/init.md](deploy/init.md)。
 
-十六份验收脚本 `deploy/verify-m1.ps1` ~ `verify-m11.ps1`、`deploy/verify-m13.ps1`、`deploy/verify-m14-b2.ps1` ~ `verify-m14-b4.ps1` 与 `deploy/verify-pay-sim.ps1`（微信支付仿真网关联调）串行执行（B4 一次 109 条断言、0 失败），单测 253 个用例全绿。
+十六份验收脚本 `deploy/verify-m1.ps1` ~ `verify-m11.ps1`、`deploy/verify-m13.ps1`、`deploy/verify-m14-b2.ps1` ~ `verify-m14-b4.ps1` 与 `deploy/verify-pay-sim.ps1`（微信支付仿真网关 + M17 支付域联调）串行执行（B4 一次 109 条断言、0 失败），单测 255 个用例全绿。
 
 ### 核心功能
 
@@ -250,7 +250,11 @@ docker compose up -d --build
 
 - 后端 dev 默认配置：`base-url=http://127.0.0.1:18080`（容器映射到宿主机 `127.0.0.1:18080`）、`mch-id=1900000001`、`app-id=wx0000000000000001`、私钥/公钥路径默认指向 `../wechatpay-v3-sim/fixtures/dev/`（仿真夹具，非真实凭据）。
 - 回调地址默认 `http://host.docker.internal:8080/api/pay/notify`：仿真网关在 Docker 容器内，必须用 `host.docker.internal` 访问宿主机后端（容器内 `127.0.0.1` 是容器自己）；该主机名与端口 8080 均在仿真网关默认白名单内。若仿真网关改回本机 jar 运行，用 `WXPAY_NOTIFY_URL=http://127.0.0.1:8080/api/pay/notify` 覆盖。
-- 小程序支付：`POST /api/app/order/{orderNo}/pay` 只做 V3 预下单并返回 `payParams`，订单保持 `CREATED`；dev 环境由 `/api/dev/pay/success` 推进仿真订单支付并等待真实加密回调入账，生产环境由小程序 `wx.requestPayment` 调起支付后轮询订单状态。
+- 小程序支付：`POST /api/app/order/{orderNo}/pay` 只做 V3 预下单并返回 `payParams`，订单保持 `CREATED`；dev 环境由 `POST /api/dev/pay/success` 推进仿真订单/充值单支付并等待真实加密回调入账，生产环境由小程序 `wx.requestPayment` 调起支付后轮询订单状态。取消/超时订单在本地取消前先调渠道关单。
+- 退款异步状态机：申请/审核通过后订单进入 `REFUND_PROCESSING`、退款单状态 3；渠道 `REFUND.SUCCESS` 回调或 `payment-compensate` 查单后落 `REFUNDED`，`ABNORMAL/CLOSED` 落 `REFUND_ABNORMAL`；余额抵扣部分仅在渠道退款成功后原路退回。
+- 储值充值：`POST /api/app/balance/recharge` 创建充值单并预下单返回 `payParams`（`payChannel=WXPAY_V3`），回调校验金额后幂等入账本金与赠送；`GET /api/app/balance/recharge/{rechargeNo}` 查询状态（0 待支付 / 1 已支付 / 2 已关闭）。旧同步 Mock 入账已移除。
+- `payment-compensate` 定时任务（`comeoften.job.payment-compensate-cron` 默认每分钟，可 `POST /api/admin/job/payment-compensate/run` 手动触发）：扫描待支付订单查单入账、退款中记录查单/重试、待支付充值单查单/关单。
+- 迁移：已有库执行 `docs/db/migration-m17-pay.sql`（`refund_record` 扩展字段 + 新建 `recharge_order`），新库 `docs/db/schema.sql` 已同步。
 - 手动推进一笔仿真订单：`curl -X POST http://127.0.0.1:18080/__sim/orders/{orderNo}/pay -H "X-Sim-Project: demo" -H "X-Sim-Token: sim_demo_token_7f3c9a2e5b1d4c60"`；查询回调尝试：`GET /__sim/callbacks?outTradeNo={orderNo}`（同样带项目头）。
 - 端到端验证脚本：`powershell -ExecutionPolicy Bypass -File .\deploy\verify-pay-sim.ps1`（需后端与仿真网关均已启动）。
 
@@ -304,7 +308,7 @@ npm run build
 | `comeoften.wx.mock-enabled` | 是否走 Mock code2session，dev 无需 AppSecret | `true` |
 | `comeoften.wx.appid` / `secret` | 真实小程序凭据，关闭 Mock 后必填 | `touristappid` / 空 |
 | `comeoften.pay.gateway` | 支付网关；dev 默认 `wxpay` 接 wechatpay-v3-sim 仿真网关，真实商户换环境变量 | `wxpay` |
-| `comeoften.pay.wxpay.*` | 仿真网关地址、AppID、商户号、证书序列号、APIv3 密钥、公私钥路径、公钥 ID、回调地址、仿真项目凭据；均可用 `WXPAY_*` / `SIM_PROJECT_*` 覆盖 | 见 `application-dev.yml`（仿真夹具） |
+| `comeoften.pay.wxpay.*` | 仿真网关地址、AppID、商户号、证书序列号、APIv3 密钥、公私钥路径、公钥 ID、支付/退款回调地址、仿真项目凭据；均可用 `WXPAY_*`（含 `WXPAY_REFUND_NOTIFY_URL`）/ `SIM_PROJECT_*` 覆盖 | 见 `application-dev.yml`（仿真夹具） |
 | `comeoften.coupon.code-secret` | 动态券码 HMAC-SHA256 密钥；`COUPON_CODE_SECRET` 覆盖，生产必须注入 | dev 内置长字符串 |
 | `comeoften.coupon.expire-remind-ahead-hours` | 券过期提醒提前量（小时）；`COUPON_EXPIRE_REMIND_AHEAD_HOURS` 覆盖 | `24` |
 | `comeoften.coupon.newcomer-template-id` / `newcomer-template-name` | 新人券模板：优先按 ID 匹配，留空按名称匹配发放中的同名模板 | 空 / `新人无门槛券` |
@@ -318,6 +322,7 @@ npm run build
 | `comeoften.job.order-auto-complete-cron` | 订单自动完成任务的 cron | `0 5 0 * * ?` |
 | `comeoften.job.coupon-expire-cron` | 券过期提醒小时级兜底的 cron | `0 0 * * * ?` |
 | `comeoften.job.presale-shelf-cron` | 预售到点自动上架 / 结束自动下架的 cron；只处理配了预售时间窗的菜品（M14 B4） | `0 * * * * ?` |
+| `comeoften.job.payment-compensate-cron` | 支付域补偿任务 cron：待支付查单、退款查单/重试、待支付充值单查单关单（M17） | `0 * * * * ?` |
 | `comeoften.coupon.expire-fallback-batch-size` | 券过期兜底的单批条数 | `200` |
 | `comeoften.notify.channel` | 通知通道：`log` 落库 + 日志；`wx-subscribe` 为订阅消息骨架（同样降级落库）；`NOTIFY_CHANNEL` 覆盖 | `log` |
 | `comeoften.notify.wx-subscribe-template-id` | 订阅消息模板 ID，只影响日志里的 `templateConfigured` | 空 |

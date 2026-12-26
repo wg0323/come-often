@@ -13,7 +13,8 @@ import org.apache.ibatis.annotations.Select;
 public interface RefundRecordMapper extends BaseMapper<RefundRecord> {
 
     String COLUMNS = "r.id, r.refund_no, r.order_id, r.payment_id, r.refund_amount, r.reason, "
-            + "r.status, r.audit_user_id, r.refund_time, r.is_deleted, r.create_time, r.update_time";
+            + "r.status, r.audit_user_id, r.refund_time, r.channel_refund_no, r.channel_status, "
+            + "r.notify_time, r.is_deleted, r.create_time, r.update_time";
 
     @Select("<script>SELECT " + COLUMNS + " FROM refund_record r "
             + "INNER JOIN trade_order o ON o.id = r.order_id "

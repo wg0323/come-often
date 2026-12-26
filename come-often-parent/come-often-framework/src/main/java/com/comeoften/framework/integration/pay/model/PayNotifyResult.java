@@ -36,4 +36,16 @@ public class PayNotifyResult implements Serializable {
 
     @Schema(description = "渠道收款时间")
     private LocalDateTime paidAt;
+
+    @Schema(description = "退款单号，仅退款结果通知返回")
+    private String outRefundNo;
+
+    @Schema(description = "渠道退款单号，仅退款结果通知返回")
+    private String channelRefundNo;
+
+    @Schema(description = "渠道退款状态：SUCCESS/ABNORMAL/CLOSED，仅退款结果通知返回")
+    private String refundStatus;
+
+    @Schema(description = "退款金额，单位元，仅退款结果通知返回")
+    private BigDecimal refundAmount;
 }

@@ -5,24 +5,32 @@ import com.comeoften.common.ErrorCode;
 import com.comeoften.framework.config.PayProperties;
 import com.comeoften.framework.integration.pay.PayChannel;
 import com.comeoften.framework.integration.pay.PayGateway;
+import com.comeoften.framework.integration.pay.model.CloseOrderOutcome;
+import com.comeoften.framework.integration.pay.model.OrderQueryResult;
 import com.comeoften.framework.integration.pay.model.PayNotifyResult;
 import com.comeoften.framework.integration.pay.model.PayOrder;
 import com.comeoften.framework.integration.pay.model.PrepayResult;
 import com.comeoften.framework.integration.pay.model.RefundOrder;
+import com.comeoften.framework.integration.pay.model.RefundQueryResult;
 import com.comeoften.framework.integration.pay.model.RefundResult;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.wechat.pay.java.core.RSAPublicKeyConfig;
+import com.wechat.pay.java.core.exception.ServiceException;
 import com.wechat.pay.java.core.http.DefaultHttpClientBuilder;
 import com.wechat.pay.java.core.http.HttpClient;
 import com.wechat.pay.java.service.payments.jsapi.JsapiService;
 import com.wechat.pay.java.service.payments.jsapi.model.Amount;
+import com.wechat.pay.java.service.payments.jsapi.model.CloseOrderRequest;
 import com.wechat.pay.java.service.payments.jsapi.model.Payer;
 import com.wechat.pay.java.service.payments.jsapi.model.PrepayRequest;
 import com.wechat.pay.java.service.payments.jsapi.model.PrepayResponse;
+import com.wechat.pay.java.service.payments.jsapi.model.QueryOrderByOutTradeNoRequest;
+import com.wechat.pay.java.service.payments.model.Transaction;
 import com.wechat.pay.java.service.refund.RefundService;
 import com.wechat.pay.java.service.refund.model.AmountReq;
 import com.wechat.pay.java.service.refund.model.CreateRequest;
+import com.wechat.pay.java.service.refund.model.QueryByOutRefundNoRequest;
 import com.wechat.pay.java.service.refund.model.Refund;
 import com.wechat.pay.java.service.refund.model.Status;
 import jakarta.annotation.PostConstruct;
@@ -53,8 +61,10 @@ import java.security.Signature;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Base64;
 import java.util.LinkedHashMap;
@@ -147,6 +157,9 @@ public class WxPayV3Gateway implements PayGateway {
                 ? order.getSubject() : "订单 " + order.getOutTradeNo(), MAX_DESCRIPTION_LENGTH));
         request.setOutTradeNo(order.getOutTradeNo());
         request.setNotifyUrl(config.getNotifyUrl());
+        if (order.getExpireTime() != null) {
+            request.setTimeExpire(formatRfc3339(order.getExpireTime()));
+        }
         Amount amount = new Amount();
         amount.setTotal(toCents(order.getPayAmount()));
         amount.setCurrency(CURRENCY_CNY);
@@ -179,6 +192,9 @@ public class WxPayV3Gateway implements PayGateway {
         if (StringUtils.hasText(order.getReason())) {
             request.setReason(truncate(order.getReason(), MAX_REFUND_REASON_LENGTH));
         }
+        if (StringUtils.hasText(config.getRefundNotifyUrl())) {
+            request.setNotifyUrl(config.getRefundNotifyUrl());
+        }
         AmountReq amount = new AmountReq();
         amount.setRefund(toCentsLong(order.getRefundAmount()));
         amount.setTotal(toCentsLong(order.getTotalAmount()));
@@ -189,6 +205,7 @@ public class WxPayV3Gateway implements PayGateway {
             RefundResult result = new RefundResult();
             result.setRefundNo(order.getRefundNo());
             result.setChannelRefundNo(refund.getRefundId());
+            result.setRefundStatus(refund.getStatus() == null ? "" : refund.getStatus().name());
             result.setSuccess(refund.getStatus() == Status.SUCCESS || refund.getStatus() == Status.PROCESSING);
             log.info("微信支付退款已受理: refundNo={}, refundId={}, status={}",
                     order.getRefundNo(), refund.getRefundId(), refund.getStatus());
@@ -240,29 +257,37 @@ public class WxPayV3Gateway implements PayGateway {
 
             PayNotifyResult result = new PayNotifyResult();
             result.setEventType(eventType);
-            if (!EVENT_PAY_SUCCESS.equals(eventType)) {
-                log.info("收到非支付成功通知，仅应答不更改业务状态: eventType={}", eventType);
+            if (EVENT_PAY_SUCCESS.equals(eventType)) {
+                requirePlainText(data, "appid", config.getAppId());
+                requirePlainText(data, "mchid", config.getMchId());
+                result.setOutTradeNo(data.path("out_trade_no").asText(null));
+                result.setTradeNo(data.path("transaction_id").asText(null));
+                JsonNode amount = data.path("amount");
+                JsonNode amountNode = amount.has("total") ? amount.get("total") : amount.get("payer_total");
+                if (amountNode == null || !amountNode.isNumber()) {
+                    throw new BizException(ErrorCode.PAY_NOTIFY_INVALID, "微信支付回调缺少金额");
+                }
+                result.setPayAmount(BigDecimal.valueOf(amountNode.asLong()).movePointLeft(2));
+                result.setChannel(PayChannel.WXPAY_V3);
+                result.setSuccess("SUCCESS".equals(data.path("trade_state").asText()));
+                result.setPaidAt(parseTime(data.path("success_time").asText(null), "success_time"));
                 return result;
             }
-            result.setOutTradeNo(data.path("out_trade_no").asText(null));
-            result.setTradeNo(data.path("transaction_id").asText(null));
-            JsonNode amount = data.path("amount");
-            JsonNode amountNode = amount.has("total") ? amount.get("total") : amount.get("payer_total");
-            if (amountNode == null || !amountNode.isNumber()) {
-                throw new BizException(ErrorCode.PAY_NOTIFY_INVALID, "微信支付回调缺少金额");
-            }
-            result.setPayAmount(BigDecimal.valueOf(amountNode.asLong()).movePointLeft(2));
-            result.setChannel(PayChannel.WXPAY_V3);
-            result.setSuccess("SUCCESS".equals(data.path("trade_state").asText()));
-            String successTime = data.path("success_time").asText(null);
-            if (StringUtils.hasText(successTime)) {
-                try {
-                    result.setPaidAt(OffsetDateTime.parse(successTime)
-                            .atZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime());
-                } catch (DateTimeParseException e) {
-                    log.warn("微信支付回调 success_time 解析失败，按当前时间入账: {}", successTime);
+            if (eventType.startsWith("REFUND.")) {
+                requirePlainText(data, "mchid", config.getMchId());
+                result.setOutRefundNo(data.path("out_refund_no").asText(null));
+                result.setChannelRefundNo(data.path("refund_id").asText(null));
+                result.setRefundStatus(data.path("refund_status").asText(eventType.substring("REFUND.".length())));
+                JsonNode amountNode = data.path("amount").path("refund");
+                if (amountNode.isNumber()) {
+                    result.setRefundAmount(BigDecimal.valueOf(amountNode.asLong()).movePointLeft(2));
                 }
+                result.setChannel(PayChannel.WXPAY_V3);
+                result.setSuccess("SUCCESS".equals(result.getRefundStatus()));
+                result.setPaidAt(parseTime(data.path("success_time").asText(null), "success_time"));
+                return result;
             }
+            log.info("收到非支付/退款通知，仅应答不更改业务状态: eventType={}", eventType);
             return result;
         } catch (BizException e) {
             throw e;
@@ -270,6 +295,120 @@ public class WxPayV3Gateway implements PayGateway {
             log.warn("微信支付回调解密或解析失败: {}", e.getMessage());
             throw new BizException(ErrorCode.PAY_NOTIFY_INVALID, "微信支付回调报文解析失败");
         }
+    }
+
+    @Override
+    public OrderQueryResult queryOrder(String outTradeNo) {
+        QueryOrderByOutTradeNoRequest request = new QueryOrderByOutTradeNoRequest();
+        request.setOutTradeNo(outTradeNo);
+        request.setMchid(config.getMchId());
+        try {
+            Transaction transaction = jsapiService.queryOrderByOutTradeNo(request);
+            OrderQueryResult result = new OrderQueryResult();
+            result.setOutTradeNo(outTradeNo);
+            result.setTradeState(transaction.getTradeState() == null ? "" : transaction.getTradeState().name());
+            result.setTradeNo(transaction.getTransactionId());
+            if (transaction.getAmount() != null && transaction.getAmount().getTotal() != null) {
+                result.setPayAmount(centsToYuan(transaction.getAmount().getTotal().longValue()));
+            }
+            result.setPaidAt(parseTime(transaction.getSuccessTime(), "success_time"));
+            return result;
+        } catch (ServiceException e) {
+            if ("ORDER_NOT_EXIST".equals(e.getErrorCode()) || e.getHttpStatusCode() == 404) {
+                OrderQueryResult result = new OrderQueryResult();
+                result.setOutTradeNo(outTradeNo);
+                result.setTradeState("NOT_EXIST");
+                return result;
+            }
+            log.error("微信支付查单失败: outTradeNo={}, error={}", outTradeNo, e.getErrorMessage());
+            throw new BizException(ErrorCode.SYSTEM_ERROR, "微信支付查单失败，请稍后重试");
+        } catch (RuntimeException e) {
+            log.error("微信支付查单异常: outTradeNo={}, error={}", outTradeNo, e.getMessage());
+            throw new BizException(ErrorCode.SYSTEM_ERROR, "微信支付查单失败，请稍后重试");
+        }
+    }
+
+    @Override
+    public CloseOrderOutcome closeOrder(String outTradeNo) {
+        CloseOrderRequest request = new CloseOrderRequest();
+        request.setOutTradeNo(outTradeNo);
+        request.setMchid(config.getMchId());
+        try {
+            jsapiService.closeOrder(request);
+            return CloseOrderOutcome.CLOSED;
+        } catch (ServiceException e) {
+            if ("ORDERPAID".equals(e.getErrorCode())) {
+                return CloseOrderOutcome.ALREADY_PAID;
+            }
+            if ("ORDER_CLOSED".equals(e.getErrorCode())) {
+                return CloseOrderOutcome.CLOSED;
+            }
+            if ("ORDER_NOT_EXIST".equals(e.getErrorCode()) || e.getHttpStatusCode() == 404) {
+                return CloseOrderOutcome.NOT_EXIST;
+            }
+            log.error("微信支付关单失败: outTradeNo={}, error={}", outTradeNo, e.getErrorMessage());
+            throw new BizException(ErrorCode.SYSTEM_ERROR, "关闭微信支付订单失败，请稍后重试");
+        } catch (RuntimeException e) {
+            log.error("微信支付关单异常: outTradeNo={}, error={}", outTradeNo, e.getMessage());
+            throw new BizException(ErrorCode.SYSTEM_ERROR, "关闭微信支付订单失败，请稍后重试");
+        }
+    }
+
+    @Override
+    public RefundQueryResult queryRefund(String outRefundNo) {
+        QueryByOutRefundNoRequest request = new QueryByOutRefundNoRequest();
+        request.setOutRefundNo(outRefundNo);
+        try {
+            Refund refund = refundService.queryByOutRefundNo(request);
+            RefundQueryResult result = new RefundQueryResult();
+            result.setRefundNo(outRefundNo);
+            result.setChannelRefundNo(refund.getRefundId());
+            result.setRefundStatus(refund.getStatus() == null ? "" : refund.getStatus().name());
+            if (refund.getAmount() != null && refund.getAmount().getRefund() != null) {
+                result.setRefundAmount(centsToYuan(refund.getAmount().getRefund()));
+            }
+            return result;
+        } catch (ServiceException e) {
+            if ("RESOURCE_NOT_EXISTS".equals(e.getErrorCode()) || e.getHttpStatusCode() == 404) {
+                RefundQueryResult result = new RefundQueryResult();
+                result.setRefundNo(outRefundNo);
+                result.setRefundStatus("NOT_EXIST");
+                return result;
+            }
+            log.error("微信支付退款查单失败: outRefundNo={}, error={}", outRefundNo, e.getErrorMessage());
+            throw new BizException(ErrorCode.SYSTEM_ERROR, "查询微信支付退款失败，请稍后重试");
+        } catch (RuntimeException e) {
+            log.error("微信支付退款查单异常: outRefundNo={}, error={}", outRefundNo, e.getMessage());
+            throw new BizException(ErrorCode.SYSTEM_ERROR, "查询微信支付退款失败，请稍后重试");
+        }
+    }
+
+    private static void requirePlainText(JsonNode data, String field, String expected) {
+        String actual = data.path(field).asText("");
+        if (!expected.equals(actual)) {
+            throw new BizException(ErrorCode.PAY_NOTIFY_INVALID, "微信支付回调商户信息不匹配");
+        }
+    }
+
+    private static LocalDateTime parseTime(String value, String field) {
+        if (!StringUtils.hasText(value)) {
+            return null;
+        }
+        try {
+            return OffsetDateTime.parse(value)
+                    .atZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime();
+        } catch (DateTimeParseException e) {
+            log.warn("微信支付回调 {} 解析失败: {}", field, value);
+            return null;
+        }
+    }
+
+    private static String formatRfc3339(LocalDateTime time) {
+        return time.atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
+    }
+
+    private static BigDecimal centsToYuan(long cents) {
+        return BigDecimal.valueOf(cents).movePointLeft(2);
     }
 
     private Map<String, String> buildJsapiPayParams(String prepayId) {

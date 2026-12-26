@@ -4,34 +4,38 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.comeoften.balance.service.BalanceService;
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
 import com.comeoften.common.PageResult;
 import com.comeoften.framework.integration.pay.PayGateway;
-import com.comeoften.balance.service.BalanceService;
+import com.comeoften.framework.integration.pay.model.PayNotifyResult;
 import com.comeoften.framework.integration.pay.model.RefundOrder;
+import com.comeoften.framework.integration.pay.model.RefundQueryResult;
 import com.comeoften.framework.integration.pay.model.RefundResult;
+import com.comeoften.order.constant.OrderStatusTransition;
+import com.comeoften.order.entity.TradeOrder;
 import com.comeoften.order.enums.OperatorTypeEnum;
 import com.comeoften.order.enums.OrderStatusEnum;
-import com.comeoften.order.constant.OrderStatusTransition;
-import com.comeoften.payment.entity.PaymentRecord;
-import com.comeoften.order.entity.TradeOrder;
-import com.comeoften.payment.mapper.PaymentRecordMapper;
 import com.comeoften.order.mapper.TradeOrderMapper;
 import com.comeoften.order.service.OrderService;
-import com.comeoften.payment.util.RefundAssembler;
 import com.comeoften.payment.dto.RefundApplyDTO;
 import com.comeoften.payment.dto.RefundAuditDTO;
+import com.comeoften.payment.entity.PaymentRecord;
 import com.comeoften.payment.entity.RefundRecord;
+import com.comeoften.payment.mapper.PaymentRecordMapper;
 import com.comeoften.payment.mapper.RefundRecordMapper;
 import com.comeoften.payment.service.RefundService;
 import com.comeoften.payment.util.RefundAmountResolver;
+import com.comeoften.payment.util.RefundAssembler;
 import com.comeoften.payment.vo.RefundVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
@@ -48,11 +52,11 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * 退款编排。计划 3.3 与 4.7：制作前（PAID）可直接退；制作中 / 待取餐（ACCEPTED / READY）
- * 进 REFUNDING 等后台审核；审核驳回回到 ACCEPTED。定金原则上不退，仅商家无法履约时后台主动发起。
+ * 退款编排与渠道异步状态机。
  *
- * <p>所有订单状态写都委托 OrderService.transition（内部按 OrderStatusTransition 校验并带旧状态条件
- * 做 CAS UPDATE），这里不自己改 trade_order.status。退款金额只取已收流水，不取整单金额。</p>
+ * <p>本地退款单与订单状态先短事务落库（退款中 / REFUND_PROCESSING），再在事务外调用渠道退款；
+ * 渠道超时或回调丢失由补偿任务用同一 {@code out_refund_no} 重试/查单，避免重复退款。
+ * 渠道确认 SUCCESS 后才把订单推进 REFUNDED 并退回余额抵扣部分；ABNORMAL/CLOSED 落 REFUND_ABNORMAL。</p>
  */
 @Slf4j
 @Service
@@ -65,9 +69,17 @@ public class RefundServiceImpl implements RefundService {
 
     private static final int STATUS_REJECTED = 2;
 
+    private static final int STATUS_PROCESSING = 3;
+
+    private static final int STATUS_ABNORMAL = 4;
+
     private static final int PAY_STATUS_SUCCESS = 1;
 
     private static final int MAX_REMARK_LENGTH = 250;
+
+    private static final long COMPENSATE_MIN_AGE_SECONDS = 30L;
+
+    private static final int COMPENSATE_BATCH_SIZE = 200;
 
     private static final DateTimeFormatter REFUND_NO_FORMATTER = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
 
@@ -83,63 +95,31 @@ public class RefundServiceImpl implements RefundService {
 
     private final BalanceService balanceService;
 
+    private final PlatformTransactionManager transactionManager;
+
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public RefundVO applyByMember(Long memberId, Long storeId, String orderNo, RefundApplyDTO dto) {
-        TradeOrder order = requireOwned(memberId, storeId, orderNo);
-        return apply(order, dto, false, OperatorTypeEnum.MEMBER, memberId);
+        requireOwned(memberId, storeId, orderNo);
+        return apply(orderNo, dto, false, OperatorTypeEnum.MEMBER, memberId);
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public RefundVO applyByAdmin(Long storeId, String orderNo, RefundApplyDTO dto, Long operatorId) {
-        TradeOrder order = requireByStore(storeId, orderNo);
-        return apply(order, dto, true, OperatorTypeEnum.ADMIN, operatorId);
+        requireByStore(storeId, orderNo);
+        return apply(orderNo, dto, true, OperatorTypeEnum.ADMIN, operatorId);
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public RefundVO audit(Long storeId, String refundNo, RefundAuditDTO dto, Long operatorId) {
-        RefundRecord record = requireByRefundNo(refundNo);
-        if (!Integer.valueOf(STATUS_PENDING).equals(record.getStatus())) {
-            throw new BizException(ErrorCode.REFUND_STATUS_INVALID, "仅待审核的退款单可审核");
-        }
-        TradeOrder order = requireByStore(storeId, requireOrder(record).getOrderNo());
-        if (!OrderStatusEnum.REFUNDING.name().equals(order.getStatus())) {
-            throw new BizException(ErrorCode.REFUND_STATUS_INVALID, "订单当前不在退款审核态");
-        }
         boolean approved = dto != null && Boolean.TRUE.equals(dto.getApproved());
-        int targetStatus = approved ? STATUS_REFUNDED : STATUS_REJECTED;
-        LocalDateTime refundTime = approved ? LocalDateTime.now() : null;
-        // 并发审核的唯一判据：带旧状态条件的 UPDATE。输家在调用渠道退款之前就被挡住，
-        // 不会出现「一个审核人已退款、另一个把单据驳回」或同一退款单被渠道受理两次。
-        LambdaUpdateWrapper<RefundRecord> update = new LambdaUpdateWrapper<RefundRecord>()
-                .eq(RefundRecord::getId, record.getId())
-                .eq(RefundRecord::getStatus, STATUS_PENDING)
-                .set(RefundRecord::getStatus, targetStatus)
-                .set(RefundRecord::getAuditUserId, operatorId);
-        if (refundTime != null) {
-            update.set(RefundRecord::getRefundTime, refundTime);
-        }
-        if (refundRecordMapper.update(null, update) == 0) {
-            throw new BizException(ErrorCode.REFUND_STATUS_INVALID, "退款单已被其他审核人处理");
-        }
-        OrderStatusEnum target = approved ? OrderStatusEnum.REFUNDED : OrderStatusEnum.ACCEPTED;
-        String remark = dto != null && StringUtils.hasText(dto.getRemark())
-                ? dto.getRemark() : (approved ? "退款审核通过" : "退款审核驳回");
-        // 订单状态 CAS 成功之后才调渠道；渠道失败抛异常会连同状态与退款单一起回滚。
-        orderService.transition(storeId, order.getOrderNo(), target.name(), trim(remark),
-                OperatorTypeEnum.ADMIN, operatorId);
+        RefundRecord record = tx().execute(status -> auditLocal(storeId, refundNo, dto, operatorId, approved));
         if (approved) {
-            callGateway(order, requireSuccessPayment(order), record);
-            // 余额抵扣部分不经支付渠道，退款通过时直接退回储值账户（幂等键 {orderNo}#REFUND）
-            balanceService.refundForOrder(order.getMemberId(), order.getOrderNo(), order.getBalanceAmount());
+            // 本地已提交为退款中，渠道调用放在事务外；失败由补偿任务用同一退款单号重试
+            submitToChannel(refundNo);
+            record = requireByRefundNo(refundNo);
         }
-        record.setStatus(targetStatus);
-        record.setAuditUserId(operatorId);
-        record.setRefundTime(refundTime);
-        log.info("退款审核完成: refundNo={}, orderNo={}, approved={}, operatorId={}",
-                refundNo, order.getOrderNo(), approved, operatorId);
+        log.info("退款审核完成: refundNo={}, approved={}, status={}, operatorId={}",
+                refundNo, approved, record == null ? null : record.getStatus(), operatorId);
         return toVO(record);
     }
 
@@ -168,11 +148,90 @@ public class RefundServiceImpl implements RefundService {
         return PageResult.of(page.getTotal(), page.getCurrent(), page.getSize(), records);
     }
 
-    private RefundVO apply(TradeOrder order, RefundApplyDTO dto, boolean merchantInitiated,
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void handleRefundNotify(PayNotifyResult notify) {
+        if (notify == null || !StringUtils.hasText(notify.getOutRefundNo())) {
+            throw new BizException(ErrorCode.PAY_NOTIFY_INVALID, "退款通知缺少退款单号");
+        }
+        RefundRecord record = refundRecordMapper.selectOne(new LambdaQueryWrapper<RefundRecord>()
+                .eq(RefundRecord::getRefundNo, notify.getOutRefundNo()));
+        if (record == null) {
+            log.warn("退款通知找不到本地退款单，仅应答: outRefundNo={}", notify.getOutRefundNo());
+            return;
+        }
+        if (notify.getRefundAmount() != null
+                && notify.getRefundAmount().compareTo(record.getRefundAmount()) != 0) {
+            throw new BizException(ErrorCode.ORDER_PAY_AMOUNT_INVALID,
+                    "退款通知金额与本地退款单不一致: " + notify.getOutRefundNo());
+        }
+        String status = notify.getRefundStatus() == null ? "" : notify.getRefundStatus();
+        if ("SUCCESS".equals(status)) {
+            completeSuccess(record.getRefundNo(), notify.getChannelRefundNo(), "SUCCESS", true);
+        } else if ("ABNORMAL".equals(status) || "CLOSED".equals(status)) {
+            markAbnormal(record.getRefundNo(), notify.getChannelRefundNo(), status);
+        } else {
+            updateChannelInfo(record.getRefundNo(), notify.getChannelRefundNo(), status);
+        }
+    }
+
+    @Override
+    public int compensatePendingRefunds() {
+        LocalDateTime cutoff = LocalDateTime.now().minusSeconds(COMPENSATE_MIN_AGE_SECONDS);
+        List<RefundRecord> pending = refundRecordMapper.selectList(new LambdaQueryWrapper<RefundRecord>()
+                .eq(RefundRecord::getStatus, STATUS_PROCESSING)
+                .lt(RefundRecord::getUpdateTime, cutoff)
+                .orderByAsc(RefundRecord::getUpdateTime)
+                .last("LIMIT " + COMPENSATE_BATCH_SIZE));
+        int changed = 0;
+        for (RefundRecord record : pending) {
+            try {
+                RefundQueryResult query = payGateway.queryRefund(record.getRefundNo());
+                String status = query.getRefundStatus() == null ? "" : query.getRefundStatus();
+                if ("NOT_EXIST".equals(status)) {
+                    submitToChannel(record.getRefundNo());
+                    changed++;
+                } else if ("SUCCESS".equals(status)) {
+                    if (completeSuccess(record.getRefundNo(), query.getChannelRefundNo(), "SUCCESS", false)) {
+                        changed++;
+                    }
+                } else if ("ABNORMAL".equals(status) || "CLOSED".equals(status)) {
+                    if (markAbnormal(record.getRefundNo(), query.getChannelRefundNo(), status)) {
+                        changed++;
+                    }
+                } else {
+                    updateChannelInfo(record.getRefundNo(), query.getChannelRefundNo(), status);
+                }
+            } catch (RuntimeException e) {
+                log.warn("退款补偿跳过: refundNo={}, reason={}", record.getRefundNo(), e.getMessage());
+            }
+        }
+        return changed;
+    }
+
+    private RefundVO apply(String orderNo, RefundApplyDTO dto, boolean merchantInitiated,
                            OperatorTypeEnum operatorType, Long operatorId) {
+        RefundRecord record = tx().execute(status ->
+                applyLocal(orderNo, dto, merchantInitiated, operatorType, operatorId));
+        if (record == null) {
+            throw new BizException(ErrorCode.SYSTEM_ERROR, "退款申请处理失败");
+        }
+        boolean direct = Integer.valueOf(STATUS_PROCESSING).equals(record.getStatus());
+        if (direct) {
+            submitToChannel(record.getRefundNo());
+            record = requireByRefundNo(record.getRefundNo());
+        }
+        log.info("退款申请已提交: refundNo={}, orderNo={}, direct={}, status={}",
+                record.getRefundNo(), orderNo, direct, record.getStatus());
+        return toVO(record);
+    }
+
+    private RefundRecord applyLocal(String orderNo, RefundApplyDTO dto, boolean merchantInitiated,
+                                    OperatorTypeEnum operatorType, Long operatorId) {
+        TradeOrder order = requireByOrderNo(orderNo);
         OrderStatusEnum from = OrderStatusEnum.of(order.getStatus());
-        // 迁移表里 PAID 只能进 REFUNDING；「制作前可退、无需人工等待」用同一事务内立即审核通过实现，
-        // 不新增 PAID→REFUNDED 的旁路规则，状态机仍是唯一真相源。
+        // 迁移表里 PAID 只能进 REFUNDING；制作前直接退款在同一事务内继续推进到 REFUND_PROCESSING，
+        // 审核中则停在 REFUNDING 等后台审核，渠道结果由回调/补偿任务确认。
         if (!OrderStatusTransition.canTransition(from, OrderStatusEnum.REFUNDING)) {
             throw new BizException(ErrorCode.REFUND_NOT_ALLOWED,
                     "当前状态不支持退款：" + (from == null ? order.getStatus() : from.getDescription()));
@@ -199,10 +258,12 @@ public class RefundServiceImpl implements RefundService {
         record.setRefundAmount(refundAmount);
         record.setReason(reason);
         record.setStatus(STATUS_PENDING);
+        record.setChannelRefundNo("");
+        record.setChannelStatus("");
         boolean direct = from == OrderStatusEnum.PAID;
         String remark = (merchantInitiated ? "商家主动发起退款" : "顾客申请退款")
                 + "，金额 " + refundAmount.toPlainString() + " 元；原因：" + reason;
-        // 先用订单状态的 CAS 抢占退款资格：并发重复申请只有一个能成功，不依赖退款单查重读后判。
+        // 先用订单状态的 CAS 抢占退款资格：并发重复申请只有一个能成功
         orderService.transition(order.getStoreId(), order.getOrderNo(), OrderStatusEnum.REFUNDING.name(),
                 trim(remark), operatorType, operatorId);
         try {
@@ -211,23 +272,70 @@ public class RefundServiceImpl implements RefundService {
             throw new BizException(ErrorCode.REFUND_ALREADY_APPLIED, "退款申请并发冲突，请重试", e);
         }
         if (direct) {
-            // 两次状态迁移都完成、订单已确定为 REFUNDED，再调渠道退款；任一环节失败事务整体回滚。
-            orderService.transition(order.getStoreId(), order.getOrderNo(), OrderStatusEnum.REFUNDED.name(),
-                    "制作前退款自动审核通过，金额 " + refundAmount.toPlainString() + " 元",
+            LambdaUpdateWrapper<RefundRecord> update = new LambdaUpdateWrapper<RefundRecord>()
+                    .eq(RefundRecord::getId, record.getId())
+                    .eq(RefundRecord::getStatus, STATUS_PENDING)
+                    .set(RefundRecord::getStatus, STATUS_PROCESSING)
+                    .set(RefundRecord::getAuditUserId, operatorId);
+            if (refundRecordMapper.update(null, update) != 1) {
+                throw new BizException(ErrorCode.REFUND_STATUS_INVALID, "退款单状态已变更，请重试");
+            }
+            orderService.transition(order.getStoreId(), order.getOrderNo(),
+                    OrderStatusEnum.REFUND_PROCESSING.name(),
+                    "制作前退款自动受理，金额 " + refundAmount.toPlainString() + " 元",
                     operatorType, operatorId);
-            callGateway(order, payment, record);
-            balanceService.refundForOrder(order.getMemberId(), order.getOrderNo(), order.getBalanceAmount());
-            record.setStatus(STATUS_REFUNDED);
+            record.setStatus(STATUS_PROCESSING);
             record.setAuditUserId(operatorId);
-            record.setRefundTime(LocalDateTime.now());
-            refundRecordMapper.updateById(record);
         }
-        log.info("退款申请已提交: refundNo={}, orderNo={}, from={}, direct={}, amount={}",
-                record.getRefundNo(), order.getOrderNo(), from, direct, refundAmount);
-        return toVO(record);
+        return record;
     }
 
-    private void callGateway(TradeOrder order, PaymentRecord payment, RefundRecord record) {
+    private RefundRecord auditLocal(Long storeId, String refundNo, RefundAuditDTO dto,
+                                    Long operatorId, boolean approved) {
+        RefundRecord record = requireByRefundNo(refundNo);
+        if (!Integer.valueOf(STATUS_PENDING).equals(record.getStatus())) {
+            throw new BizException(ErrorCode.REFUND_STATUS_INVALID, "仅待审核的退款单可审核");
+        }
+        TradeOrder order = requireByStore(storeId, requireOrder(record).getOrderNo());
+        if (!OrderStatusEnum.REFUNDING.name().equals(order.getStatus())) {
+            throw new BizException(ErrorCode.REFUND_STATUS_INVALID, "订单当前不在退款审核态");
+        }
+        int targetStatus = approved ? STATUS_PROCESSING : STATUS_REJECTED;
+        LambdaUpdateWrapper<RefundRecord> update = new LambdaUpdateWrapper<RefundRecord>()
+                .eq(RefundRecord::getId, record.getId())
+                .eq(RefundRecord::getStatus, STATUS_PENDING)
+                .set(RefundRecord::getStatus, targetStatus)
+                .set(RefundRecord::getAuditUserId, operatorId);
+        if (refundRecordMapper.update(null, update) == 0) {
+            throw new BizException(ErrorCode.REFUND_STATUS_INVALID, "退款单已被其他审核人处理");
+        }
+        OrderStatusEnum target = approved ? OrderStatusEnum.REFUND_PROCESSING : OrderStatusEnum.ACCEPTED;
+        String remark = dto != null && StringUtils.hasText(dto.getRemark())
+                ? dto.getRemark() : (approved ? "退款审核通过，提交渠道退款" : "退款审核驳回");
+        // 订单状态 CAS 成功后才继续；渠道调用在事务提交后由调用方执行
+        orderService.transition(storeId, order.getOrderNo(), target.name(), trim(remark),
+                OperatorTypeEnum.ADMIN, operatorId);
+        record.setStatus(targetStatus);
+        record.setAuditUserId(operatorId);
+        return record;
+    }
+
+    /**
+     * 用已持久化的退款单号向渠道发起退款；任何异常都留在退款中，由 compensation 任务重试。
+     */
+    private void submitToChannel(String refundNo) {
+        RefundRecord record = requireByRefundNo(refundNo);
+        if (!Integer.valueOf(STATUS_PROCESSING).equals(record.getStatus())) {
+            return;
+        }
+        TradeOrder order = tradeOrderMapper.selectById(record.getOrderId());
+        PaymentRecord payment = record.getPaymentId() == null
+                ? null : paymentRecordMapper.selectById(record.getPaymentId());
+        if (order == null || payment == null) {
+            log.error("退款缺少订单或支付流水，转异常: refundNo={}, orderId={}", refundNo, record.getOrderId());
+            markAbnormal(refundNo, null, "ABNORMAL");
+            return;
+        }
         RefundOrder refundOrder = new RefundOrder();
         refundOrder.setRefundNo(record.getRefundNo());
         refundOrder.setOutTradeNo(order.getOrderNo());
@@ -235,12 +343,134 @@ public class RefundServiceImpl implements RefundService {
         refundOrder.setRefundAmount(record.getRefundAmount());
         refundOrder.setTotalAmount(payment.getPayAmount());
         refundOrder.setReason(record.getReason());
-        RefundResult result = payGateway.refund(refundOrder);
-        if (result == null || !Boolean.TRUE.equals(result.getSuccess())) {
-            throw new BizException(ErrorCode.SYSTEM_ERROR, "支付渠道未受理退款");
+        try {
+            RefundResult result = payGateway.refund(refundOrder);
+            if (result == null) {
+                log.warn("渠道退款未返回结果，留待补偿任务: refundNo={}", refundNo);
+                return;
+            }
+            String channelStatus = StringUtils.hasText(result.getRefundStatus())
+                    ? result.getRefundStatus()
+                    : (Boolean.TRUE.equals(result.getSuccess()) ? "PROCESSING" : "ABNORMAL");
+            if ("SUCCESS".equals(channelStatus)) {
+                completeSuccess(refundNo, result.getChannelRefundNo(), channelStatus, false);
+            } else if ("ABNORMAL".equals(channelStatus) || "CLOSED".equals(channelStatus)) {
+                markAbnormal(refundNo, result.getChannelRefundNo(), channelStatus);
+            } else {
+                updateChannelInfo(refundNo, result.getChannelRefundNo(), channelStatus);
+            }
+        } catch (RuntimeException e) {
+            // 网络超时/渠道暂时不可用不能本地回滚：本地已是退款中，补偿任务用同一退款单号幂等重试
+            log.warn("渠道退款受理未确认，留待补偿任务重试: refundNo={}, reason={}", refundNo, e.getMessage());
         }
-        log.info("渠道退款受理成功: refundNo={}, channelRefundNo={}",
-                record.getRefundNo(), result.getChannelRefundNo());
+    }
+
+    private boolean completeSuccess(String refundNo, String channelRefundNo, String channelStatus,
+                                    boolean fromNotify) {
+        Boolean changed = tx().execute(status -> {
+            RefundRecord record = requireByRefundNo(refundNo);
+            if (Integer.valueOf(STATUS_REFUNDED).equals(record.getStatus())) {
+                return false;
+            }
+            if (!Integer.valueOf(STATUS_PROCESSING).equals(record.getStatus())) {
+                log.warn("退款单非退款中状态，忽略成功确认: refundNo={}, status={}",
+                        refundNo, record.getStatus());
+                return false;
+            }
+            LocalDateTime now = LocalDateTime.now();
+            LambdaUpdateWrapper<RefundRecord> update = new LambdaUpdateWrapper<RefundRecord>()
+                    .eq(RefundRecord::getId, record.getId())
+                    .eq(RefundRecord::getStatus, STATUS_PROCESSING)
+                    .set(RefundRecord::getStatus, STATUS_REFUNDED)
+                    .set(RefundRecord::getChannelStatus, StringUtils.hasText(channelStatus)
+                            ? channelStatus : "SUCCESS")
+                    .set(RefundRecord::getRefundTime, now)
+                    .set(RefundRecord::getNotifyTime, now);
+            if (StringUtils.hasText(channelRefundNo)) {
+                update.set(RefundRecord::getChannelRefundNo, channelRefundNo);
+            }
+            if (refundRecordMapper.update(null, update) == 0) {
+                return false;
+            }
+            record.setStatus(STATUS_REFUNDED);
+            record.setRefundTime(now);
+            record.setNotifyTime(now);
+            TradeOrder order = tradeOrderMapper.selectById(record.getOrderId());
+            if (order != null) {
+                OrderStatusEnum current = OrderStatusEnum.of(order.getStatus());
+                if (current == OrderStatusEnum.REFUND_PROCESSING) {
+                    orderService.transition(order.getStoreId(), order.getOrderNo(),
+                            OrderStatusEnum.REFUNDED.name(),
+                            "渠道退款成功，退款单 " + refundNo, OperatorTypeEnum.SYSTEM, null);
+                } else if (current != OrderStatusEnum.REFUNDED) {
+                    log.warn("退款成功但订单状态不是退款处理中: orderNo={}, status={}",
+                            order.getOrderNo(), order.getStatus());
+                }
+                balanceService.refundForOrder(order.getMemberId(), order.getOrderNo(),
+                        order.getBalanceAmount());
+            }
+            log.info("退款成功确认: refundNo={}, channelRefundNo={}, notify={}",
+                    refundNo, channelRefundNo, fromNotify);
+            return true;
+        });
+        return Boolean.TRUE.equals(changed);
+    }
+
+    private boolean markAbnormal(String refundNo, String channelRefundNo, String channelStatus) {
+        Boolean changed = tx().execute(status -> {
+            RefundRecord record = requireByRefundNo(refundNo);
+            if (Integer.valueOf(STATUS_ABNORMAL).equals(record.getStatus())) {
+                return false;
+            }
+            if (!Integer.valueOf(STATUS_PROCESSING).equals(record.getStatus())) {
+                return false;
+            }
+            LocalDateTime now = LocalDateTime.now();
+            LambdaUpdateWrapper<RefundRecord> update = new LambdaUpdateWrapper<RefundRecord>()
+                    .eq(RefundRecord::getId, record.getId())
+                    .eq(RefundRecord::getStatus, STATUS_PROCESSING)
+                    .set(RefundRecord::getStatus, STATUS_ABNORMAL)
+                    .set(RefundRecord::getChannelStatus, StringUtils.hasText(channelStatus)
+                            ? channelStatus : "ABNORMAL")
+                    .set(RefundRecord::getNotifyTime, now);
+            if (StringUtils.hasText(channelRefundNo)) {
+                update.set(RefundRecord::getChannelRefundNo, channelRefundNo);
+            }
+            if (refundRecordMapper.update(null, update) == 0) {
+                return false;
+            }
+            TradeOrder order = tradeOrderMapper.selectById(record.getOrderId());
+            if (order != null && OrderStatusEnum.REFUND_PROCESSING.name().equals(order.getStatus())) {
+                orderService.transition(order.getStoreId(), order.getOrderNo(),
+                        OrderStatusEnum.REFUND_ABNORMAL.name(),
+                        "渠道退款异常(" + channelStatus + ")，退款单 " + refundNo,
+                        OperatorTypeEnum.SYSTEM, null);
+            }
+            log.warn("退款异常确认: refundNo={}, channelRefundNo={}, channelStatus={}",
+                    refundNo, channelRefundNo, channelStatus);
+            return true;
+        });
+        return Boolean.TRUE.equals(changed);
+    }
+
+    private void updateChannelInfo(String refundNo, String channelRefundNo, String channelStatus) {
+        tx().executeWithoutResult(status -> {
+            LambdaUpdateWrapper<RefundRecord> update = new LambdaUpdateWrapper<RefundRecord>()
+                    .eq(RefundRecord::getRefundNo, refundNo)
+                    .eq(RefundRecord::getStatus, STATUS_PROCESSING)
+                    .set(RefundRecord::getNotifyTime, LocalDateTime.now());
+            if (StringUtils.hasText(channelRefundNo)) {
+                update.set(RefundRecord::getChannelRefundNo, channelRefundNo);
+            }
+            if (StringUtils.hasText(channelStatus)) {
+                update.set(RefundRecord::getChannelStatus, channelStatus);
+            }
+            refundRecordMapper.update(null, update);
+        });
+    }
+
+    private TransactionTemplate tx() {
+        return new TransactionTemplate(transactionManager);
     }
 
     private PaymentRecord requireSuccessPayment(TradeOrder order) {
@@ -255,7 +485,8 @@ public class RefundServiceImpl implements RefundService {
     private RefundRecord findActiveRefund(Long orderId) {
         return refundRecordMapper.selectOne(new LambdaQueryWrapper<RefundRecord>()
                 .eq(RefundRecord::getOrderId, orderId)
-                .in(RefundRecord::getStatus, Arrays.asList(STATUS_PENDING, STATUS_REFUNDED))
+                .in(RefundRecord::getStatus, Arrays.asList(STATUS_PENDING, STATUS_PROCESSING,
+                        STATUS_REFUNDED, STATUS_ABNORMAL))
                 .last("LIMIT 1"));
     }
 
@@ -286,6 +517,15 @@ public class RefundServiceImpl implements RefundService {
 
     private TradeOrder requireOrder(RefundRecord record) {
         TradeOrder order = tradeOrderMapper.selectById(record.getOrderId());
+        if (order == null) {
+            throw new BizException(ErrorCode.ORDER_NOT_FOUND);
+        }
+        return order;
+    }
+
+    private TradeOrder requireByOrderNo(String orderNo) {
+        TradeOrder order = tradeOrderMapper.selectOne(new LambdaQueryWrapper<TradeOrder>()
+                .eq(TradeOrder::getOrderNo, orderNo));
         if (order == null) {
             throw new BizException(ErrorCode.ORDER_NOT_FOUND);
         }

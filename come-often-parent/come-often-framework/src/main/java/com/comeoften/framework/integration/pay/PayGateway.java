@@ -1,9 +1,12 @@
 package com.comeoften.framework.integration.pay;
 
+import com.comeoften.framework.integration.pay.model.CloseOrderOutcome;
+import com.comeoften.framework.integration.pay.model.OrderQueryResult;
 import com.comeoften.framework.integration.pay.model.PayNotifyResult;
 import com.comeoften.framework.integration.pay.model.PayOrder;
 import com.comeoften.framework.integration.pay.model.PrepayResult;
 import com.comeoften.framework.integration.pay.model.RefundOrder;
+import com.comeoften.framework.integration.pay.model.RefundQueryResult;
 import com.comeoften.framework.integration.pay.model.RefundResult;
 
 import java.util.Map;
@@ -35,4 +38,19 @@ public interface PayGateway {
      * 校验渠道回调签名（应答头时间戳、随机串、签名与公钥 ID）。
      */
     boolean verifySign(String body, Map<String, String> headers);
+
+    /**
+     * 按商户订单号查单，用于回调丢失补偿与重复支付兜底。
+     */
+    OrderQueryResult queryOrder(String outTradeNo);
+
+    /**
+     * 关闭渠道未支付订单；渠道已支付时返回 ALREADY_PAID。
+     */
+    CloseOrderOutcome closeOrder(String outTradeNo);
+
+    /**
+     * 按商户退款单号查退款，用于退款异步终态补偿。
+     */
+    RefundQueryResult queryRefund(String outRefundNo);
 }

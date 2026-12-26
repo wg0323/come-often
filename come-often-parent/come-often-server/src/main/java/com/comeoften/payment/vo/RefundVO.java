@@ -40,7 +40,7 @@ public class RefundVO implements Serializable {
     @Schema(description = "退款原因")
     private String reason;
 
-    @Schema(description = "状态：0-待审核，1-已退款，2-已拒绝")
+    @Schema(description = "状态：0-待审核，1-已退款，2-已拒绝，3-退款中，4-退款异常")
     private Integer status;
 
     @Schema(description = "状态说明")
@@ -53,6 +53,16 @@ public class RefundVO implements Serializable {
     @JsonFormat(pattern = TIME_PATTERN)
     @Schema(description = "退款完成时间")
     private LocalDateTime refundTime;
+
+    @Schema(description = "渠道退款单号")
+    private String channelRefundNo;
+
+    @Schema(description = "渠道退款状态：PROCESSING/SUCCESS/ABNORMAL/CLOSED")
+    private String channelStatus;
+
+    @JsonFormat(pattern = TIME_PATTERN)
+    @Schema(description = "渠道退款结果回调时间")
+    private LocalDateTime notifyTime;
 
     @JsonFormat(pattern = TIME_PATTERN)
     @Schema(description = "申请时间")

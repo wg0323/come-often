@@ -10,7 +10,7 @@ import java.math.BigDecimal;
  * 发起支付请求。M4 起由 PayGateway 预下单 + 支付成功回调入账；金额只用于校验，服务端不接受前端计算值。
  */
 @Data
-@Schema(description = "模拟支付请求")
+@Schema(description = "发起支付请求")
 public class OrderPayDTO implements Serializable {
 
     private static final long serialVersionUID = 1L;

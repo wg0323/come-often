@@ -2,41 +2,47 @@ package com.comeoften.payment.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.comeoften.balance.service.BalanceService;
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
 import com.comeoften.framework.integration.pay.PayChannel;
 import com.comeoften.framework.integration.pay.PayGateway;
 import com.comeoften.framework.integration.pay.SimControlClient;
+import com.comeoften.framework.integration.pay.model.CloseOrderOutcome;
+import com.comeoften.framework.integration.pay.model.OrderQueryResult;
 import com.comeoften.framework.integration.pay.model.PayNotifyResult;
 import com.comeoften.framework.integration.pay.model.PayOrder;
 import com.comeoften.framework.integration.pay.model.PrepayResult;
 import com.comeoften.member.entity.Member;
 import com.comeoften.member.mapper.MemberMapper;
-import com.comeoften.order.enums.OperatorTypeEnum;
-import com.comeoften.order.enums.OrderStatusEnum;
+import com.comeoften.message.MessageProducer;
+import com.comeoften.message.dto.MqEnvelope;
+import com.comeoften.message.dto.OrderEventMessage;
 import com.comeoften.order.constant.OrderStatusTransition;
-import com.comeoften.order.util.OrderAssembler;
 import com.comeoften.order.dto.OrderPayDTO;
 import com.comeoften.order.entity.OrderItem;
 import com.comeoften.order.entity.OrderStatusLog;
-import com.comeoften.payment.entity.PaymentRecord;
 import com.comeoften.order.entity.TradeOrder;
+import com.comeoften.order.enums.OperatorTypeEnum;
+import com.comeoften.order.enums.OrderStatusEnum;
 import com.comeoften.order.mapper.OrderItemMapper;
 import com.comeoften.order.mapper.OrderStatusLogMapper;
-import com.comeoften.payment.mapper.PaymentRecordMapper;
 import com.comeoften.order.mapper.TradeOrderMapper;
 import com.comeoften.order.util.OrderAmountCalculator;
+import com.comeoften.order.util.OrderAssembler;
 import com.comeoften.order.vo.OrderVO;
+import com.comeoften.payment.entity.PaymentRecord;
+import com.comeoften.payment.mapper.PaymentRecordMapper;
 import com.comeoften.payment.service.PaymentService;
-import com.comeoften.message.MessageProducer;
 import com.comeoften.common.constant.RabbitConstant;
-import com.comeoften.message.dto.MqEnvelope;
-import com.comeoften.message.dto.OrderEventMessage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
@@ -46,11 +52,11 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * 支付成功入账。计划 3.4 的回调幂等：先按 out_trade_no 查流水，命中成功即返回，
- * 绝不二次改订单状态；唯一索引 uk_out_trade_no 兜住并发插入；状态写一律带旧状态条件。
+ * 支付编排：预下单返回调起参数、回调/查单统一入账、支付补偿与取消前关单。
  *
- * <p>入账与两条消息（状态变更给订阅消息、PAY_SUCCEEDED 给 M5/M6）在同一事务内经
- * MessageProducer 登记 mq_message(PENDING)，提交后投递，复用 M3 的可靠性三件套。</p>
+ * <p>入账仍只经过 {@link #applySuccess(PayNotifyResult)}：按 out_trade_no 幂等、唯一索引兜底并发插入、
+ * 状态迁移带旧状态条件；支付成功消息经本地消息表投递。渠道 HTTP 调用不放在数据库事务内，
+ * 查单补偿的写入通过 {@link TransactionTemplate} 开启短事务。</p>
  */
 @Slf4j
 @Service
@@ -64,6 +70,10 @@ public class PaymentServiceImpl implements PaymentService {
     private static final long PAY_CALLBACK_TIMEOUT_MS = 5000L;
 
     private static final long PAY_CALLBACK_POLL_INTERVAL_MS = 100L;
+
+    private static final long COMPENSATE_MIN_AGE_SECONDS = 30L;
+
+    private static final int COMPENSATE_BATCH_SIZE = 200;
 
     private final TradeOrderMapper tradeOrderMapper;
 
@@ -79,14 +89,23 @@ public class PaymentServiceImpl implements PaymentService {
 
     private final MemberMapper memberMapper;
 
+    private final BalanceService balanceService;
+
     private final MessageProducer messageProducer;
 
+    private final PlatformTransactionManager transactionManager;
+
+    @Value("${comeoften.order.pay-timeout-seconds:900}")
+    private long payTimeoutSeconds;
+
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public OrderVO prepay(Long memberId, Long storeId, String orderNo, OrderPayDTO dto) {
         TradeOrder order = requireOwned(memberId, storeId, orderNo);
         OrderStatusEnum current = OrderStatusEnum.of(order.getStatus());
-        if (current == OrderStatusEnum.PAID) {
+        if (current == OrderStatusEnum.PAID || current == OrderStatusEnum.ACCEPTED
+                || current == OrderStatusEnum.READY || current == OrderStatusEnum.COMPLETED
+                || current == OrderStatusEnum.REFUNDING || current == OrderStatusEnum.REFUND_PROCESSING
+                || current == OrderStatusEnum.REFUNDED || current == OrderStatusEnum.REFUND_ABNORMAL) {
             return toVO(order);
         }
         OrderStatusTransition.assertAllowed(current, OrderStatusEnum.PAID);
@@ -95,17 +114,41 @@ public class PaymentServiceImpl implements PaymentService {
             throw new BizException(ErrorCode.ORDER_PAY_AMOUNT_INVALID,
                     "本次应付 " + due.toPlainString() + " 元");
         }
-        PrepayResult result = payGateway.prepay(buildPayOrder(order, due));
-        OrderVO vo = toVO(order);
-        vo.setPayParams(result.getPayParams());
-        log.info("微信支付预下单完成，等待异步回调入账: orderNo={}, prepayId={}",
-                orderNo, result.getPrepayId());
-        return vo;
+        LocalDateTime expireTime = order.getCreateTime() == null
+                ? LocalDateTime.now().plusSeconds(payTimeoutSeconds)
+                : order.getCreateTime().plusSeconds(payTimeoutSeconds);
+        if (!expireTime.isAfter(LocalDateTime.now())) {
+            OrderVO paid = trySyncPaid(orderNo);
+            if (paid != null) {
+                return paid;
+            }
+            throw new BizException(ErrorCode.ORDER_STATUS_INVALID, "订单已超时，请重新下单");
+        }
+        PayOrder payOrder = buildPayOrder(order, due);
+        payOrder.setExpireTime(expireTime);
+        try {
+            PrepayResult result = payGateway.prepay(payOrder);
+            OrderVO vo = toVO(order);
+            vo.setPayParams(result.getPayParams());
+            log.info("微信支付预下单完成，等待异步回调入账: orderNo={}, prepayId={}",
+                    orderNo, result.getPrepayId());
+            return vo;
+        } catch (BizException e) {
+            // 重复点击或回调丢失时渠道已支付：查单确认后直接幂等入账，而不是报下单失败
+            OrderVO paid = trySyncPaid(orderNo);
+            if (paid != null) {
+                return paid;
+            }
+            throw e;
+        }
     }
 
     @Override
-    public OrderVO simulateSuccess(String orderNo) {
-        TradeOrder order = requireByOrderNo(orderNo);
+    public Object simulateSuccess(String orderNo) {
+        TradeOrder order = findByOrderNo(orderNo);
+        if (order == null) {
+            return balanceService.simulateRechargeSuccess(orderNo);
+        }
         PaymentRecord existing = findRecord(orderNo);
         if (existing != null && Integer.valueOf(PAY_STATUS_SUCCESS).equals(existing.getStatus())) {
             return toVO(order);
@@ -113,7 +156,9 @@ public class PaymentServiceImpl implements PaymentService {
         int status = simControlClient.payOrder(orderNo);
         if (status == 404) {
             BigDecimal due = OrderAmountCalculator.firstPayment(order.getPayAmount(), order.getDepositAmount());
-            payGateway.prepay(buildPayOrder(order, due));
+            PayOrder payOrder = buildPayOrder(order, due);
+            payOrder.setExpireTime(LocalDateTime.now().plusSeconds(payTimeoutSeconds));
+            payGateway.prepay(payOrder);
             status = simControlClient.payOrder(orderNo);
         }
         if (status < 200 || status >= 300) {
@@ -124,17 +169,87 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public OrderVO handleNotify(String body, Map<String, String> headers) {
-        Map<String, String> safeHeaders = headers == null ? Collections.emptyMap() : headers;
-        if (!payGateway.verifySign(body, safeHeaders)) {
-            throw new BizException(ErrorCode.PAY_SIGN_INVALID);
+    public OrderVO applyPayNotify(PayNotifyResult notify) {
+        if (notify == null || !StringUtils.hasText(notify.getOutTradeNo())) {
+            throw new BizException(ErrorCode.PAY_NOTIFY_INVALID, "支付回调缺少订单号");
         }
-        PayNotifyResult notify = payGateway.parseNotify(body, safeHeaders);
-        if (!EVENT_PAY_SUCCESS.equals(notify.getEventType())) {
-            log.info("忽略非支付成功回调: eventType={}", notify.getEventType());
-            return null;
+        TradeOrder order = findByOrderNo(notify.getOutTradeNo());
+        if (order == null) {
+            if (balanceService.isRechargeOrder(notify.getOutTradeNo())) {
+                balanceService.applyRechargeNotify(notify);
+                return null;
+            }
+            throw new BizException(ErrorCode.ORDER_NOT_FOUND, "订单不存在：" + notify.getOutTradeNo());
         }
         return applySuccess(notify);
+    }
+
+    @Override
+    public boolean closeChannelForCancel(String orderNo) {
+        TradeOrder order = findByOrderNo(orderNo);
+        if (order == null || !OrderStatusEnum.CREATED.name().equals(order.getStatus())) {
+            return true;
+        }
+        CloseOrderOutcome outcome = payGateway.closeOrder(orderNo);
+        if (outcome != CloseOrderOutcome.ALREADY_PAID) {
+            return true;
+        }
+        OrderQueryResult query = payGateway.queryOrder(orderNo);
+        if (!"SUCCESS".equals(query.getTradeState())) {
+            log.warn("渠道关单返回已支付但查单未成功，暂不取消: orderNo={}, tradeState={}",
+                    orderNo, query.getTradeState());
+            return false;
+        }
+        applySyncedPayment(query);
+        return false;
+    }
+
+    @Override
+    public int compensatePendingOrders() {
+        LocalDateTime cutoff = LocalDateTime.now().minusSeconds(COMPENSATE_MIN_AGE_SECONDS);
+        java.util.List<TradeOrder> pending = tradeOrderMapper.selectList(new LambdaQueryWrapper<TradeOrder>()
+                .eq(TradeOrder::getStatus, OrderStatusEnum.CREATED.name())
+                .lt(TradeOrder::getCreateTime, cutoff)
+                .orderByAsc(TradeOrder::getCreateTime)
+                .last("LIMIT " + COMPENSATE_BATCH_SIZE));
+        int changed = 0;
+        for (TradeOrder order : pending) {
+            try {
+                OrderQueryResult query = payGateway.queryOrder(order.getOrderNo());
+                if ("SUCCESS".equals(query.getTradeState())) {
+                    applySyncedPayment(query);
+                    changed++;
+                }
+            } catch (RuntimeException e) {
+                log.warn("支付查单补偿跳过: orderNo={}, reason={}", order.getOrderNo(), e.getMessage());
+            }
+        }
+        return changed;
+    }
+
+    private OrderVO trySyncPaid(String orderNo) {
+        try {
+            OrderQueryResult query = payGateway.queryOrder(orderNo);
+            if ("SUCCESS".equals(query.getTradeState())) {
+                return applySyncedPayment(query);
+            }
+        } catch (RuntimeException e) {
+            log.warn("查单补偿失败: orderNo={}, reason={}", orderNo, e.getMessage());
+        }
+        return null;
+    }
+
+    private OrderVO applySyncedPayment(OrderQueryResult query) {
+        PayNotifyResult notify = new PayNotifyResult();
+        notify.setEventType(EVENT_PAY_SUCCESS);
+        notify.setOutTradeNo(query.getOutTradeNo());
+        notify.setTradeNo(query.getTradeNo());
+        notify.setPayAmount(query.getPayAmount());
+        notify.setChannel(PayChannel.WXPAY_V3);
+        notify.setSuccess(Boolean.TRUE);
+        notify.setPaidAt(query.getPaidAt());
+        TransactionTemplate template = new TransactionTemplate(transactionManager);
+        return template.execute(status -> applySuccess(notify));
     }
 
     private PayOrder buildPayOrder(TradeOrder order, BigDecimal due) {
@@ -175,7 +290,7 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     /**
-     * 唯一的入账入口。回调重放、Mock 手动触发、预支付同步确认都走这里，规则不复制第二份。
+     * 唯一的入账入口。回调重放、查单补偿都走这里，规则不复制第二份。
      */
     private OrderVO applySuccess(PayNotifyResult notify) {
         if (notify == null || !StringUtils.hasText(notify.getOutTradeNo())
@@ -233,7 +348,7 @@ public class PaymentServiceImpl implements PaymentService {
         record.setTradeNo(StringUtils.hasText(notify.getTradeNo()) ? notify.getTradeNo() : "");
         record.setOrderId(order.getId());
         record.setPayAmount(due);
-        record.setPayChannel(StringUtils.hasText(notify.getChannel()) ? notify.getChannel() : PayChannel.MOCK);
+        record.setPayChannel(StringUtils.hasText(notify.getChannel()) ? notify.getChannel() : PayChannel.WXPAY_V3);
         record.setStatus(PAY_STATUS_SUCCESS);
         record.setNotifyTime(LocalDateTime.now());
         try {
@@ -310,9 +425,13 @@ public class PaymentServiceImpl implements PaymentService {
                 .eq(PaymentRecord::getOutTradeNo, outTradeNo));
     }
 
-    private TradeOrder requireByOrderNo(String orderNo) {
-        TradeOrder order = tradeOrderMapper.selectOne(new LambdaQueryWrapper<TradeOrder>()
+    private TradeOrder findByOrderNo(String orderNo) {
+        return tradeOrderMapper.selectOne(new LambdaQueryWrapper<TradeOrder>()
                 .eq(TradeOrder::getOrderNo, orderNo));
+    }
+
+    private TradeOrder requireByOrderNo(String orderNo) {
+        TradeOrder order = findByOrderNo(orderNo);
         if (order == null) {
             throw new BizException(ErrorCode.ORDER_NOT_FOUND);
         }

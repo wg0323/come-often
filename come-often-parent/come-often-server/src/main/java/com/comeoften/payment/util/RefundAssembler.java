@@ -24,6 +24,9 @@ public final class RefundAssembler {
         vo.setStatusText(statusText(record.getStatus()));
         vo.setAuditUserId(record.getAuditUserId());
         vo.setRefundTime(record.getRefundTime());
+        vo.setChannelRefundNo(record.getChannelRefundNo());
+        vo.setChannelStatus(record.getChannelStatus());
+        vo.setNotifyTime(record.getNotifyTime());
         vo.setCreateTime(record.getCreateTime());
         return vo;
     }
@@ -34,6 +37,12 @@ public final class RefundAssembler {
         }
         if (Integer.valueOf(2).equals(status)) {
             return "已拒绝";
+        }
+        if (Integer.valueOf(3).equals(status)) {
+            return "退款处理中";
+        }
+        if (Integer.valueOf(4).equals(status)) {
+            return "退款异常";
         }
         return "待审核";
     }

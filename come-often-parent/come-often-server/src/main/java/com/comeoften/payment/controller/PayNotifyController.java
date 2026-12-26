@@ -3,7 +3,7 @@ package com.comeoften.payment.controller;
 import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
 import com.comeoften.common.Result;
-import com.comeoften.payment.service.PaymentService;
+import com.comeoften.payment.service.PaymentNotifyService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -31,16 +31,16 @@ import java.util.Map;
 @Slf4j
 public class PayNotifyController {
 
-    private final PaymentService paymentService;
+    private final PaymentNotifyService paymentNotifyService;
 
-    @Operation(summary = "渠道支付回调", description = "先验签解密，支付成功事件走统一入账链路；异常返回非 2xx 触发渠道重试")
+    @Operation(summary = "渠道支付/退款回调", description = "先验签解密，支付成功与退款事件分发处理；异常返回非 2xx 触发渠道重试")
     @ApiResponse(responseCode = "200", description = "渠道要求的成功应答")
     @PostMapping("/notify")
     public ResponseEntity<Result<Void>> notify(
             @Parameter(description = "渠道回调原始报文", required = true) @RequestBody(required = false) String body,
             @Parameter(description = "渠道签名相关请求头") @RequestHeader Map<String, String> headers) {
         try {
-            paymentService.handleNotify(body, headers);
+            paymentNotifyService.handleNotify(body, headers);
             return ResponseEntity.ok().build();
         } catch (BizException e) {
             log.warn("支付回调处理失败: code={}, message={}", e.getErrorCode().getCode(), e.getMessage());

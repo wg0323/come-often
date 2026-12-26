@@ -47,8 +47,18 @@ class OrderStatusTransitionTest {
         assertThat(OrderStatusTransition.canTransition(OrderStatusEnum.PAID, OrderStatusEnum.REFUNDING)).isTrue();
         assertThat(OrderStatusTransition.canTransition(OrderStatusEnum.ACCEPTED, OrderStatusEnum.REFUNDING)).isTrue();
         assertThat(OrderStatusTransition.canTransition(OrderStatusEnum.READY, OrderStatusEnum.REFUNDING)).isTrue();
-        assertThat(OrderStatusTransition.canTransition(OrderStatusEnum.REFUNDING, OrderStatusEnum.REFUNDED)).isTrue();
-        assertThat(OrderStatusTransition.canTransition(OrderStatusEnum.REFUNDING, OrderStatusEnum.ACCEPTED)).isTrue();
+        assertThat(OrderStatusTransition.canTransition(OrderStatusEnum.REFUNDING,
+                OrderStatusEnum.REFUND_PROCESSING)).isTrue();
+        assertThat(OrderStatusTransition.canTransition(OrderStatusEnum.REFUND_PROCESSING,
+                OrderStatusEnum.REFUNDED)).isTrue();
+        assertThat(OrderStatusTransition.canTransition(OrderStatusEnum.REFUND_PROCESSING,
+                OrderStatusEnum.REFUND_ABNORMAL)).isTrue();
+        assertThat(OrderStatusTransition.canTransition(OrderStatusEnum.REFUNDING,
+                OrderStatusEnum.ACCEPTED)).isTrue();
+        assertThat(OrderStatusTransition.canTransition(OrderStatusEnum.REFUNDING,
+                OrderStatusEnum.REFUNDED)).isFalse();
+        assertThat(OrderStatusTransition.canTransition(OrderStatusEnum.REFUND_ABNORMAL,
+                OrderStatusEnum.REFUNDED)).isFalse();
     }
 
     @Test

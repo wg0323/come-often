@@ -1,7 +1,6 @@
 package com.comeoften.payment.controller;
 
 import com.comeoften.common.Result;
-import com.comeoften.order.vo.OrderVO;
 import com.comeoften.payment.service.PaymentService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -30,12 +29,12 @@ public class DevPayController {
 
     private final PaymentService paymentService;
 
-    @Operation(summary = "推进仿真网关订单支付成功",
+    @Operation(summary = "推进仿真网关订单/充值单支付成功",
             description = "金额由服务端订单快照给出；推进后等仿真回调入账，重复调用按 out_trade_no 幂等")
-    @ApiResponse(responseCode = "200", description = "返回入账后的订单详情")
+    @ApiResponse(responseCode = "200", description = "返回入账后的订单或充值单详情")
     @PostMapping("/success")
-    public Result<OrderVO> success(
-            @Parameter(description = "订单号", required = true) @RequestParam String orderNo) {
+    public Result<Object> success(
+            @Parameter(description = "订单号或充值单号", required = true) @RequestParam String orderNo) {
         return Result.ok(paymentService.simulateSuccess(orderNo));
     }
 }

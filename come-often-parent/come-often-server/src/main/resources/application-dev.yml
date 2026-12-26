@@ -85,6 +85,8 @@ comeoften:
     coupon-expire-cron: ${JOB_COUPON_EXPIRE_CRON:0 0 * * * ?}
     # 预售定时开售 / 结束下架，每分钟扫一次带预售时间窗的菜品
     presale-shelf-cron: ${JOB_PRESALE_SHELF_CRON:0 * * * * ?}
+    # 支付域补偿：待支付查单、退款中查单/重试、待支付充值单查单关单
+    payment-compensate-cron: ${JOB_PAYMENT_COMPENSATE_CRON:0 * * * * ?}
   notify:
     # log：只落 message_record + 日志（默认）；wx-subscribe：订阅消息骨架，当前同样降级落库
     channel: ${NOTIFY_CHANNEL:log}
@@ -171,6 +173,8 @@ comeoften:
       # 仿真网关跑在 Docker 容器里：回调目标要写成 host.docker.internal，容器内 127.0.0.1 是容器自己
       # 若改回本机 jar 运行仿真网关，用 WXPAY_NOTIFY_URL=http://127.0.0.1:8080/api/pay/notify 覆盖
       notify-url: ${WXPAY_NOTIFY_URL:http://host.docker.internal:8080/api/pay/notify}
+      # 退款结果通知与支付通知共用 /api/pay/notify，按 event_type 分流
+      refund-notify-url: ${WXPAY_REFUND_NOTIFY_URL:http://host.docker.internal:8080/api/pay/notify}
       sim-project-key: ${SIM_PROJECT_KEY:demo}
       sim-project-token: ${SIM_PROJECT_TOKEN:sim_demo_token_7f3c9a2e5b1d4c60}
 

@@ -12,7 +12,9 @@ public enum OrderStatusEnum {
     COMPLETED("已完成"),
     CANCELLED("已取消"),
     REFUNDING("退款审核中"),
-    REFUNDED("已退款");
+    REFUND_PROCESSING("退款处理中"),
+    REFUNDED("已退款"),
+    REFUND_ABNORMAL("退款异常");
 
     private final String description;
 
@@ -25,7 +27,7 @@ public enum OrderStatusEnum {
     }
 
     public boolean isTerminal() {
-        return this == COMPLETED || this == CANCELLED || this == REFUNDED;
+        return this == COMPLETED || this == CANCELLED || this == REFUNDED || this == REFUND_ABNORMAL;
     }
 
     /**
