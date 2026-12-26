@@ -16,6 +16,9 @@ public class PayNotifyResult implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
+    @Schema(description = "渠道通知事件类型，如 TRANSACTION.SUCCESS")
+    private String eventType;
+
     @Schema(description = "商户订单号")
     private String outTradeNo;
 

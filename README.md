@@ -18,7 +18,7 @@
 
 项目按 [docs/development-plan.md](docs/development-plan.md) 分阶段实施、每阶段独立验收。M0~M11 及 M12 登录体系、M13 首页改版与排队叫号已交付，M13 未完项按 [docs/milestone-m14.md](docs/milestone-m14.md) 分六个批次（B0~B4）补齐，当前 M0~M14 B4 全部完成，覆盖门店与菜品、购物车与自提订单、支付退款、优惠券、积分等级、预约订座、评价搜索、商家端、数据报表与团购储值。与开发计划的逐条差异见 [deploy/init.md](deploy/init.md)。
 
-十五份验收脚本 `deploy/verify-m1.ps1` ~ `verify-m11.ps1`、`deploy/verify-m13.ps1`、`deploy/verify-m14-b2.ps1` ~ `verify-m14-b4.ps1` 串行执行（B4 一次 109 条断言、0 失败），单测 227 个用例全绿。
+十六份验收脚本 `deploy/verify-m1.ps1` ~ `verify-m11.ps1`、`deploy/verify-m13.ps1`、`deploy/verify-m14-b2.ps1` ~ `verify-m14-b4.ps1` 与 `deploy/verify-pay-sim.ps1`（微信支付仿真网关联调）串行执行（B4 一次 109 条断言、0 失败），单测 253 个用例全绿。
 
 ### 核心功能
 
@@ -34,7 +34,7 @@
 - √ 预定菜提前 24 小时、强制 DINE_IN、200 元定金整单抵扣的硬校验（M3）
 - √ MQ 可靠性三件套：本地消息表、未确认消息定时重发、死信落库告警；延迟消息超时取消并回补库存（M3）
 - √ PC 后台订单看板 / 消息可靠性面板，顾客端购物车、确认订单与订单分包页（M3）
-- √ PayGateway 抽象、Mock 支付回调与 `payment_record` 幂等、退款单与制作中审核态、PC 后台退款审核 Tab（M4）
+- √ PayGateway 抽象、微信支付 V3 公钥模式网关（dev 接 wechatpay-v3-sim 仿真网关，异步回调与 `payment_record` 幂等）、退款单与制作中审核态、PC 后台退款审核 Tab（M4，联调入口见 [docs/mock-replacement.md](docs/mock-replacement.md)）
 - √ 支付成功 `PAY_SUCCEEDED` 事件经本地消息表投递，供 M5/M6 消费（M4）
 - √ 5 类券模板、领券与后台定向发券、卡包三 Tab、30 秒时间窗动态券码（M5）
 - √ `CouponVerifyService` 单份核销规则、PC 输码/扫码枪核销台、核销记录与券 ROI（M5）
@@ -236,6 +236,24 @@ java -Dfile.encoding=UTF-8 -jar come-often-server\target\come-often-server-0.0.1
 
 构建要求 `JAVA_HOME` 指向 JDK 17，执行前用 `mvn -v` 核对 `Java version`。
 
+### 启动微信支付仿真网关（dev 支付联调）
+
+dev 默认 `comeoften.pay.gateway=wxpay`，支付下单、回调验签解密与退款都走同级目录的 [wechatpay-v3-sim](../wechatpay-v3-sim)，不再使用本地 Mock 网关。仿真网关运行在 Docker 容器内（单容器 `wechatpay-v3-sim`，数据落命名卷 `wechatpay-sim-data`，端口映射到宿主机 `127.0.0.1:18080`）：
+
+```powershell
+cd ..\wechatpay-v3-sim
+docker compose up -d --build
+# 另开终端确认健康：curl http://127.0.0.1:18080/__sim/health
+```
+
+> 若改为本机 jar 方式启动仿真网关（不推荐，容器才是联调默认）：`mvn clean package && $env:SIM_ADMIN_TOKEN="dev-admin-token"; java -Dfile.encoding=UTF-8 -jar target\wechatpay-v3-sim-0.1.0.jar`，同时用 `WXPAY_NOTIFY_URL=http://127.0.0.1:8080/api/pay/notify` 覆盖回调地址；容器启动则无需覆盖。
+
+- 后端 dev 默认配置：`base-url=http://127.0.0.1:18080`（容器映射到宿主机 `127.0.0.1:18080`）、`mch-id=1900000001`、`app-id=wx0000000000000001`、私钥/公钥路径默认指向 `../wechatpay-v3-sim/fixtures/dev/`（仿真夹具，非真实凭据）。
+- 回调地址默认 `http://host.docker.internal:8080/api/pay/notify`：仿真网关在 Docker 容器内，必须用 `host.docker.internal` 访问宿主机后端（容器内 `127.0.0.1` 是容器自己）；该主机名与端口 8080 均在仿真网关默认白名单内。若仿真网关改回本机 jar 运行，用 `WXPAY_NOTIFY_URL=http://127.0.0.1:8080/api/pay/notify` 覆盖。
+- 小程序支付：`POST /api/app/order/{orderNo}/pay` 只做 V3 预下单并返回 `payParams`，订单保持 `CREATED`；dev 环境由 `/api/dev/pay/success` 推进仿真订单支付并等待真实加密回调入账，生产环境由小程序 `wx.requestPayment` 调起支付后轮询订单状态。
+- 手动推进一笔仿真订单：`curl -X POST http://127.0.0.1:18080/__sim/orders/{orderNo}/pay -H "X-Sim-Project: demo" -H "X-Sim-Token: sim_demo_token_7f3c9a2e5b1d4c60"`；查询回调尝试：`GET /__sim/callbacks?outTradeNo={orderNo}`（同样带项目头）。
+- 端到端验证脚本：`powershell -ExecutionPolicy Bypass -File .\deploy\verify-pay-sim.ps1`（需后端与仿真网关均已启动）。
+
 ### 管理后台
 
 ```powershell
@@ -280,13 +298,13 @@ npm run build
 | `comeoften.minio.*` | MinIO 端点、凭据、桶 | `http://127.0.0.1:29000` / `admin` / `12345678` / `come-often` |
 | `app.auth.secret` | 三端共用的 HS256 密钥，不少于 32 字节；由 `AUTH_SECRET` 注入，缺失或过短启动即失败 | dev 内置占位串 |
 | `app.auth.clients.*` | 三个端的认证路径、登录方式与有效期：admin 30m/2h/8h，app 与 merchant 30m/7d/7d | 见 `application.yml` |
-| `app.auth.permit-paths` | 免认证回调路径，正式只放 `/api/pay/notify`，dev 额外放 `/api/mock/pay/**`；验签仍由业务保证 | 见配置 |
+| `app.auth.permit-paths` | 免认证回调路径，正式只放 `/api/pay/notify`，dev 额外放 `/api/dev/pay/**`（仿真支付推进）；验签仍由业务保证 | 见配置 |
 | `app.auth.captcha.enabled` | 本期关闭滑块，登录失败只走递增封禁（40111） | `false` |
 | `app.auth.long-to-string` | 关闭全局 `Long`→字符串，沿用项目逐字段 `@JsonSerialize` 口径 | `false` |
 | `comeoften.wx.mock-enabled` | 是否走 Mock code2session，dev 无需 AppSecret | `true` |
 | `comeoften.wx.appid` / `secret` | 真实小程序凭据，关闭 Mock 后必填 | `touristappid` / 空 |
-| `comeoften.pay.gateway` | 支付网关；`mock` 本地默认，`wxpay` 需商户号（M4 只写骨架不启用） | `mock` |
-| `comeoften.pay.wxpay.*` | 商户号、证书序列号、APIv3 密钥、私钥路径；由 `WXPAY_*` 环境变量注入 | 空 |
+| `comeoften.pay.gateway` | 支付网关；dev 默认 `wxpay` 接 wechatpay-v3-sim 仿真网关，真实商户换环境变量 | `wxpay` |
+| `comeoften.pay.wxpay.*` | 仿真网关地址、AppID、商户号、证书序列号、APIv3 密钥、公私钥路径、公钥 ID、回调地址、仿真项目凭据；均可用 `WXPAY_*` / `SIM_PROJECT_*` 覆盖 | 见 `application-dev.yml`（仿真夹具） |
 | `comeoften.coupon.code-secret` | 动态券码 HMAC-SHA256 密钥；`COUPON_CODE_SECRET` 覆盖，生产必须注入 | dev 内置长字符串 |
 | `comeoften.coupon.expire-remind-ahead-hours` | 券过期提醒提前量（小时）；`COUPON_EXPIRE_REMIND_AHEAD_HOURS` 覆盖 | `24` |
 | `comeoften.coupon.newcomer-template-id` / `newcomer-template-name` | 新人券模板：优先按 ID 匹配，留空按名称匹配发放中的同名模板 | 空 / `新人无门槛券` |
@@ -316,6 +334,7 @@ npm run build
 | `comeoften.snowflake.worker-id` / `datacenter-id` | 多实例雪花节点号 | `0` / `0` |
 | `spring.servlet.multipart.max-file-size` / `max-request-size` | 上传体积上限，容纳菜品原图 | `20MB` |
 | `config/env.js` 的 `CURRENT_ENV` | 小程序接口环境 | `dev` |
+| `config/env.js` 的 `SERVER_BASE_URL` | 小程序访问后端根地址（dev 支付推进接口使用） | `http://127.0.0.1:8080` |
 | `config/env.js` 的 `FILE_BASE_URL` | 小程序图片只读地址 | `http://127.0.0.1:8080/api/public/file` |
 
 凭据全部支持环境变量覆盖，生产环境不要沿用 dev 默认值。

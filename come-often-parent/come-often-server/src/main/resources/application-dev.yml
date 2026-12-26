@@ -156,17 +156,27 @@ comeoften:
     # 报表 Excel 单次导出行数上限；超过返回业务码 30056，不产出截断文件
     export-max-rows: ${STATS_EXPORT_MAX_ROWS:300}
   pay:
-    # mock 为本地默认；wxpay 需商户号与证书，M4 只写骨架不启用
-    gateway: ${PAY_GATEWAY:mock}
+    # dev 默认接 wechatpay-v3-sim 仿真网关（公钥模式）；切真实商户时换环境变量并把 base-url 置空走官方域名
+    gateway: ${PAY_GATEWAY:wxpay}
     wxpay:
-      mch-id: ${WXPAY_MCH_ID:}
-      cert-serial-no: ${WXPAY_CERT_SERIAL_NO:}
-      api-v3-key: ${WXPAY_API_V3_KEY:}
-      private-key-path: ${WXPAY_PRIVATE_KEY_PATH:}
+      base-url: ${WXPAY_BASE_URL:http://127.0.0.1:18080}
+      app-id: ${WXPAY_APP_ID:wx0000000000000001}
+      mch-id: ${WXPAY_MCH_ID:1900000001}
+      cert-serial-no: ${WXPAY_CERT_SERIAL_NO:5A1B2C3D4E5F60718293A4B5C6D7E8F901234567}
+      api-v3-key: ${WXPAY_API_V3_KEY:0123456789abcdef0123456789abcdef}
+      # 默认指向同级目录的仿真仓库 fixtures/dev，仅开发联调用，非真实商户私钥
+      private-key-path: ${WXPAY_PRIVATE_KEY_PATH:../wechatpay-v3-sim/fixtures/dev/merchant_private_key.pem}
+      public-key-path: ${WXPAY_PUBLIC_KEY_PATH:../wechatpay-v3-sim/fixtures/dev/wechatpay_public_key.pem}
+      public-key-id: ${WXPAY_PUBLIC_KEY_ID:PUB_KEY_ID_00000000000000000000000000000001}
+      # 仿真网关跑在 Docker 容器里：回调目标要写成 host.docker.internal，容器内 127.0.0.1 是容器自己
+      # 若改回本机 jar 运行仿真网关，用 WXPAY_NOTIFY_URL=http://127.0.0.1:8080/api/pay/notify 覆盖
+      notify-url: ${WXPAY_NOTIFY_URL:http://host.docker.internal:8080/api/pay/notify}
+      sim-project-key: ${SIM_PROJECT_KEY:demo}
+      sim-project-token: ${SIM_PROJECT_TOKEN:sim_demo_token_7f3c9a2e5b1d4c60}
 
 app:
   auth:
-    # dev 才存在的 Mock 支付入口；profile 级 list 整键覆盖，必须连同正式回调一起写
+    # dev 才存在的仿真支付推进入口；profile 级 list 整键覆盖，必须连同正式回调一起写
     permit-paths:
       - /api/pay/notify
-      - /api/mock/pay/**
+      - /api/dev/pay/**

@@ -5,6 +5,10 @@
  */
 import { cancelOrder, getOrderDetail, getOrderQrCode, payOrder } from '../../../api/orderApi';
 import { buildImageUrl } from '../../../utils/image';
+import { requestPayment } from '../../../utils/pay';
+
+const PAY_POLL_TIMES = 10;
+const PAY_POLL_INTERVAL_MS = 400;
 
 Page({
   data: {
@@ -64,7 +68,11 @@ Page({
     // M4：金额由服务端订单快照给出，页面不传金额也不做计算
     this.setData({ submitting: true });
     try {
-      await payOrder(this.data.orderNo);
+      const prepay = await payOrder(this.data.orderNo);
+      if (prepay?.status !== 'PAID') {
+        await requestPayment(this.data.orderNo, prepay?.payParams);
+        await this.waitPaid();
+      }
       wx.showToast({ title: '支付成功', icon: 'success' });
       await this.loadDetail();
     } catch (error) {
@@ -72,6 +80,18 @@ Page({
     } finally {
       this.setData({ submitting: false });
     }
+  },
+
+  /** 支付回调是异步通知：生产端调起支付成功后轮询订单状态，避免回调未到就提示失败 */
+  async waitPaid() {
+    for (let i = 0; i < PAY_POLL_TIMES; i += 1) {
+      const detail = await getOrderDetail(this.data.orderNo);
+      if (detail?.status === 'PAID') {
+        return;
+      }
+      await new Promise((resolve) => { setTimeout(resolve, PAY_POLL_INTERVAL_MS); });
+    }
+    throw new Error('支付结果确认超时，请稍后刷新订单');
   },
 
   async onCancel() {

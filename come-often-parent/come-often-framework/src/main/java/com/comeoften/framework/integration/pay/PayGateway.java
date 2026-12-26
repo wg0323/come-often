@@ -9,15 +9,15 @@ import com.comeoften.framework.integration.pay.model.RefundResult;
 import java.util.Map;
 
 /**
- * 支付网关抽象。计划 3.4：Mock 网关用于本地跑通全流程，微信支付 V3 保留骨架等商户号到手后启用。
+ * 支付网关抽象。微信支付 V3 公钥模式（dev 指向 wechatpay-v3-sim 仿真网关），下单后等异步回调入账。
  *
- * <p>网关只负责渠道参数与报文解析，订单状态、流水与消息一律由 PaymentService 处理，
+ * <p>网关只负责渠道签名、报文解析与退款受理，订单状态、流水与消息一律由 PaymentService 处理，
  * 避免「渠道实现里散落业务规则」。</p>
  */
 public interface PayGateway {
 
     /**
-     * 预下单，返回小程序 wx.requestPayment 所需参数。Mock 网关同步确认收款，V3 网关等异步回调。
+     * JSAPI 预下单，返回小程序 wx.requestPayment 调起参数；入账等渠道异步通知。
      */
     PrepayResult prepay(PayOrder order);
 
@@ -27,12 +27,12 @@ public interface PayGateway {
     RefundResult refund(RefundOrder order);
 
     /**
-     * 解析渠道回调报文，得到商户订单号、渠道交易号与实收金额。
+     * 解析渠道回调报文（已验签解密），得到事件类型、商户订单号、渠道交易号与实收金额。
      */
     PayNotifyResult parseNotify(String body, Map<String, String> headers);
 
     /**
-     * 校验渠道回调签名。Mock 模式不接受外部回调，恒返回 false。
+     * 校验渠道回调签名（应答头时间戳、随机串、签名与公钥 ID）。
      */
     boolean verifySign(String body, Map<String, String> headers);
 }

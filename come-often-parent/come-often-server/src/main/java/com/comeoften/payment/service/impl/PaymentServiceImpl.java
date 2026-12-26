@@ -6,9 +6,12 @@ import com.comeoften.common.BizException;
 import com.comeoften.common.ErrorCode;
 import com.comeoften.framework.integration.pay.PayChannel;
 import com.comeoften.framework.integration.pay.PayGateway;
+import com.comeoften.framework.integration.pay.SimControlClient;
 import com.comeoften.framework.integration.pay.model.PayNotifyResult;
 import com.comeoften.framework.integration.pay.model.PayOrder;
 import com.comeoften.framework.integration.pay.model.PrepayResult;
+import com.comeoften.member.entity.Member;
+import com.comeoften.member.mapper.MemberMapper;
 import com.comeoften.order.enums.OperatorTypeEnum;
 import com.comeoften.order.enums.OrderStatusEnum;
 import com.comeoften.order.constant.OrderStatusTransition;
@@ -29,8 +32,6 @@ import com.comeoften.message.MessageProducer;
 import com.comeoften.common.constant.RabbitConstant;
 import com.comeoften.message.dto.MqEnvelope;
 import com.comeoften.message.dto.OrderEventMessage;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DuplicateKeyException;
@@ -41,7 +42,6 @@ import org.springframework.util.StringUtils;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Collections;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 
@@ -59,11 +59,11 @@ public class PaymentServiceImpl implements PaymentService {
 
     private static final int PAY_STATUS_SUCCESS = 1;
 
-    private static final String FIELD_OUT_TRADE_NO = "outTradeNo";
+    private static final String EVENT_PAY_SUCCESS = "TRANSACTION.SUCCESS";
 
-    private static final String FIELD_TRADE_NO = "tradeNo";
+    private static final long PAY_CALLBACK_TIMEOUT_MS = 5000L;
 
-    private static final String FIELD_PAY_AMOUNT = "payAmount";
+    private static final long PAY_CALLBACK_POLL_INTERVAL_MS = 100L;
 
     private final TradeOrderMapper tradeOrderMapper;
 
@@ -75,9 +75,11 @@ public class PaymentServiceImpl implements PaymentService {
 
     private final PayGateway payGateway;
 
-    private final MessageProducer messageProducer;
+    private final SimControlClient simControlClient;
 
-    private final ObjectMapper objectMapper;
+    private final MemberMapper memberMapper;
+
+    private final MessageProducer messageProducer;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -93,26 +95,31 @@ public class PaymentServiceImpl implements PaymentService {
             throw new BizException(ErrorCode.ORDER_PAY_AMOUNT_INVALID,
                     "本次应付 " + due.toPlainString() + " 元");
         }
-        PayOrder payOrder = new PayOrder();
-        payOrder.setOutTradeNo(orderNo);
-        payOrder.setPayAmount(due);
-        payOrder.setSubject("come-often 订单 " + orderNo);
-        PrepayResult result = payGateway.prepay(payOrder);
-        if (!Boolean.TRUE.equals(result.getSyncPaid())) {
-            log.info("支付网关等待异步回调: orderNo={}, gateway={}", orderNo, result.getGateway());
-            return toVO(order);
-        }
-        return applySuccess(parseMockBody(orderNo, result.getTradeNo(), due));
+        PrepayResult result = payGateway.prepay(buildPayOrder(order, due));
+        OrderVO vo = toVO(order);
+        vo.setPayParams(result.getPayParams());
+        log.info("微信支付预下单完成，等待异步回调入账: orderNo={}, prepayId={}",
+                orderNo, result.getPrepayId());
+        return vo;
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public OrderVO simulateSuccess(String orderNo) {
         TradeOrder order = requireByOrderNo(orderNo);
-        BigDecimal due = OrderAmountCalculator.firstPayment(order.getPayAmount(), order.getDepositAmount());
-        String tradeNo = "MOCK_NOTIFY" + System.currentTimeMillis()
-                + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
-        return applySuccess(parseMockBody(orderNo, tradeNo, due));
+        PaymentRecord existing = findRecord(orderNo);
+        if (existing != null && Integer.valueOf(PAY_STATUS_SUCCESS).equals(existing.getStatus())) {
+            return toVO(order);
+        }
+        int status = simControlClient.payOrder(orderNo);
+        if (status == 404) {
+            BigDecimal due = OrderAmountCalculator.firstPayment(order.getPayAmount(), order.getDepositAmount());
+            payGateway.prepay(buildPayOrder(order, due));
+            status = simControlClient.payOrder(orderNo);
+        }
+        if (status < 200 || status >= 300) {
+            throw new BizException(ErrorCode.SYSTEM_ERROR, "仿真网关推进支付失败，HTTP " + status);
+        }
+        return awaitPaid(orderNo);
     }
 
     @Override
@@ -122,7 +129,49 @@ public class PaymentServiceImpl implements PaymentService {
         if (!payGateway.verifySign(body, safeHeaders)) {
             throw new BizException(ErrorCode.PAY_SIGN_INVALID);
         }
-        return applySuccess(payGateway.parseNotify(body, safeHeaders));
+        PayNotifyResult notify = payGateway.parseNotify(body, safeHeaders);
+        if (!EVENT_PAY_SUCCESS.equals(notify.getEventType())) {
+            log.info("忽略非支付成功回调: eventType={}", notify.getEventType());
+            return null;
+        }
+        return applySuccess(notify);
+    }
+
+    private PayOrder buildPayOrder(TradeOrder order, BigDecimal due) {
+        PayOrder payOrder = new PayOrder();
+        payOrder.setOutTradeNo(order.getOrderNo());
+        payOrder.setPayAmount(due);
+        payOrder.setSubject("come-often 订单 " + order.getOrderNo());
+        payOrder.setOpenid(requireMemberOpenid(order.getMemberId()));
+        return payOrder;
+    }
+
+    private String requireMemberOpenid(Long memberId) {
+        Member member = memberMapper.selectById(memberId);
+        if (member == null || !StringUtils.hasText(member.getOpenid())) {
+            throw new BizException(ErrorCode.PARAM_INVALID, "会员缺少微信支付标识，请重新登录后再支付");
+        }
+        return member.getOpenid();
+    }
+
+    private OrderVO awaitPaid(String orderNo) {
+        long deadline = System.currentTimeMillis() + PAY_CALLBACK_TIMEOUT_MS;
+        while (true) {
+            PaymentRecord record = findRecord(orderNo);
+            if (record != null && Integer.valueOf(PAY_STATUS_SUCCESS).equals(record.getStatus())) {
+                return toVO(requireByOrderNo(orderNo));
+            }
+            if (System.currentTimeMillis() >= deadline) {
+                throw new BizException(ErrorCode.SYSTEM_ERROR,
+                        "等待仿真网关回调超时，请检查仿真服务与回调地址配置");
+            }
+            try {
+                Thread.sleep(PAY_CALLBACK_POLL_INTERVAL_MS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new BizException(ErrorCode.SYSTEM_ERROR, "等待仿真网关回调被中断");
+            }
+        }
     }
 
     /**
@@ -254,18 +303,6 @@ public class PaymentServiceImpl implements PaymentService {
         envelope.setDelayMillis(0L);
         envelope.setBody(message);
         messageProducer.publish(envelope);
-    }
-
-    private PayNotifyResult parseMockBody(String orderNo, String tradeNo, BigDecimal due) {
-        Map<String, Object> payload = new LinkedHashMap<>(3);
-        payload.put(FIELD_OUT_TRADE_NO, orderNo);
-        payload.put(FIELD_TRADE_NO, tradeNo);
-        payload.put(FIELD_PAY_AMOUNT, due.toPlainString());
-        try {
-            return payGateway.parseNotify(objectMapper.writeValueAsString(payload), Collections.emptyMap());
-        } catch (JsonProcessingException e) {
-            throw new BizException(ErrorCode.PAY_NOTIFY_INVALID, "Mock 回调报文组装失败", e);
-        }
     }
 
     private PaymentRecord findRecord(String outTradeNo) {

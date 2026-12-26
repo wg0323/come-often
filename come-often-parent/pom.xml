@@ -44,6 +44,7 @@
         <commons-compress.version>1.26.2</commons-compress.version>
         <zxing.version>3.5.3</zxing.version>
         <sensitive-word.version>0.29.5</sensitive-word.version>
+        <wechatpay.version>0.2.17</wechatpay.version>
     </properties>
 
     <dependencyManagement>
@@ -122,6 +123,11 @@
                 <groupId>com.google.zxing</groupId>
                 <artifactId>core</artifactId>
                 <version>${zxing.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.github.wechatpay-apiv3</groupId>
+                <artifactId>wechatpay-java</artifactId>
+                <version>${wechatpay.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

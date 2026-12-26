@@ -5,10 +5,10 @@ import lombok.Data;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.Map;
 
 /**
- * 预下单结果。syncPaid 为 true 表示网关自身已同步确认收款（Mock），业务侧可直接走入账回调；
- * 为 false 表示等渠道异步通知（微信支付 V3）。
+ * 预下单结果。JSAPI 下单只拿到 prepay_id，同时生成小程序 wx.requestPayment 所需参数，等渠道异步通知入账。
  */
 @Data
 @Schema(description = "支付网关预下单结果")
@@ -16,14 +16,11 @@ public class PrepayResult implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    @Schema(description = "网关标识：MOCK/WXPAY_V3")
+    @Schema(description = "网关标识：WXPAY_V3")
     private String gateway;
 
     @Schema(description = "商户订单号")
     private String outTradeNo;
-
-    @Schema(description = "渠道交易号")
-    private String tradeNo;
 
     @Schema(description = "预支付会话标识")
     private String prepayId;
@@ -31,6 +28,6 @@ public class PrepayResult implements Serializable {
     @Schema(description = "本次应收金额，单位元")
     private BigDecimal payAmount;
 
-    @Schema(description = "是否已同步确认收款")
-    private Boolean syncPaid;
+    @Schema(description = "小程序 wx.requestPayment 调起参数：timeStamp/nonceStr/package/signType/paySign")
+    private Map<String, String> payParams;
 }

@@ -11,6 +11,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 订单详情。金额全部为下单时快照，禁止事后重算；雪花 ID 一律序列化成字符串。
@@ -123,6 +124,9 @@ public class OrderVO implements Serializable {
 
     @Schema(description = "状态日志")
     private List<LogVO> logs;
+
+    @Schema(description = "小程序调起支付参数，仅未支付订单预下单接口返回")
+    private Map<String, String> payParams;
 
     /**
      * 订单明细。

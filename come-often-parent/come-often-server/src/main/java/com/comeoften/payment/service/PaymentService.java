@@ -11,17 +11,17 @@ import java.util.Map;
 public interface PaymentService {
 
     /**
-     * 顾客端发起支付。Mock 网关同步确认收款后走同一条入账回调；V3 网关返回预支付参数等异步通知。
+     * 顾客端发起支付。微信支付 V3 预下单后返回小程序调起参数，订单保持 CREATED 等异步通知入账。
      */
     OrderVO prepay(Long memberId, Long storeId, String orderNo, OrderPayDTO dto);
 
     /**
-     * Mock 手动触发支付成功回调（/api/mock/pay/success）。金额由服务端订单快照给出，调用方不传金额。
+     * 开发环境推进仿真网关订单支付并等待异步回调入账（/api/dev/pay/success）。
      */
     OrderVO simulateSuccess(String orderNo);
 
     /**
-     * 渠道异步回调（/api/pay/notify）：先验签再解析，最后走同一条入账回调。
+     * 渠道异步回调（/api/pay/notify）：先验签再解密解析，支付成功事件走统一入账回调。
      */
     OrderVO handleNotify(String body, Map<String, String> headers);
 }
